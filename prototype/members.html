@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>สมาชิก | HW LAB</title>
+  <link rel="icon" href="assets/hwlab-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app" data-page="members">
+  <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+
+  <header class="top">
+    <a class="brand" href="members.html" aria-label="HW LAB หน้าแรก"><img src="assets/hwlab-logo.png" alt="" width="38" height="38"></a>
+    <nav class="tabs" aria-label="แท็บที่เปิดอยู่">
+      <a class="tab is-active" href="members.html" aria-current="page"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg>รายชื่อ</a>
+    </nav>
+    <div class="top__end">
+      <span class="tag">ข้อมูลตัวอย่าง</span>
+      <a class="me" href="member.html?id=m01" aria-label="โปรไฟล์ของฉัน: ภูมิ"><span class="avatar" aria-hidden="true">ภ</span></a>
+    </div>
+  </header>
+
+  <div class="page">
+    <nav class="rail" aria-label="เมนูหลัก">
+      <ul class="rail__list">
+        <li><a class="rail__item is-active" href="members.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="rail__label">สมาชิก</span></a></li>
+        <li><a class="rail__item" href="member.html?id=m01"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="rail__label">โปรไฟล์ของฉัน</span></a></li>
+        <li class="rail__later rail__sep" role="separator"></li>
+        <li class="rail__later"><span class="rail__item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="rail__label">พื้นฐาน T-shape (ยังไม่เปิด)</span></span></li>
+        <li class="rail__later"><span class="rail__item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="rail__label">ตารางสอน (ยังไม่เปิด)</span></span></li>
+        <li class="rail__later"><span class="rail__item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="rail__label">ผลงานของแล็บ (ยังไม่เปิด)</span></span></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="board">
+      <section class="card" aria-labelledby="list-title">
+        <div class="card__head">
+          <h1 id="list-title">สมาชิก</h1>
+          <span class="count" id="count"></span>
+          <a class="btn btn--primary" href="member.html?id=m01&amp;edit=1"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>ทักษะของฉัน</a>
+        </div>
+
+        <form class="filterbar" id="filters" role="search">
+          <label class="searchbox">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="visually-hidden">ค้นหาสมาชิก</span>
+            <input id="q" name="q" type="search" placeholder="ค้นหาชื่อ สาย ทักษะ" autocomplete="off">
+          </label>
+          <label class="visually-hidden" for="f-year">ชั้นปี</label>
+          <span class="pick"><select class="select" id="f-year"><option value="">ทุกชั้นปี</option></select><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+          <label class="visually-hidden" for="f-track">สาย</label>
+          <span class="pick"><select class="select" id="f-track"><option value="">ทุกสาย</option></select><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+          <label class="visually-hidden" for="f-skill">ทักษะ</label>
+          <span class="pick"><select class="select" id="f-skill"><option value="">ทุกทักษะ</option></select><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+          <span class="seg" id="rel-group" role="group" aria-label="ระดับ" hidden>
+            <label class="seg__opt"><input type="radio" name="rel" value="teach" checked><span>สอนได้</span></label>
+            <label class="seg__opt"><input type="radio" name="rel" value="can"><span>ทำได้เอง</span></label>
+            <label class="seg__opt"><input type="radio" name="rel" value="want"><span>อยากเรียน</span></label>
+          </span>
+          <button class="ibtn" type="reset" id="clear" aria-label="ล้างตัวกรอง" title="ล้างตัวกรอง" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </form>
+
+        <div id="table-wrap">
+          <table class="mtable">
+            <thead>
+              <tr>
+                <th scope="col">ชื่อ</th>
+                <th scope="col"><span><svg class="icon icon--sm ico-teach" aria-hidden="true"><use href="#i-cap"/></svg>สอนได้</span></th>
+                <th scope="col"><span><svg class="icon icon--sm ico-want" aria-hidden="true"><use href="#i-heart"/></svg>อยากเรียน</span></th>
+                <th scope="col">พื้นฐาน</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="empty" hidden>
+          <h3>ไม่เจอใครตรงกับที่กรองไว้</h3>
+          <p>ลองเอาตัวกรองออกบางตัว</p>
+          <button class="btn" type="button" id="clear-empty">ล้างตัวกรอง</button>
+        </div>
+
+        <p class="list__foot" id="foot" aria-live="polite"></p>
+      </section>
+
+      <aside class="card side" aria-labelledby="gap-title">
+        <div class="card__head">
+          <h2 id="gap-title">เรื่องที่คนอยากเรียน</h2>
+          <ul class="legend" aria-label="ความหมายของแถบ">
+            <li><svg class="icon icon--sm ico-want" aria-hidden="true"><use href="#i-heart"/></svg>อยากเรียน</li>
+            <li><svg class="icon icon--sm ico-teach" aria-hidden="true"><use href="#i-cap"/></svg>สอนได้</li>
+          </ul>
+        </div>
+        <ol class="gap-list" id="gaps"></ol>
+      </aside>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

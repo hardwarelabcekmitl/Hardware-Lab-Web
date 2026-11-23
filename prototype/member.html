@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>โปรไฟล์ | HW LAB</title>
+  <link rel="icon" href="assets/hwlab-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app" data-page="member">
+  <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+
+  <header class="top">
+    <a class="brand" href="members.html" aria-label="HW LAB หน้าแรก"><img src="assets/hwlab-logo.png" alt="" width="38" height="38"></a>
+    <nav class="tabs" aria-label="แท็บที่เปิดอยู่">
+      <a class="tab" href="members.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg>รายชื่อ</a>
+      <span class="tab is-active" id="rec-tab" hidden>
+        <span id="rec-tab-name" aria-current="page"></span>
+        <a class="tab__close" href="members.html" aria-label="ปิดแท็บนี้ กลับไปรายชื่อ"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></a>
+      </span>
+    </nav>
+    <div class="top__end">
+      <span class="tag">ข้อมูลตัวอย่าง</span>
+      <a class="me" href="member.html?id=m01" aria-label="โปรไฟล์ของฉัน: ภูมิ"><span class="avatar" aria-hidden="true">ภ</span></a>
+    </div>
+  </header>
+
+  <div class="page">
+    <nav class="rail" aria-label="เมนูหลัก">
+      <ul class="rail__list">
+        <li><a class="rail__item" id="nav-members" href="members.html"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="rail__label">สมาชิก</span></a></li>
+        <li><a class="rail__item" id="nav-me" href="member.html?id=m01"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="rail__label">โปรไฟล์ของฉัน</span></a></li>
+        <li class="rail__later rail__sep" role="separator"></li>
+        <li class="rail__later"><span class="rail__item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="rail__label">พื้นฐาน T-shape (ยังไม่เปิด)</span></span></li>
+        <li class="rail__later"><span class="rail__item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="rail__label">ตารางสอน (ยังไม่เปิด)</span></span></li>
+        <li class="rail__later"><span class="rail__item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="rail__label">ผลงานของแล็บ (ยังไม่เปิด)</span></span></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="board"></main>
+  </div>
+
+  <dialog class="dialog" id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <div class="dialog__head">
+        <h2 id="edit-title">แก้ไขทักษะ</h2>
+        <button class="ibtn ibtn--plain" type="button" data-close aria-label="ปิดโดยไม่บันทึก"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="dialog__body" id="edit-body"></div>
+      <div class="dialog__foot">
+        <button class="btn" type="button" data-close>ยกเลิก</button>
+        <button class="btn btn--primary" type="submit" id="edit-save">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

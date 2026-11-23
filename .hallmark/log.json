@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-11-23",
+    "macrostructure": "Hub of cards on a tinted canvas (studied)",
+    "theme": "studied-DNA",
+    "theme_axes": "light / rounded geometric sans (Prompt) / cool blue 257 with red 27",
+    "enrichment": "none",
+    "nav": "logo + centred tab pills + round icon rail (bottom dock on phones)",
+    "footer": "none",
+    "brief": "HW Lab Web prototype, round 3: Pentor attached a ServiceNow HRSD hub screenshot and asked for round, friendly, icons over text, gradient canvas in the logo colours; rechecked with ui-ux-pro-max"
+  },
+  {
+    "date": "2026-11-23",
+    "macrostructure": "Workspace app shell (studied)",
+    "theme": "studied-DNA",
+    "theme_axes": "light / humanist sans (Cabin + Lato, Noto Sans Thai) / cool blue 257 with red 27 marker",
+    "enrichment": "none",
+    "nav": "dark header + icon toolbar + tab strip",
+    "footer": "none",
+    "brief": "HW Lab Web prototype, round 2 after 'still AI slop' feedback: composite of ServiceNow workspace shell, standard list, record page, KPI details, Software Asset filter row, Employee Center sign-in; theme from the HW LAB logo file; logo image used in header and sign-in (rejected by Pentor: still looks AI, liked only the tabs)"
+  },
+  {
+    "date": "2026-11-23",
+    "macrostructure": "App Shell (studied)",
+    "theme": "studied-DNA",
+    "theme_axes": "light / neutral humanist sans (IBM Plex Sans Thai) / cool blue 257",
+    "enrichment": "none",
+    "nav": "top bar + side rail",
+    "footer": "none",
+    "brief": "HW Lab Web prototype: member directory and skill profile, ServiceNow workspace DNA, HW LAB logo colours (rejected by Pentor as AI slop: cards, pills, pale blue everywhere)"
+  }
+]
