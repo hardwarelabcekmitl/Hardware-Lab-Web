@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-23",
+    "macrostructure": "Marquee hero, then bands of cards (studied)",
+    "theme": "studied-DNA",
+    "theme_axes": "dark / rounded geometric sans (Prompt) / cool blue 257 with red 27",
+    "enrichment": "photo slots, labelled empty until the owner supplies pictures",
+    "nav": "logo tile + inline section links + sign-in pill",
+    "footer": "one slim line",
+    "brief": "HW Lab Web public landing page: Pentor asked for a promotional page in the feel of servicenow.com with the lab's own items (works, Hall of Fame, members by cohort); skeleton with empty picture slots"
+  },
+  {
+    "date": "2026-11-23",
     "macrostructure": "Hub of cards on a tinted canvas (studied)",
     "theme": "studied-DNA",
     "theme_axes": "light / rounded geometric sans (Prompt) / cool blue 257 with red 27",

@@ -78,7 +78,7 @@
     };
 
     els.year.insertAdjacentHTML('beforeend', D.years.map((y) => `<option>${esc(y)}</option>`).join(''));
-    els.track.insertAdjacentHTML('beforeend', D.tracks.map((t) => `<option>${esc(t)}</option>`).join(''));
+    els.track.insertAdjacentHTML('beforeend', D.trackGroups.map((g) => `<optgroup label="${esc(g.name)}">${g.tracks.map((t) => `<option>${esc(t)}</option>`).join('')}</optgroup>`).join('') + `<option>${esc(D.trackUnsure)}</option>`);
     const opts = (list) => list.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
     els.skill.insertAdjacentHTML('beforeend', `<optgroup label="พื้นฐาน">${opts(basics)}</optgroup><optgroup label="เฉพาะทาง">${opts(specials)}</optgroup>`);
 

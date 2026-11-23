@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { CardHead } from "@/components/ui";
+import { MEMBERS, TRACK_GROUPS, TRACK_SKILLS } from "@/lib/data";
+import { me, trackName } from "@/lib/derive";
+
+export const metadata: Metadata = { title: "สาย" };
+
+// สาย = ขาของตัว T: สายอาชีพที่สมาชิกเลือกต่อยอดหลังมีพื้นฐาน
+export default function TracksPage() {
+  const user = me();
+
+  return (
+    <div className="stack stack--full">
+      <section className="card hero">
+        <div className="hero__id">
+          <div>
+            <h1>สาย</h1>
+            <p className="lede">เลือกสายที่สนใจ แล้วดูว่าต้องฝึกอะไรและใครสอนได้</p>
+          </div>
+        </div>
+        <span className="chip">สายของฉัน: {trackName(user.track)}</span>
+      </section>
+
+      {TRACK_GROUPS.map((g) => (
+        <section key={g.name} className="card">
+          <CardHead title={g.name}>
+            <span className="count">{g.tracks.length}</span>
+          </CardHead>
+          <div className="tiles">
+            {g.tracks.map((t) => {
+              const people = MEMBERS.filter((m) => m.track === t.id).length;
+              const n = TRACK_SKILLS[t.id]?.skills.length ?? 0;
+              return (
+                <Link key={t.id} className="tile tile--track" href={`/tracks/${t.id}`}>
+                  <span className="tile__name">{t.name}</span>
+                  <span className="tile__meta">{n ? `${n} ทักษะ` : "ยังไม่ได้ใส่ทักษะ"}</span>
+                  <span className="tile__meta">
+                    <Icon name="users" className="icon--sm" />
+                    {people} คนสนใจ
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

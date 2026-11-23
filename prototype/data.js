@@ -5,7 +5,14 @@ window.HWLAB = {
   me: 'm01',
   levels: ['ยังไม่เคยทำ', 'กำลังเรียน', 'ทำได้เอง', 'สอนได้'],
   years: ['ปี 1', 'ปี 2', 'ปี 3', 'ปี 4', 'ศิษย์เก่า'],
-  tracks: ['Embedded', 'PCB', 'IoT', 'FPGA', 'ยังไม่แน่ใจ'],
+  // ร่างรายชื่อสาย จัดกลุ่มตามโพสต์ CE Smart Career 2026 รอกรรมการแล็บยืนยัน ที่มาอยู่ใน docs/career-paths.md
+  trackGroups: [
+    { name: 'Software', tracks: ['Frontend', 'Backend', 'Mobile', 'Game'] },
+    { name: 'Data / AI', tracks: ['Data Analyst', 'Data Engineer', 'Machine Learning'] },
+    { name: 'Hardware / Infrastructure', tracks: ['Embedded', 'PCB', 'FPGA', 'IoT', 'Network', 'Cloud / DevOps', 'Cyber Security', 'Test / Validation', 'Field Application'] },
+    { name: 'Non-Coding & Management', tracks: ['Business Analyst', 'Project Manager', 'UI/UX', 'QA / Tester'] }
+  ],
+  trackUnsure: 'ยังไม่แน่ใจ',
   skills: [
     { id: 'solder',     name: 'บัดกรี',                          group: 'basic' },
     { id: 'breadboard', name: 'ต่อวงจรบนเบรดบอร์ด',               group: 'basic' },

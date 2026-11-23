@@ -1,0 +1,238 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons";
+import { Avatar, CardHead, LevelPill, PersonRow, Ring, levelIcon } from "@/components/ui";
+import { LEVELS, MEMBERS, SKILLS, type Level, type Member, type Skill } from "@/lib/data";
+import { BASICS, SPECIALS, byNick, level, skillById, trackName } from "@/lib/derive";
+
+type Draft = { skills: Record<string, Level>; want: string[] };
+
+// โปรไฟล์ทักษะของสมาชิกหนึ่งคน เจ้าของโปรไฟล์แก้ไขทักษะได้
+// ตอนนี้การแก้ไขอยู่แค่ใน state ของหน้า ยังไม่ได้บันทึกลงฐานข้อมูล (ดู AGENTS.md หัวข้อ Supabase)
+export function MemberProfile({ member, mine, autoEdit }: { member: Member; mine: boolean; autoEdit: boolean }) {
+  const [skills, setSkills] = useState<Record<string, Level>>(member.skills);
+  const [want, setWant] = useState<string[]>(member.want);
+  const [draft, setDraft] = useState<Draft | null>(() => (autoEdit ? { skills: { ...member.skills }, want: [...member.want] } : null));
+  const [saving, setSaving] = useState(false);
+  const dlg = useRef<HTMLDialogElement>(null);
+  const editBtn = useRef<HTMLButtonElement>(null);
+
+  const current: Member = { ...member, skills, want };
+  const wanted = want.map(skillById).filter((s): s is Skill => Boolean(s));
+  const done = BASICS.filter((s) => level(current, s.id) >= 2).length;
+  const count = (lv: Level) => SKILLS.filter((s) => level(current, s.id) === lv).length;
+
+  // เปิดและปิด <dialog> ตาม state ปิดได้จากกากบาท ยกเลิก หรือ Esc เท่านั้น คลิกนอกหน้าต่างไม่ปิด กันของที่แก้หาย
+  useEffect(() => {
+    const el = dlg.current;
+    if (!el) return;
+    if (draft && !el.open) el.showModal();
+    if (!draft && el.open) el.close();
+  }, [draft]);
+
+  const close = () => {
+    setDraft(null);
+    editBtn.current?.focus();
+  };
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft) return;
+    setSaving(true);
+    // แทนการส่งข้อมูลไปเซิร์ฟเวอร์ ซึ่งของจริงจะใช้เวลาสักครู่
+    setTimeout(() => {
+      setSkills(Object.fromEntries(Object.entries(draft.skills).filter(([, lv]) => lv > 0)) as Record<string, Level>);
+      setWant(draft.want);
+      setSaving(false);
+      close();
+    }, 450);
+  };
+
+  const skillCard = (title: string, list: Skill[]) => (
+    <section className="card">
+      <CardHead title={title}>
+        <span className="count">{list.length}</span>
+      </CardHead>
+      <ul className="skills">
+        {list.map((s) => (
+          <li key={s.id} className="skill">
+            <span>{s.name}</span>
+            <span className="skill__end">
+              {want.includes(s.id) && (
+                <span className="wantmark" role="img" aria-label="อยากเรียน" title="อยากเรียน">
+                  <Icon name="heart" className="icon--sm" />
+                </span>
+              )}
+              <LevelPill lv={level(current, s.id)} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  const stat = (lv: Level) => (
+    <li className="stat">
+      <span className={lv === 3 ? "stat__ico stat__ico--teach" : "stat__ico"}>
+        <Icon name={levelIcon(lv)} />
+      </span>
+      <span className="stat__txt">
+        <b className="stat__n">{count(lv)}</b>
+        <span className="stat__l">{LEVELS[lv]}</span>
+      </span>
+    </li>
+  );
+  const editRow = (s: Skill, d: Draft) => (
+    <div key={s.id} className="edit-row" role="group" aria-label={s.name}>
+      <span className="edit-row__name">{s.name}</span>
+      <div className="edit-row__controls">
+        <span className="seg">
+          {LEVELS.map((label, i) => (
+            <label key={label} className="seg__opt">
+              <input
+                type="radio"
+                name={`lv-${s.id}`}
+                checked={(d.skills[s.id] ?? 0) === i}
+                onChange={() => setDraft({ ...d, skills: { ...d.skills, [s.id]: i as Level } })}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+        </span>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={d.want.includes(s.id)}
+            onChange={(e) => setDraft({ ...d, want: e.target.checked ? [...d.want, s.id] : d.want.filter((id) => id !== s.id) })}
+          />
+          อยากเรียน
+        </label>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="stack">
+        <section className="card hero">
+          <div className="hero__id">
+            <Avatar member={member} large />
+            <div>
+              <h1>{member.nick}</h1>
+              <div className="chips">
+                <span className="chip">{member.year}</span>
+                {member.track ? (
+                  <Link className="chip chip--link" href={`/tracks/${member.track}`}>
+                    {trackName(member.track)}
+                  </Link>
+                ) : (
+                  <span className="chip">{trackName(null)}</span>
+                )}
+              </div>
+            </div>
+          </div>
+          <Ring n={done} total={BASICS.length} label="พื้นฐาน" />
+          {mine && (
+            <button className="btn btn--primary" type="button" ref={editBtn} onClick={() => setDraft({ skills: { ...skills }, want: [...want] })}>
+              <Icon name="pencil" />
+              แก้ไขทักษะ
+            </button>
+          )}
+        </section>
+
+        <div className="trio">
+          <section className="card">
+            <CardHead title="ถามได้เรื่อง" />
+            <p>{member.consult || <span className="dash">ยังไม่ได้ใส่</span>}</p>
+          </section>
+          <section className="card">
+            <CardHead title="ทักษะ" />
+            <ul className="stats">
+              {stat(3)}
+              {stat(2)}
+              {stat(1)}
+            </ul>
+          </section>
+          <section className="card">
+            <CardHead title="อยากเรียน" />
+            {wanted.length ? (
+              <div className="chips">
+                {wanted.map((s) => (
+                  <span key={s.id} className="chip chip--want">
+                    <Icon name="heart" className="icon--sm" />
+                    {s.name}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="dash">ยังไม่ได้เลือก</p>
+            )}
+          </section>
+        </div>
+
+        <div className="duo">
+          {skillCard("พื้นฐาน", BASICS)}
+          {skillCard("เฉพาะทาง", SPECIALS)}
+        </div>
+      </div>
+
+      <aside className="card side" aria-labelledby="match-title">
+        <CardHead title="ใครสอนได้บ้าง" id="match-title" />
+        {wanted.length === 0 && (
+          <p className="side__none">{mine ? "ยังไม่ได้เลือกเรื่องที่อยากเรียน กดแก้ไขทักษะเพื่อเพิ่ม" : `${member.nick}ยังไม่ได้เลือกเรื่องที่อยากเรียน`}</p>
+        )}
+        {wanted.map((s) => {
+          const people = MEMBERS.filter((x) => x.id !== member.id && level(x, s.id) === 3).sort(byNick);
+          return (
+            <div key={s.id}>
+              <h3>
+                <span className="chip chip--want">
+                  <Icon name="heart" className="icon--sm" />
+                  {s.name}
+                </span>
+              </h3>
+              {people.length ? (
+                <ul className="people">
+                  {people.map((p) => (
+                    <PersonRow key={p.id} member={p} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="side__none">ยังไม่มีใครสอนเรื่องนี้ได้</p>
+              )}
+            </div>
+          );
+        })}
+      </aside>
+
+      <dialog className="dialog" ref={dlg} aria-labelledby="edit-title" onClose={() => setDraft(null)}>
+        <form onSubmit={save}>
+          <div className="dialog__head">
+            <h2 id="edit-title">แก้ไขทักษะ</h2>
+            <button className="ibtn ibtn--plain" type="button" aria-label="ปิดโดยไม่บันทึก" onClick={close}>
+              <Icon name="x" />
+            </button>
+          </div>
+          <div className="dialog__body">
+            {draft && (
+              <>
+                <p className="dialog__group">พื้นฐาน</p>
+                {BASICS.map((s) => editRow(s, draft))}
+                <p className="dialog__group">เฉพาะทาง</p>
+                {SPECIALS.map((s) => editRow(s, draft))}
+              </>
+            )}
+          </div>
+          <div className="dialog__foot">
+            <button className="btn" type="button" onClick={close}>
+              ยกเลิก
+            </button>
+            <button className="btn btn--primary" type="submit" disabled={saving} data-state={saving ? "loading" : undefined}>
+              {saving ? "กำลังบันทึก" : "บันทึก"}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}

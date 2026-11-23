@@ -1,0 +1,293 @@
+/* Hallmark · genre: atmospheric (this page only) · macrostructure: Marquee hero, then bands of cards (studied) · tone: promotional, friendly · anchor hue: 257
+ * theme: studied-DNA (source: url https://www.servicenow.com/, read from screenshots of the live page on 23 Nov 2026) in the HW LAB logo hues
+ * night oklch(21% 0.055 257) with one bloom of each logo colour · numbers and links oklch(80% 0.11 250) · headline accent oklch(76% 0.14 25)
+ * display + body: Prompt · nav: logo tile + inline section links + sign-in pill · footer: one slim line
+ * studied: yes · DNA-source: url · rhythm: read from screenshots · enrichment: photo slots, labelled empty until Pentor supplies pictures
+ * taken from the source: night canvas with two blooms, two-line headline with a coloured first line, text and buttons beside it, wide visual under it,
+ *   glass stat cards with big coloured numbers, row of tall photo cards with a tag and a caption box, two-up cards with a picture block,
+ *   centred statement over four icon columns, one big glass card to close
+ * 23 Nov, second study pass on the owner's screenshot of the photo-card row: people are a row of tall cards (year tag top left, round arrow top right, name box at the bottom), every card opens a page
+ * the customer logo strip became "who the lab has worked with" · left out on purpose: announcement bar, mega menu, floating contact buttons, mono caps eyebrows
+ * pre-emit critique: P4 H4 E4 S3 R4 V4 (S3: most content is still empty slots)
+ * honest: pass (46), no invented works, awards or quotes · chrome: pass (47) · tokens: pass (48) · mobile: checked at 320 / 375 / 414 / 768
+ */
+
+/* Every rule is scoped to .pub, the wrapper of app/page.tsx. The rest of the web keeps the light canvas of design.md. */
+body:has(.pub) { background: var(--color-night); }
+body:has(.pub)::before {
+  background:
+    radial-gradient(64rem 44rem at 100% 0%, var(--color-night-bloom-blue), transparent 70%),
+    radial-gradient(60rem 46rem at 0% 100%, var(--color-night-bloom-red), transparent 68%),
+    var(--color-night);
+}
+.pub {
+  --color-focus: var(--color-spark-blue);
+  color: var(--color-on-night);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+.pub a { color: var(--color-spark-blue); }
+/* :where keeps this weaker than .pub-lede, which balances its lines */
+:where(.pub) p { text-wrap: pretty; }
+.pub [id] { scroll-margin-block-start: var(--space-lg); }
+.pub-wrap { max-width: 80rem; margin-inline: auto; padding-inline: var(--space-md); }
+.pub-accent { color: var(--color-spark-red); }
+.icon--flip { transform: scaleX(-1); }
+
+.glass {
+  background: var(--color-glass);
+  border: var(--rule-hair) solid var(--color-glass-rim);
+  border-radius: var(--radius-card);
+}
+
+/* ── Top bar ─────────────────────────────────────────── */
+.pub-top { display: flex; align-items: center; gap: var(--space-sm); padding-block: var(--space-md); }
+.pub-top .btn { margin-inline-start: auto; }
+.pub-nav { display: none; }
+.pub-nav a {
+  display: inline-flex; align-items: center;
+  min-height: var(--control-h); padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-night); font-size: var(--text-sm); font-weight: 500;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+@media (hover: hover) { .pub-nav a:hover { background: var(--color-glass-2); } }
+.pub-nav a:active { background: var(--color-glass-3); }
+.pub-nav a:focus-visible { border-radius: var(--radius-pill); }
+
+/* ── Buttons on the night canvas ─────────────────────── */
+.pub a.btn, .pub button.btn { background: transparent; border-color: var(--color-glass-rim-2); color: var(--color-on-night); }
+@media (hover: hover) { .pub a.btn:hover, .pub button.btn:hover { background: var(--color-glass-2); } }
+.pub a.btn:active, .pub button.btn:active { background: var(--color-glass-3); color: var(--color-on-night); }
+.pub a.btn--primary { background: var(--color-on-night); border-color: var(--color-on-night); color: var(--color-night); }
+@media (hover: hover) { .pub a.btn--primary:hover { background: var(--color-on-night-2); } }
+.pub a.btn--primary:active { background: var(--color-on-night-2); color: var(--color-night); }
+.pub-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-block-start: var(--space-lg); }
+.pub-actions .btn { min-height: 3rem; padding-inline: var(--space-lg); }
+
+.pub .stub { max-width: 44rem; border-color: var(--color-glass-rim-2); color: var(--color-on-night-2); }
+
+/* ── Hero ────────────────────────────────────────────── */
+.pub-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding-block: var(--space-xl) var(--space-lg); }
+/* 8.6vw keeps "Hardware Laboratory" on one line on phones */
+.pub-hero h1 { font-size: min(var(--text-3xl), 8.6vw); line-height: 1.2; }
+.pub-hero h1 .pub-accent { display: block; }
+.pub-lede { max-width: 42ch; font-size: var(--text-lg); color: var(--color-on-night-2); text-wrap: balance; }
+.pub-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+.pub-stage__side { display: none; }
+
+/* ── Photo slots ─────────────────────────────────────── */
+.shot { position: relative; min-width: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--color-glass); }
+.shot img { object-fit: cover; }
+.shot--wide { aspect-ratio: 16 / 9; }
+.shot--land { aspect-ratio: 16 / 10; }
+.shot--tall { aspect-ratio: 3 / 4; }
+.shot--square { aspect-ratio: 1; }
+.shot--fill { height: 100%; min-height: 9rem; }
+.shot--empty {
+  display: grid; place-content: center; justify-items: center; gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--rule-hair) dashed var(--color-glass-rim-2);
+  color: var(--color-on-night-2); font-size: var(--text-xs); text-align: center;
+}
+.shot--empty .icon { width: 1.5rem; height: 1.5rem; }
+
+/* ── Who the lab has worked with: logos on white tiles, numbers under them ── */
+.partners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.partner {
+  display: grid; place-items: center; min-width: 0; height: 5rem;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-inner); background: var(--color-surface);
+}
+.partner__logo { position: relative; width: 100%; height: 100%; }
+.partner__logo img { object-fit: contain; }
+.partner--name {
+  background: var(--color-glass); border: var(--rule-hair) solid var(--color-glass-rim);
+  font-weight: 500; line-height: var(--leading-head); text-align: center; overflow-wrap: anywhere;
+}
+.partner--empty {
+  place-content: center; gap: var(--space-2xs);
+  background: transparent; border: var(--rule-hair) dashed var(--color-glass-rim-2);
+  color: var(--color-on-night-2); font-size: var(--text-xs);
+}
+.pub-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding-block-start: var(--space-lg); }
+.pub-stat { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-md) var(--space-lg); }
+.pub-stat strong { font-size: var(--text-3xl); font-weight: 600; line-height: 1.1; color: var(--color-spark-blue); font-variant-numeric: tabular-nums; }
+.pub-stat span { font-size: var(--text-lg); font-weight: 500; line-height: var(--leading-head); }
+
+/* ── Sections ────────────────────────────────────────── */
+.pub-sec { padding-block-start: var(--space-2xl); }
+.pub-sec h2 { font-size: var(--text-xl); }
+.pub-sec > h2, .pub-head { margin-block-end: var(--space-lg); }
+.pub-sec--center > h2 { max-width: 26ch; margin-inline: auto; text-align: center; }
+.pub-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.pub-arrows { display: flex; flex: none; gap: var(--space-xs); }
+/* Between a section title and its row: one line of text and the jump pills */
+.pub-head:has(+ .pub-lead) { margin-block-end: var(--space-sm); }
+.pub-lead { display: grid; gap: var(--space-md); margin-block-end: var(--space-lg); }
+.pub-lead .pub-lede { max-width: 60ch; font-size: var(--text-base); }
+.pub-jump { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.pub-jump__btn {
+  min-height: var(--control-h); padding-inline: var(--space-md);
+  border: var(--rule-hair) solid var(--color-glass-rim); border-radius: var(--radius-pill);
+  background: var(--color-glass); color: var(--color-on-night);
+  font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+@media (hover: hover) { .pub-jump__btn:hover { background: var(--color-glass-2); } }
+.pub-jump__btn:active { background: var(--color-glass-3); transform: translateY(1px); }
+.pub-jump__btn:focus-visible { border-radius: var(--radius-pill); }
+.pub-arrow {
+  display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem;
+  border: var(--rule-hair) solid var(--color-glass-rim-2); border-radius: 50%;
+  background: transparent; color: var(--color-on-night); cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+@media (hover: hover) { .pub-arrow:hover { background: var(--color-glass-2); } }
+.pub-arrow:active { background: var(--color-glass-3); transform: translateY(1px); }
+.pub-arrow:focus-visible { border-radius: 50%; }
+
+/* Works: a row of tall cards that scrolls sideways inside the page width */
+.pub-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(17rem, 72vw); gap: var(--space-md);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scrollbar-width: none;
+  border-radius: var(--radius-card);
+}
+.pub-row::-webkit-scrollbar { display: none; }
+.pub-row:focus-visible { outline-offset: 4px; border-radius: var(--radius-card); }
+@media (prefers-reduced-motion: no-preference) { .pub-row { scroll-behavior: smooth; } }
+.pub-row { position: relative; }
+.pub-row > li { min-width: 0; scroll-snap-align: start; }
+/* A little wider than a fifth of the page, so the next card peeks in and shows the row scrolls. */
+.pub-row--people { grid-auto-columns: min(15rem, 62vw); }
+.work { position: relative; display: block; border-radius: var(--radius-card); text-decoration: none; }
+.pub a.work { color: var(--color-on-night); }
+a.work:focus-visible { border-radius: var(--radius-card); }
+.work .shot img { transition: transform var(--dur-long) var(--ease-out); }
+@media (hover: hover) { a.work:hover .shot img { transform: scale(1.04); } }
+/* The round arrow says the whole card opens a page. */
+.work__go {
+  position: absolute; z-index: var(--z-base); top: var(--space-sm); inset-inline-end: var(--space-sm);
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  background: var(--color-on-night); color: var(--color-night);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+a.work:active .work__go { transform: translateY(1px); }
+.work__tag {
+  position: absolute; z-index: var(--z-base); top: var(--space-sm); inset-inline-start: var(--space-sm);
+  max-width: calc(100% - 4.5rem); padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill); background: var(--color-scrim);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.75rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.work__cap {
+  position: absolute; z-index: var(--z-base); inset: auto var(--space-sm) var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--color-glass-rim); border-radius: var(--radius-inner);
+  background: var(--color-scrim); backdrop-filter: blur(12px);
+}
+.work__cap h3 { font-size: var(--text-base); }
+.work__cap p { font-size: var(--text-xs); color: var(--color-on-night-2); }
+
+/* Hall of Fame: two-up cards, picture block on the left */
+.fame-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+.fame { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); overflow: hidden; }
+.fame .shot { border-radius: 0; }
+.fame .shot--empty { border: 0; border-inline-end: var(--rule-hair) dashed var(--color-glass-rim-2); }
+.fame__body { display: grid; align-content: center; gap: var(--space-2xs); min-width: 0; padding: var(--space-md); }
+.fame__event { font-size: var(--text-xs); font-weight: 500; color: var(--color-spark-blue); }
+.fame__body h3 { font-size: var(--text-lg); }
+.fame__detail { font-size: var(--text-sm); color: var(--color-on-night-2); }
+
+
+/* Tracks: four columns under a centred statement */
+.pub-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+.pub-cols .icon { width: 2rem; height: 2rem; stroke-width: 1.5; color: var(--color-spark-red); }
+.pub-cols h3 { margin-block: var(--space-xs) var(--space-2xs); font-size: var(--text-lg); }
+.pub-cols p { font-size: var(--text-sm); color: var(--color-on-night-2); }
+
+/* Join: one big glass card */
+.pub-join { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-lg); padding: var(--space-md); }
+.pub-join__logo { display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: var(--radius-card); background: var(--color-surface); }
+.pub-join__logo img { display: block; width: 4.75rem; height: 4.75rem; }
+.pub-join__body { min-width: 0; }
+.pub-join .pub-lede { font-size: var(--text-base); }
+.pub-join .pub-actions { margin-block-start: var(--space-md); }
+.pub-join .pub-actions .btn { max-width: 100%; min-height: var(--control-h); padding-inline: var(--space-md); font-size: var(--text-xs); }
+
+/* ── Detail pages: one activity, one person ──────────── */
+.pub-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding-block-start: var(--space-md); }
+.pub-detail h1 { font-size: var(--text-3xl); line-height: 1.2; }
+.pub-back {
+  justify-self: start; display: inline-flex; align-items: center; gap: var(--space-xs);
+  min-height: var(--control-h); padding-inline: var(--space-sm) var(--space-md); margin-inline-start: calc(var(--space-sm) * -1);
+  border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.pub a.pub-back { color: var(--color-on-night-2); }
+@media (hover: hover) { .pub a.pub-back:hover { background: var(--color-glass-2); color: var(--color-on-night); } }
+.pub a.pub-back:active { background: var(--color-glass-3); }
+.pub-back:focus-visible { border-radius: var(--radius-pill); }
+.pub-meta { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-block-end: var(--space-sm); }
+.pub-pill { padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: var(--color-glass-2); font-size: var(--text-xs); font-weight: 500; line-height: 1.75rem; white-space: nowrap; }
+.pub-text { max-width: 65ch; color: var(--color-on-night-2); }
+.pub-note { color: var(--color-on-night-2); }
+.pub-profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+.pub-profile .pub-note { margin-block-start: var(--space-md); }
+.pub-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: var(--space-md); }
+
+/* ── Footer ──────────────────────────────────────────── */
+.pub-foot { margin-block-start: var(--space-2xl); font-size: var(--text-sm); color: var(--color-on-night-2); }
+.pub-foot__in {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-lg);
+  padding-block: var(--space-md) var(--space-xl);
+  border-block-start: var(--rule-hair) solid var(--color-glass-rim);
+}
+.pub-foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); }
+.pub-foot a { display: inline-flex; align-items: center; min-height: var(--control-h); color: var(--color-on-night); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .pub-foot a:hover { text-decoration: underline; } }
+
+/* ── Wider screens ───────────────────────────────────── */
+@media (min-width: 34rem) {
+  .partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pub-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 40rem) {
+  .pub-wrap { padding-inline: var(--space-lg); }
+  .pub-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+  .pub-stat { display: grid; gap: var(--space-2xs); padding: var(--space-lg); }
+  .pub-sec h2 { font-size: var(--text-2xl); }
+  .pub-row--few { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+  .fame { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); min-height: 11rem; }
+  .fame__body { padding: var(--space-lg); }
+}
+@media (min-width: 48rem) {
+  .pub-nav { display: flex; gap: var(--space-2xs); margin-inline-start: var(--space-sm); }
+  .fame-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pub-join { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl); padding: var(--space-xl); }
+  .pub-join .pub-actions .btn { font-size: var(--text-sm); }
+  .pub-profile { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; gap: var(--space-2xl); }
+  .pub-join__logo { width: 8rem; height: 8rem; }
+  .pub-join__logo img { width: 6.25rem; height: 6.25rem; }
+}
+@media (min-width: 60rem) {
+  .pub-wrap { padding-inline: var(--space-xl); }
+  .pub-hero { padding-block: var(--space-2xl) var(--space-xl); }
+  .pub-stage { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: var(--space-lg); }
+  .pub-stage__side { display: grid; }
+  .partners { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-md); }
+  .pub-stats { gap: var(--space-lg); }
+  .pub-sec { padding-block-start: var(--space-3xl); }
+  .pub-sec > h2, .pub-head { margin-block-end: var(--space-xl); }
+  .fame-list { gap: var(--space-lg); }
+  .pub-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl); }
+  .pub-join { padding: var(--space-2xl); }
+  .pub-foot { margin-block-start: var(--space-3xl); }
+}
+/* The headline needs about 36rem to keep "Hardware Laboratory" on one line, so the text moves beside it only from here. */
+@media (min-width: 68rem) {
+  .pub-hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: var(--space-2xl); }
+}
