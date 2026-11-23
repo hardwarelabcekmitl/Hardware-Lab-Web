@@ -1,3 +1,4 @@
+import type { Profile } from "@/lib/profiles";
 // เนื้อหาของหน้าสาธารณะ ( / , /activities/[slug] , /people/[slug] ) ทั้งหมดอยู่ไฟล์นี้ แก้ที่นี่ที่เดียว
 // เมื่อต่อ Supabase แล้ว ไฟล์นี้คือสิ่งที่จะถูกแทนด้วยการอ่านฐานข้อมูล รูปร่างข้อมูลจึงตั้งให้ตรงกับตารางที่จะมี
 //
@@ -15,7 +16,11 @@ export const SHOW_SAMPLE_FRAMES = false;
 
 // ชนิดของโพสต์: activity กิจกรรม, work ผลงาน, award รางวัล (ขึ้น Hall of Fame)
 export type PostKind = "activity" | "work" | "award";
-export const KIND_LABEL: Record<PostKind, string> = { activity: "กิจกรรม", work: "ผลงาน", award: "รางวัล" };
+export const KIND_LABEL: Record<PostKind, string> = {
+  activity: "กิจกรรม",
+  work: "ผลงาน",
+  award: "รางวัล",
+};
 export type Work = {
   slug: string; // ใช้เป็นทางของหน้ารายละเอียด /activities/<slug>
   kind?: PostKind; // ไม่ใส่ = กิจกรรม
@@ -36,10 +41,17 @@ export type Person = {
   year: Year;
   labs: Lab[];
   image?: string; // ไม่มีรูปจะแสดงตัวอักษรแรกของชื่อเล่นแทน
+  profile?: Profile; // โปรไฟล์ที่เจ้าของเขียนเอง (ตาราง profiles) ไม่มีถ้ายังไม่เคยแก้
 };
 export type Service = { title: string; detail: string; icon?: string };
 export type Partner = { name: string; logo?: string };
-export type Award = { slug?: string; title: string; event: string; detail: string; image?: string };
+export type Award = {
+  slug?: string;
+  title: string;
+  event: string;
+  detail: string;
+  image?: string;
+};
 export type Stat = { value: string; label: string };
 export type ContactLink = { label: string; href: string; icon: string };
 
@@ -69,8 +81,19 @@ export const PARTNERS: Partner[] = [];
 // มีไม่เกิน 3 รายการจะแสดงเป็นการ์ดแนวนอนเรียงเต็มแถว (รูป 16:10) มี 4 รายการขึ้นไปจะเป็นแถวการ์ดแนวตั้งเลื่อนได้ (รูป 3:4)
 // ตอนนี้มีแค่กิจกรรมสองงานตามที่ Pentor ให้มา (23 พ.ย. 2569) ผลงานเทคนิคและการแข่งขันจะตามมาช่วงเปิดเทอม
 export const WORKS: Work[] = [
-  { slug: "hardware-training-2026", title: "Hardware Training 2026", tag: "กิจกรรม 2026", image: "/landing/work-hardware-training-2026.jpg" },
-  { slug: "cego-5", title: "CE:GO 5", tag: "กิจกรรม 2026", date: "19 ถึง 21 พ.ย. 2026", image: "/landing/work-cego-5.jpg" },
+  {
+    slug: "hardware-training-2026",
+    title: "Hardware Training 2026",
+    tag: "กิจกรรม 2026",
+    image: "/landing/work-hardware-training-2026.jpg",
+  },
+  {
+    slug: "cego-5",
+    title: "CE:GO 5",
+    tag: "กิจกรรม 2026",
+    date: "19 ถึง 21 พ.ย. 2026",
+    image: "/landing/work-cego-5.jpg",
+  },
 ];
 
 // งานที่แล็บรับทำ ช่อง icon เลือกจากชื่อใน components/icons.tsx (ไม่ใส่จะใช้รูปชิป)
@@ -92,11 +115,26 @@ export const AWARDS: Award[] = [];
 export const YEARS: Year[] = [4, 3, 2, 1, "grad"];
 export const yearLabel = (y: Year) => (y === "grad" ? "ป.โท" : `ปี ${y}`);
 // ป้ายแล็บบนการ์ด คนที่อยู่ Hardware อย่างเดียวไม่ต้องมีป้าย
-export const labTag = (labs: Lab[]) => (!labs.includes("smc") ? null : labs.includes("hardware") ? "HW, SMC" : "SMC");
-export const LAB_NAME: Record<Lab, string> = { hardware: "Hardware Laboratory", smc: "SMC" };
-const p = (year: Year, slug: string, nick: string, opt: { labs?: Lab[]; photo?: boolean } = {}): Person => {
+export const labTag = (labs: Lab[]) =>
+  !labs.includes("smc") ? null : labs.includes("hardware") ? "HW, SMC" : "SMC";
+export const LAB_NAME: Record<Lab, string> = {
+  hardware: "Hardware Laboratory",
+  smc: "SMC",
+};
+const p = (
+  year: Year,
+  slug: string,
+  nick: string,
+  opt: { labs?: Lab[]; photo?: boolean } = {},
+): Person => {
   const id = `${year === "grad" ? "grad" : `y${year}`}-${slug}`;
-  return { slug: id, nick, year, labs: opt.labs ?? ["hardware"], image: opt.photo === false ? undefined : `/landing/people/${id}.jpg` };
+  return {
+    slug: id,
+    nick,
+    year,
+    labs: opt.labs ?? ["hardware"],
+    image: opt.photo === false ? undefined : `/landing/people/${id}.jpg`,
+  };
 };
 export const PEOPLE: Person[] = [
   p(4, "iq", "IQ"),
@@ -182,17 +220,27 @@ export const PEOPLE: Person[] = [
 
 // ลำดับการ์ดคนในแต่ละชั้นปี ตอนนี้เรียงชื่อเล่นตามตัวอักษร (ก ถึง ฮ ก่อน สระหน้าไม่นับ แล้วตามด้วยชื่ออังกฤษ)
 // Pentor จะเปลี่ยนเป็นเรียงตาม skill set จากระบบหลังบ้านภายหลัง แก้ที่ฟังก์ชันนี้ที่เดียว
-export const sortPeople = (list: Person[]) => [...list].sort((a, b) => a.nick.localeCompare(b.nick, "th"));
+export const sortPeople = (list: Person[]) =>
+  [...list].sort((a, b) => a.nick.localeCompare(b.nick, "th"));
 
 // ข้อความใต้หัวข้อสมาชิก จุดขายของแล็บตามที่ Pentor บอก
-export const PEOPLE_LEDE = "ไม่จำเป็นต้องเชี่ยวชาญทุกเรื่อง ส่วนด้านอื่น แต่ละคนก็มีสายที่ตัวเองสนใจ";
+export const PEOPLE_LEDE =
+  "ไม่จำเป็นต้องเชี่ยวชาญทุกเรื่อง ส่วนด้านอื่น แต่ละคนก็มีสายที่ตัวเองสนใจ";
 
 // ช่องทางติดต่อแล็บ icon เลือกจากชื่อใน components/icons.tsx
 export const CONTACT = {
   lede: "มีเรื่องฮาร์ดแวร์อยากถาม หรืออยากชวนทำงาน ทักมาได้",
   links: [
-    { label: "hw_lab_kmitl", href: "https://www.instagram.com/hw_lab_kmitl/", icon: "instagram" },
-    { label: "hardwarelab.ce.kmitl@gmail.com", href: "mailto:hardwarelab.ce.kmitl@gmail.com", icon: "mail" },
+    {
+      label: "hw_lab_kmitl",
+      href: "https://www.instagram.com/hw_lab_kmitl/",
+      icon: "instagram",
+    },
+    {
+      label: "hardwarelab.ce.kmitl@gmail.com",
+      href: "mailto:hardwarelab.ce.kmitl@gmail.com",
+      icon: "mail",
+    },
   ] as ContactLink[],
 };
 

@@ -7,6 +7,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 // คนที่เข้าได้ต้องผ่านสองข้อ: ล็อกอินด้วย Google ที่อีเมลลงท้าย @kmitl.ac.th และมีแถวของตัวเองในตาราง members
 // (ตาราง: supabase/migrations/0002_members_login.sql กฎของตารางให้แต่ละคนอ่านได้เฉพาะแถวของตัวเอง)
 export type Member = {
+  userId: string; // id ของบัญชีใน Supabase Auth ใช้เทียบเจ้าของความเห็น
   studentId: string;
   email: string;
   nickname: string;
@@ -16,7 +17,7 @@ export type Member = {
 };
 
 // ใช้เมื่อตั้ง HWLAB_SKIP_AUTH=1 ตอนพัฒนาในเครื่อง
-const DEV_MEMBER: Member = { studentId: "00000000", email: "dev@kmitl.ac.th", nickname: "ทดสอบ", year: "3", personSlug: null, role: "committee" };
+const DEV_MEMBER: Member = { userId: "", studentId: "00000000", email: "dev@kmitl.ac.th", nickname: "ทดสอบ", year: "3", personSlug: null, role: "committee" };
 
 export const getMember = cache(async (): Promise<Member | null> => {
   if (skipAuth) return DEV_MEMBER;
@@ -30,6 +31,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
   const { data: row } = await supabase.from("members").select("student_id, email, nickname, year, person_slug, role").eq("email", email).maybeSingle();
   if (!row) return null;
   return {
+    userId: typeof data?.claims?.sub === "string" ? data.claims.sub : "",
     studentId: row.student_id,
     email: row.email,
     nickname: row.nickname,

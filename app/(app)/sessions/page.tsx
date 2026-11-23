@@ -1,62 +1,35 @@
 import type { Metadata } from "next";
-import { Icon } from "@/components/icons";
-import {
-  CardHead,
-  GapLegend,
-  GapList,
-  SessionRow,
-  Stub,
-} from "@/components/ui";
-import { SESSIONS } from "@/lib/data";
+import { getMember } from "@/lib/auth";
 import { gapRows } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
+import { getSessions } from "@/lib/sessions";
+import { SessionsClient } from "./sessions-client";
 
 export const metadata: Metadata = { title: "รอบสอน" };
 
+// รอบสอน: รุ่นพี่เปิดรอบสอนลงมือทำ น้องลงชื่อ หลังรอบคนสอนเช็กชื่อ
 export default async function SessionsPage() {
-  const { members } = await getRoster();
+  const [{ members }, member, { items, now, error }] = await Promise.all([
+    getRoster(),
+    getMember(),
+    getSessions(),
+  ]);
   // เรื่องที่ควรเปิดรอบ = มีคนอยากเรียน และมีคนในแล็บสอนได้อย่างน้อยหนึ่งคน
-  const ready = gapRows(members).filter((r) => r.teach > 0);
-
+  const ready = gapRows(members)
+    .filter((r) => r.teach > 0)
+    .slice(0, 6);
   return (
-    <>
-      <div className="stack">
-        <section className="card hero">
-          <div className="hero__id">
-            <div>
-              <h1>รอบสอน</h1>
-              <p className="lede">รุ่นพี่เปิดรอบสอนลงมือทำ น้องจองที่นั่งได้</p>
-            </div>
-          </div>
-          <button className="btn btn--primary" type="button" disabled>
-            <Icon name="calendar" />
-            เปิดรอบสอน
-          </button>
-        </section>
-
-        <section className="card">
-          <CardHead title="กำลังจะมา">
-            <span className="count">{SESSIONS.length}</span>
-          </CardHead>
-          {SESSIONS.length ? (
-            <ul className="skills">
-              {SESSIONS.map((s) => (
-                <SessionRow key={s.id} session={s} />
-              ))}
-            </ul>
-          ) : (
-            <p className="dash">ยังไม่มีรอบสอน</p>
-          )}
-          <Stub>ปุ่มเปิดรอบสอนและการจองที่นั่งยังไม่ได้ทำ</Stub>
-        </section>
-      </div>
-
-      <aside className="card side" aria-labelledby="ready-title">
-        <CardHead title="เรื่องที่ควรเปิดรอบ" id="ready-title">
-          <GapLegend />
-        </CardHead>
-        <GapList rows={ready.slice(0, 6)} />
-      </aside>
-    </>
+    <SessionsClient
+      items={items}
+      now={now}
+      ready={ready}
+      committee={member?.role === "committee"}
+      canOpen={Boolean(member?.personSlug) || member?.role === "committee"}
+      dbError={
+        error
+          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0009_profiles_sessions.sql ใน Supabase ก่อน"
+          : undefined
+      }
+    />
   );
 }

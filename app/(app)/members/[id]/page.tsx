@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { memberById } from "@/lib/derive";
+import { getPublicData } from "@/lib/public-data";
 import { getRoster } from "@/lib/roster";
 import { MemberProfile } from "./member-profile";
 
@@ -17,8 +18,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MemberPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { members, meId } = await getRoster();
+  const [{ members, meId }, { people }] = await Promise.all([
+    getRoster(),
+    getPublicData(),
+  ]);
   const member = memberById(members, id);
+  const person = people.find((p) => p.slug === id);
   if (!member) {
     return (
       <section className="card stack--full">
@@ -40,6 +45,8 @@ export default async function MemberPage({ params, searchParams }: Props) {
       member={member}
       mine={mine}
       autoEdit={mine && (await searchParams).edit === "1"}
+      profile={person?.profile}
+      cardPhoto={person?.profile?.photo ? undefined : person?.image}
     />
   );
 }

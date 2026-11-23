@@ -21,6 +21,9 @@ import {
   type Skill,
 } from "@/lib/data";
 import { saveSkills } from "../actions";
+import { ProfileEditor } from "@/components/profile-editor";
+import { ProfileBody, ProfileLinks } from "@/components/profile-view";
+import { EMPTY_PROFILE, hasProfile, type Profile } from "@/lib/profiles";
 import {
   BASICS,
   SPECIALS,
@@ -38,11 +41,16 @@ export function MemberProfile({
   member,
   mine,
   autoEdit,
+  profile = EMPTY_PROFILE,
+  cardPhoto,
 }: {
   member: Member;
   mine: boolean;
   autoEdit: boolean;
+  profile?: Profile;
+  cardPhoto?: string; // รูปเดิมของการ์ดในหน้าสาธารณะ ใช้เมื่อเจ้าของยังไม่อัปโหลดรูปเอง
 }) {
+  const [editingProfile, setEditingProfile] = useState(false);
   const [skills, setSkills] = useState<Record<string, Level>>(member.skills);
   const [want, setWant] = useState<string[]>(member.want);
   const [draft, setDraft] = useState<Draft | null>(() =>
@@ -181,6 +189,9 @@ export function MemberProfile({
             <Avatar member={member} large />
             <div>
               <h1>{member.nick}</h1>
+              {profile.headline ? (
+                <p className="lede">{profile.headline}</p>
+              ) : null}
               <div className="chips">
                 <span className="chip">{member.year}</span>
                 {member.track ? (
@@ -210,6 +221,38 @@ export function MemberProfile({
               แก้ไขทักษะ
             </button>
           )}
+        </section>
+
+        <section className="card" aria-labelledby="cv-title">
+          <CardHead title="โปรไฟล์" id="cv-title">
+            <span className="cv-head-acts">
+              <Link className="more-link" href={`/people/${member.id}`}>
+                <Icon name="globe" className="icon--sm" />
+                ดูหน้าสาธารณะ
+              </Link>
+              {mine ? (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setEditingProfile(true)}
+                >
+                  <Icon name="pencil" />
+                  แก้ไขโปรไฟล์
+                </button>
+              ) : null}
+            </span>
+          </CardHead>
+          <ProfileLinks profile={profile} />
+          <ProfileBody
+            profile={profile}
+            emptyText={
+              hasProfile(profile)
+                ? undefined
+                : mine
+                  ? "ยังไม่ได้เขียนโปรไฟล์ ใส่ความถนัด ผลงาน และช่องทางติดต่อ เพื่อให้คนนอกแล็บเห็นในหน้าสาธารณะ"
+                  : `${member.nick}ยังไม่ได้เขียนโปรไฟล์`
+            }
+          />
         </section>
 
         <div className="trio">
@@ -282,6 +325,19 @@ export function MemberProfile({
           );
         })}
       </aside>
+
+      {editingProfile ? (
+        <ProfileEditor
+          slug={member.id}
+          initial={{
+            ...profile,
+            track: member.track,
+            consult: member.consult,
+          }}
+          fallbackPhoto={cardPhoto}
+          onClose={() => setEditingProfile(false)}
+        />
+      ) : null}
 
       <dialog
         className="dialog"

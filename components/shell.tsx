@@ -6,9 +6,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { initial, memberById, trackById } from "@/lib/derive";
+import { memberById, trackById } from "@/lib/derive";
 import { NAV } from "@/lib/nav";
 import { Icon } from "./icons";
+import { Avatar } from "./ui";
 import { useRoster } from "./roster";
 import { tabStore, type OpenTab } from "./tabs-store";
 
@@ -21,7 +22,7 @@ export function Shell({
   user,
 }: {
   children: ReactNode;
-  user: { nick: string; profileHref: string | null };
+  user: { nick: string; profileHref: string | null; image?: string };
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -33,7 +34,9 @@ export function Shell({
   );
 
   const seg = pathname.split("/").filter(Boolean);
-  const active = NAV.find((n) => n.href === `/${seg[0]}`) ?? NAV[0];
+  // หน้าที่ไม่มีในเมนูแต่เป็นส่วนหนึ่งของหมวดอื่น
+  const section = seg[0] === "grades" ? "courses" : seg[0];
+  const active = NAV.find((n) => n.href === `/${section}`) ?? NAV[0];
   const record = seg[1]
     ? seg[0] === "members"
       ? memberById(members, seg[1])?.nick
@@ -113,9 +116,7 @@ export function Shell({
               href={user.profileHref}
               aria-label={`โปรไฟล์ของฉัน: ${user.nick}`}
             >
-              <span className="avatar" aria-hidden="true">
-                {initial(user.nick)}
-              </span>
+              <Avatar member={user} />
             </Link>
           ) : (
             <span
@@ -123,9 +124,7 @@ export function Shell({
               role="img"
               aria-label={`ล็อกอินอยู่: ${user.nick}`}
             >
-              <span className="avatar" aria-hidden="true">
-                {initial(user.nick)}
-              </span>
+              <Avatar member={user} />
             </span>
           )}
           <form action="/auth/signout" method="post">

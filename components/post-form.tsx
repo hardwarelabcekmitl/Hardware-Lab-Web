@@ -10,8 +10,7 @@ import {
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
 import { KIND_LABEL, type PostKind } from "@/lib/landing";
-import { MEDIA_BUCKET } from "@/lib/media";
-import { createSupabaseBrowser } from "@/lib/supabase/browser";
+import { uploadImage } from "@/lib/upload";
 
 // ฟอร์มสร้างและแก้โพสต์ของกรรมการ
 //
@@ -31,45 +30,8 @@ export type PostInitial = {
   isPublic: boolean;
 };
 
-// 1920 px ยังคมบนจอคอมและมือถือ รูปละราว 200 ถึง 300 KB ทำให้ 1 GB ของแผนฟรีเก็บได้หลายพันรูป
-const MAX_SIDE = 1920;
-
-// ย่อรูปให้ด้านยาวไม่เกิน MAX_SIDE ใช้ WebP ถ้าเบราว์เซอร์ทำได้ ไม่งั้นใช้ JPEG (Safari)
-async function shrink(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  bmp.close();
-  const encode = (type: string, q: number) =>
-    new Promise<Blob | null>((ok) => canvas.toBlob(ok, type, q));
-  const webp = await encode("image/webp", 0.82);
-  if (webp && webp.type === "image/webp") return webp;
-  const jpeg = await encode("image/jpeg", 0.85);
-  if (!jpeg) throw new Error("แปลงรูปไม่สำเร็จ");
-  return jpeg;
-}
-
-async function upload(file: File): Promise<string> {
-  const blob = await shrink(file);
-  const ext = blob.type === "image/webp" ? "webp" : "jpg";
-  const path = `posts/${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
-  const storage = createSupabaseBrowser().storage.from(MEDIA_BUCKET);
-  const { error } = await storage.upload(path, blob, {
-    contentType: blob.type,
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (error)
-    throw new Error(
-      error.message.includes("row-level security")
-        ? "บัญชีนี้ไม่มีสิทธิ์อัปโหลด"
-        : "อัปโหลดไม่สำเร็จ",
-    );
-  return storage.getPublicUrl(path).data.publicUrl;
-}
+const uploadPostImage = (file: File) =>
+  uploadImage(file, `posts/${new Date().getFullYear()}`);
 
 const KINDS: PostKind[] = ["activity", "work", "award"];
 const thisYear = new Date().getFullYear();
@@ -105,7 +67,7 @@ export function PostForm({
     setBusy((n) => n + list.length);
     for (const f of list) {
       try {
-        const url = await upload(f);
+        const url = await uploadPostImage(f);
         if (into === "cover") setCover(url);
         else setGallery((g) => [...g, url]);
       } catch (e) {

@@ -1,8 +1,14 @@
 // ชิ้นส่วนที่ใช้ซ้ำทุกหน้า ไม่มี state จึงใช้ได้ทั้งใน server และ client component
 // ชื่อ class ทั้งหมดอยู่ใน app/styles/app.css ห้ามใส่สีหรือฟอนต์ตรง ๆ ในไฟล์นี้
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LEVELS, type Level, type Member, type Session, type Skill } from "@/lib/data";
+import {
+  LEVELS,
+  type Level,
+  type Member,
+  type Skill,
+} from "@/lib/data";
 import { initial, trackName, type GapRow } from "@/lib/derive";
 import { Icon } from "./icons";
 
@@ -15,22 +21,56 @@ const LV = [
 ] as const;
 export const levelIcon = (lv: Level) => LV[lv].icon;
 
-export function Avatar({ member, large }: { member: Member; large?: boolean }) {
+// รูปจากการ์ดหน้าสาธารณะ ไม่มีรูปจะแสดงตัวอักษรแรกของชื่อเล่น
+export function Avatar({
+  member,
+  large,
+}: {
+  member: { nick: string; image?: string };
+  large?: boolean;
+}) {
+  const cls = `avatar${large ? " avatar--lg" : ""}${member.image ? " avatar--photo" : ""}`;
   return (
-    <span className={large ? "avatar avatar--lg" : "avatar"} aria-hidden="true">
-      {initial(member.nick)}
+    <span className={cls} aria-hidden="true">
+      {member.image ? (
+        <Image
+          src={member.image}
+          alt=""
+          fill
+          sizes={large ? "64px" : "40px"}
+          unoptimized={member.image.startsWith("http")}
+        />
+      ) : (
+        initial(member.nick)
+      )}
     </span>
   );
 }
 
 // วงแหวนความคืบหน้า มีตัวเลขกำกับเสมอ
-export function Ring({ n, total, label }: { n: number; total: number; label?: string }) {
+export function Ring({
+  n,
+  total,
+  label,
+}: {
+  n: number;
+  total: number;
+  label?: string;
+}) {
   return (
     <span className="ring">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle className="ring__track" cx="12" cy="12" r="9" />
         {n > 0 && (
-          <circle className="ring__bar" cx="12" cy="12" r="9" pathLength={100} strokeDasharray={`${Math.round((100 * n) / total)} 100`} transform="rotate(-90 12 12)" />
+          <circle
+            className="ring__bar"
+            cx="12"
+            cy="12"
+            r="9"
+            pathLength={100}
+            strokeDasharray={`${Math.round((100 * n) / total)} 100`}
+            transform="rotate(-90 12 12)"
+          />
         )}
       </svg>
       {n}/{total}
@@ -58,7 +98,15 @@ export function Stub({ children }: { children: ReactNode }) {
   );
 }
 
-export function CardHead({ title, id, children }: { title: ReactNode; id?: string; children?: ReactNode }) {
+export function CardHead({
+  title,
+  id,
+  children,
+}: {
+  title: ReactNode;
+  id?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="card__head">
       <h2 id={id}>{title}</h2>
@@ -67,7 +115,13 @@ export function CardHead({ title, id, children }: { title: ReactNode; id?: strin
   );
 }
 
-export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+export function MoreLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
   return (
     <Link className="more-link" href={href}>
       {children}
@@ -93,9 +147,22 @@ export function PersonRow({ member }: { member: Member }) {
 }
 
 // ป้ายทักษะไม่เกินสองอัน แล้วบอกว่ามีอีกกี่เรื่อง ทักษะที่กำลังกรองอยู่ขึ้นก่อน
-export function SkillChips({ list, kind, first, member }: { list: Skill[]; kind: "teach" | "want"; first?: string; member: Member }) {
+export function SkillChips({
+  list,
+  kind,
+  first,
+  member,
+}: {
+  list: Skill[];
+  kind: "teach" | "want";
+  first?: string;
+  member: Member;
+}) {
   if (!list.length) return <span className="dash">-</span>;
-  const ordered = [...list.filter((s) => s.id === first), ...list.filter((s) => s.id !== first)];
+  const ordered = [
+    ...list.filter((s) => s.id === first),
+    ...list.filter((s) => s.id !== first),
+  ];
   return (
     <span className="chips">
       {ordered.slice(0, 2).map((s) => (
@@ -104,7 +171,11 @@ export function SkillChips({ list, kind, first, member }: { list: Skill[]; kind:
         </span>
       ))}
       {ordered.length > 2 && (
-        <Link className="chip chip--more" href={`/members/${member.id}`} aria-label={`อีก ${ordered.length - 2} เรื่อง ดูทั้งหมดในโปรไฟล์ของ${member.nick}`}>
+        <Link
+          className="chip chip--more"
+          href={`/members/${member.id}`}
+          aria-label={`อีก ${ordered.length - 2} เรื่อง ดูทั้งหมดในโปรไฟล์ของ${member.nick}`}
+        >
           +{ordered.length - 2}
         </Link>
       )}
@@ -127,10 +198,21 @@ export function GapLegend() {
   );
 }
 
-function GapBar({ n, max, kind }: { n: number; max: number; kind: "want" | "teach" }) {
+function GapBar({
+  n,
+  max,
+  kind,
+}: {
+  n: number;
+  max: number;
+  kind: "want" | "teach";
+}) {
   return (
     <span className="gap__row">
-      <Icon name={kind === "teach" ? "cap" : "heart"} className={`icon--sm ico-${kind}`} />
+      <Icon
+        name={kind === "teach" ? "cap" : "heart"}
+        className={`icon--sm ico-${kind}`}
+      />
       <span className={`gap__bar gap__bar--${kind}`}>
         <i style={{ width: `${Math.round((100 * n) / max)}%` }} />
       </span>
@@ -140,7 +222,13 @@ function GapBar({ n, max, kind }: { n: number; max: number; kind: "want" | "teac
 }
 
 // แถบคนอยากเรียนเทียบกับคนสอนได้ ถ้าส่ง onPick มาจะเป็นปุ่ม (ใช้ในหน้าสมาชิก) ไม่อย่างนั้นเป็นลิงก์ไปหน้าสมาชิก
-export function GapList({ rows, onPick }: { rows: GapRow[]; onPick?: (skillId: string) => void }) {
+export function GapList({
+  rows,
+  onPick,
+}: {
+  rows: GapRow[];
+  onPick?: (skillId: string) => void;
+}) {
   const max = Math.max(1, ...rows.map((r) => Math.max(r.want, r.teach)));
   return (
     <ol className="gap-list">
@@ -156,11 +244,20 @@ export function GapList({ rows, onPick }: { rows: GapRow[]; onPick?: (skillId: s
         return (
           <li key={r.skill.id}>
             {onPick ? (
-              <button className="gap" type="button" aria-label={label} onClick={() => onPick(r.skill.id)}>
+              <button
+                className="gap"
+                type="button"
+                aria-label={label}
+                onClick={() => onPick(r.skill.id)}
+              >
                 {inner}
               </button>
             ) : (
-              <Link className="gap" href={`/members?skill=${r.skill.id}&rel=want`} aria-label={label}>
+              <Link
+                className="gap"
+                href={`/members?skill=${r.skill.id}&rel=want`}
+                aria-label={label}
+              >
                 {inner}
               </Link>
             )}
@@ -172,22 +269,3 @@ export function GapList({ rows, onPick }: { rows: GapRow[]; onPick?: (skillId: s
 }
 
 // teacher = ชื่อเล่นของคนสอน (หน้าที่เรียกหาเองจากรายชื่อสมาชิก)
-export function SessionRow({ session, teacher }: { session: Session; teacher?: string }) {
-  return (
-    <li className="skill skill--tall">
-      <span>
-        <span className="skill__title">{session.title}</span>
-        <span className="skill__note">
-          {session.when} ที่ {session.place}
-          {teacher ? ` สอนโดย ${teacher}` : ""}
-        </span>
-      </span>
-      <span className="skill__end">
-        <span className="chip">
-          <Icon name="users" className="icon--sm" />
-          {session.joined.length}/{session.seats}
-        </span>
-      </span>
-    </li>
-  );
-}

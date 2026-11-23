@@ -7,7 +7,8 @@ export const NAV: NavItem[] = [
   { id: "members", href: "/members", icon: "users", label: "สมาชิก" },
   { id: "basics", href: "/basics", icon: "layers", label: "พื้นฐาน" },
   { id: "tracks", href: "/tracks", icon: "branch", label: "สาย" },
-  { id: "sessions", href: "/sessions", icon: "calendar", label: "รอบสอน" },
+  { id: "courses", href: "/courses", icon: "book", label: "วิชา" },
+  { id: "sessions", href: "/sessions", icon: "calendar", label: "รอบสอน", wide: true },
   { id: "showcase", href: "/showcase", icon: "image", label: "ผลงาน", wide: true },
   { id: "admin", href: "/admin", icon: "sliders", label: "จัดการแล็บ", wide: true, sep: true },
 ];

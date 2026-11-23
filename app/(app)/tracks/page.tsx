@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
 import { TRACK_GROUPS, TRACK_SKILLS } from "@/lib/data";
+import { SKILL_MAPS } from "@/lib/roadmaps";
 import { trackName } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 
@@ -18,7 +19,7 @@ export default async function TracksPage() {
         <div className="hero__id">
           <div>
             <h1>สาย</h1>
-            <p className="lede">เลือกสายที่สนใจ แล้วดูว่าต้องฝึกอะไรและใครสอนได้</p>
+            <p className="lede">เลือกสายที่สนใจ แล้วดูแผนที่ว่าควรเรียนอะไรก่อนหลัง</p>
           </div>
         </div>
         <span className="chip">สายของฉัน: {trackName(user.track)}</span>
@@ -41,7 +42,14 @@ export default async function TracksPage() {
                 >
                   <span className="tile__name">{t.name}</span>
                   <span className="tile__meta">
-                    {n ? `${n} ทักษะ` : "ยังไม่ได้ใส่ทักษะ"}
+                    {SKILL_MAPS[t.id] ? (
+                      <>
+                        <Icon name="branch" className="icon--sm" />
+                        แผนที่ {n} ทักษะ
+                      </>
+                    ) : (
+                      "ยังไม่มีแผนที่"
+                    )}
                   </span>
                   <span className="tile__meta">
                     <Icon name="users" className="icon--sm" />

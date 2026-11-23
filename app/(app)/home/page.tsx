@@ -9,9 +9,11 @@ import {
   LevelPill,
   MoreLink,
   Ring,
-  SessionRow,
 } from "@/components/ui";
-import { SESSIONS } from "@/lib/data";
+import { SessionCard } from "@/components/session-card";
+import { getMember } from "@/lib/auth";
+import { isUpcoming } from "@/lib/session-format";
+import { getSessions } from "@/lib/sessions";
 import { BASICS, basicsDone, gapRows, level, trackName } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 import { NAV } from "@/lib/nav";
@@ -19,9 +21,15 @@ import { NAV } from "@/lib/nav";
 export const metadata: Metadata = { title: "หน้าแรก" };
 
 export default async function HomePage() {
-  const { members, me: user } = await getRoster();
+  const [{ members, me: user }, member, { items, now }] = await Promise.all([
+    getRoster(),
+    getMember(),
+    getSessions(),
+  ]);
   const missing = BASICS.filter((s) => level(user, s.id) < 2);
-  const upcoming = SESSIONS.slice(0, 3);
+  const upcoming = items
+    .filter((s) => s.status === "open" && isUpcoming(s, now))
+    .slice(0, 3);
 
   return (
     <>
@@ -74,9 +82,15 @@ export default async function HomePage() {
               <MoreLink href="/sessions">ดูทั้งหมด</MoreLink>
             </CardHead>
             {upcoming.length ? (
-              <ul className="skills">
+              <ul className="sess-list">
                 {upcoming.map((s) => (
-                  <SessionRow key={s.id} session={s} />
+                  <SessionCard
+                    key={s.id}
+                    s={s}
+                    committee={member?.role === "committee"}
+                    now={now}
+                    compact
+                  />
                 ))}
               </ul>
             ) : (

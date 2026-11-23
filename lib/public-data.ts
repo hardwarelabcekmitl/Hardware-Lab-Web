@@ -11,6 +11,7 @@ import {
   type Work,
   type Year,
 } from "@/lib/landing";
+import { toProfile } from "@/lib/profiles";
 import { SUPABASE_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/env";
 
 // ข้อมูลของหน้าสาธารณะ (โพสต์และสมาชิก) ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
@@ -93,7 +94,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
           }),
       },
     });
-    const [posts, people] = await Promise.all([
+    const [posts, people, profiles] = await Promise.all([
       // select("*") เพื่อให้ใช้ได้ทั้งก่อนและหลังเพิ่มช่อง kind
       db
         .from("activities")
@@ -105,7 +106,15 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         .from("people")
         .select("slug, nickname, year, photo, labs")
         .eq("is_public", true),
+      // ตาราง profiles มาใน 0009 ถ้ายังไม่ได้รัน จะได้ error แล้วข้ามไป หน้ายังใช้ได้ตามเดิม
+      db.from("profiles").select("*"),
     ]);
+    const profileOf = new Map(
+      ((profiles.error ? [] : profiles.data) ?? []).map((r) => [
+        fixSlug(r.person_slug as string),
+        toProfile(r),
+      ]),
+    );
     if (posts.error || people.error) {
       console.warn(
         "[public-data] อ่าน Supabase ไม่สำเร็จ ใช้ข้อมูลในไฟล์แทน:",
@@ -140,7 +149,11 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         labs: (r.labs ?? ["hardware"]).filter(
           (l): l is Lab => l === "hardware" || l === "smc",
         ),
-        image: r.photo ? fixPhoto(r.photo) : undefined,
+        // รูปที่เจ้าของอัปโหลดเองมาก่อนรูปเดิมของการ์ด
+        image:
+          profileOf.get(fixSlug(r.slug))?.photo ??
+          (r.photo ? fixPhoto(r.photo) : undefined),
+        profile: profileOf.get(fixSlug(r.slug)),
       })),
     };
   } catch (e) {

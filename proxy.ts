@@ -28,5 +28,5 @@ export async function proxy(request: NextRequest) {
 
 // หน้าสาธารณะ ( / , /activities , /people , /login ) ไม่ผ่านไฟล์นี้ จึงยังเร็วเท่าเดิม
 export const config = {
-  matcher: ["/home/:path*", "/members/:path*", "/basics/:path*", "/tracks/:path*", "/sessions/:path*", "/showcase/:path*", "/admin/:path*"],
+  matcher: ["/home/:path*", "/members/:path*", "/basics/:path*", "/tracks/:path*", "/sessions/:path*", "/courses/:path*", "/grades/:path*", "/showcase/:path*", "/admin/:path*"],
 };

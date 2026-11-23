@@ -330,6 +330,7 @@ export default async function LandingPage() {
                       (t): t is string => t !== null,
                     )}
                     title={m.nick}
+                    sub={m.profile?.headline || undefined}
                     src={m.image}
                     initial={initial(m.nick)}
                     hint="รูปรายคน 3:4"

@@ -247,6 +247,19 @@ a.fame:focus-visible { border-radius: var(--radius-card); }
 .pub-note { color: var(--color-on-night-2); }
 .pub-profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
 .pub-profile .pub-note { margin-block-start: var(--space-md); }
+.pub-profile__headline { margin-block-start: var(--space-xs); font-size: var(--text-lg); color: var(--color-on-night-2); text-wrap: balance; }
+.pub-profile .cv-links { margin-block: var(--space-md) 0; }
+/* CV ในหน้าสาธารณะใช้โทนมืด ชิ้นเดียวกับหน้าในแอป (components/profile-view.tsx) */
+.pub .cv-link { background: var(--color-glass); border-color: var(--color-glass-rim); color: var(--color-on-night); }
+.pub .cv-link > .icon { color: var(--color-spark-blue); }
+@media (hover: hover) { .pub .cv-link:hover { background: var(--color-glass-2); } }
+.pub .cv { max-width: 56rem; }
+.pub .cv__h { color: var(--color-on-night-2); }
+.pub .cv__tag { background: var(--color-glass-2); color: var(--color-on-night); }
+.pub .cv__work { background: var(--color-glass); border-inline-start-color: var(--color-spark-blue); }
+.pub a.cv__work-title, .pub .cv__work-title { color: var(--color-on-night); }
+.pub .cv__work-year { color: var(--color-on-night-2); }
+.pub .cv__work-detail, .pub .cv__about { color: var(--color-on-night-2); }
 /* Plain text page (privacy) */
 .pub-doc { max-width: 46rem; }
 .pub-doc h2 { margin-block-end: var(--space-xs); font-size: var(--text-lg); }

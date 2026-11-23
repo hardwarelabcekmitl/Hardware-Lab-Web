@@ -13,13 +13,14 @@ export default async function AppLayout({
 }) {
   const member = await getMember();
   if (!member) redirect("/login");
-  const { members, meId } = await getRoster();
+  const { members, meId, me } = await getRoster();
   return (
     <RosterProvider members={members} meId={meId}>
       <Shell
         user={{
           nick: member.nickname,
           profileHref: meId ? `/members/${meId}` : null,
+          image: me.image,
         }}
       >
         {children}

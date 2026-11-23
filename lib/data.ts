@@ -1,8 +1,14 @@
 // รายการทักษะ สาย และชนิดข้อมูลของหน้าหลังล็อกอิน
-// รายการทักษะ (SKILLS) ยังเป็นร่าง รอรายการพื้นฐานจริงจากกรรมการแล็บ สมาชิกจริงอ่านจากฐานข้อมูล (lib/roster.ts)
+// รายการทักษะ (SKILLS) เป็นร่างแรกที่ Claude เขียนตามที่ Pentor สั่ง (24 พ.ย. 2569) รอกรรมการแล็บปรับ สมาชิกจริงอ่านจากฐานข้อมูล (lib/roster.ts)
 
 export type Level = 0 | 1 | 2 | 3;
-export type Skill = { id: string; name: string; group: "basic" | "special"; verify?: string };
+export type Skill = {
+  id: string;
+  name: string;
+  group: "basic" | "special";
+  verify?: string; // ทำอะไรให้ดูได้ จึงนับว่า "ทำได้เอง"
+  courses?: string[]; // รหัสวิชาที่สอนเรื่องนี้ (CE 2569, CE 2564, Cyber) ใช้ลิงก์ไปห้องคุยของวิชา
+};
 export type Member = {
   id: string; // slug ของการ์ดในตาราง people
   nick: string;
@@ -15,16 +21,6 @@ export type Member = {
 };
 export type Track = { id: string; name: string };
 export type TrackGroup = { name: string; tracks: Track[] };
-export type Session = {
-  id: string;
-  title: string;
-  skill: string;
-  teacher: string;
-  when: string;
-  place: string;
-  seats: number;
-  joined: string[];
-};
 
 export const LEVELS = ["ยังไม่เคยทำ", "กำลังเรียน", "ทำได้เอง", "สอนได้"] as const;
 export const YEARS = ["ปี 1", "ปี 2", "ปี 3", "ปี 4", "ป.โท"];
@@ -75,7 +71,10 @@ export const TRACK_GROUPS: TrackGroup[] = [
 ];
 
 // ทักษะรายสาย ดึงมาแล้ว 6 สายจากแหล่งใน docs/career-paths.md สายที่เหลือยังไม่ได้ดึง
-export const TRACK_SKILLS: Record<string, { source: string; skills: string[] }> = {
+export const TRACK_SKILLS: Record<
+  string,
+  { source: string; skills: string[] }
+> = {
   embedded: {
     source: "Embedded Engineering Roadmap (m3y54m) และประกาศงาน firmware ในไทย",
     skills: [
@@ -119,7 +118,8 @@ export const TRACK_SKILLS: Record<string, { source: string; skills: string[] }> 
     ],
   },
   iot: {
-    source: "Embedded Engineering Roadmap หมวด Protocols และ IoT และประกาศงาน IoT ในไทย",
+    source:
+      "Embedded Engineering Roadmap หมวด Protocols และ IoT และประกาศงาน IoT ในไทย",
     skills: [
       "ESP32 กับ Wi-Fi",
       "Bluetooth LE",
@@ -161,20 +161,112 @@ export const TRACK_SKILLS: Record<string, { source: string; skills: string[] }> 
 };
 
 // รายการพื้นฐานเป็นตัวอย่าง 6 ข้อ รอรายการจริงและวิธีตรวจจากกรรมการแล็บ
+// พื้นฐาน = สิ่งที่สมาชิกทุกคนควรทำได้เอง ก่อนแยกไปตามสาย เรียงจากเรื่องที่ควรทำได้ก่อน
+// วิธีตรวจเขียนเป็นงานที่ทำให้ดูได้จริง กรรมการหรือคนที่สอนได้เป็นคนดู
+// รหัสเดิม (solder, breadboard, multimeter, datasheet, digital, mcu) คงไว้ ระดับที่สมาชิกบันทึกไว้แล้วจึงไม่หาย
 export const SKILLS: Skill[] = [
-  { id: "solder", name: "บัดกรี", group: "basic" },
-  { id: "breadboard", name: "ต่อวงจรบนเบรดบอร์ด", group: "basic" },
-  { id: "multimeter", name: "ใช้มัลติมิเตอร์", group: "basic" },
-  { id: "datasheet", name: "อ่าน datasheet", group: "basic" },
-  { id: "digital", name: "Digital logic พื้นฐาน", group: "basic" },
-  { id: "mcu", name: "เขียนโปรแกรมไมโครคอนโทรลเลอร์", group: "basic" },
+  {
+    id: "safety",
+    name: "ความปลอดภัยในแล็บและกันไฟฟ้าสถิต",
+    group: "basic",
+    verify:
+      "บอกกฎของแล็บ จุดตัดไฟ และที่วางถังดับเพลิงได้ ใส่สายรัดข้อมือกันไฟฟ้าสถิตก่อนจับบอร์ด และถอดไฟก่อนแก้วงจรทุกครั้ง",
+  },
+  {
+    id: "solder",
+    name: "บัดกรีอุปกรณ์แบบเสียบขา",
+    group: "basic",
+    verify:
+      "บัดกรี pin header 10 ขาและตัวต้านทาน 5 ตัวลงแผ่นปริ้นต์ รอยบัดกรีเงาเป็นรูปกรวย ไม่ลัดวงจรกัน แล้วถอดออกได้ด้วยที่ดูดตะกั่ว",
+  },
+  {
+    id: "breadboard",
+    name: "ต่อวงจรบนเบรดบอร์ด",
+    group: "basic",
+    verify:
+      "ต่อ LED กับตัวต้านทานที่คำนวณค่าเอง และปุ่มกดแบบ pull-up ใช้งานได้ สายเดินเป็นระเบียบ อธิบายได้ว่ารูไหนต่อถึงกัน",
+    courses: ["01076003", "01076107", "01076108"],
+  },
+  {
+    id: "multimeter",
+    name: "ใช้มัลติมิเตอร์",
+    group: "basic",
+    verify:
+      "วัดแรงดัน กระแส และความต้านทานได้ถูกวิธี หาสายขาดด้วยโหมดเสียงต่อเนื่อง อธิบายได้ว่าทำไมห้ามวัดกระแสคร่อมแหล่งจ่าย",
+    courses: ["01076003", "01076107", "01076108"],
+  },
+  {
+    id: "psu",
+    name: "ใช้แหล่งจ่ายไฟและจำกัดกระแส",
+    group: "basic",
+    verify:
+      "ตั้งแรงดันและจำกัดกระแสก่อนต่อเข้าวงจร อ่านได้ว่าเครื่องเข้าโหมดจำกัดกระแสแล้ว และรู้ว่าต้องทำอะไรต่อ",
+    courses: ["01076108"],
+  },
+  {
+    id: "datasheet",
+    name: "อ่าน datasheet และ pinout",
+    group: "basic",
+    verify:
+      "ได้ชิปที่ไม่เคยเห็นหนึ่งตัว หาแรงดันทำงาน กระแสสูงสุดต่อขา และหน้าที่ของแต่ละขาได้ภายใน 10 นาที",
+  },
+  {
+    id: "schematic",
+    name: "อ่าน schematic",
+    group: "basic",
+    verify:
+      "เปิด schematic ของบอร์ดพัฒนาที่แล็บใช้ แล้วอธิบายส่วนจ่ายไฟ วงจร reset และขาที่ต่อกับ LED บนบอร์ดได้",
+    courses: ["01076003", "01076107"],
+  },
+  {
+    id: "digital",
+    name: "Digital logic พื้นฐาน",
+    group: "basic",
+    verify:
+      "อธิบายระดับสัญญาณ 3.3V กับ 5V ว่าต่อกันตรง ๆ ได้เมื่อไร ทำไมต้องมี pull-up และเขียนตารางความจริงของวงจรเล็ก ๆ ได้",
+    courses: ["01076006", "01076112", "01076113", "01476104"],
+  },
+  {
+    id: "mcu",
+    name: "เขียนโปรแกรมไมโครคอนโทรลเลอร์",
+    group: "basic",
+    verify:
+      "เขียนโปรแกรมอ่านปุ่มและคุมความสว่าง LED ด้วย PWM บน Arduino หรือ STM32 แล้วอัปโหลดลงบอร์ดเองได้",
+    courses: ["01076049", "01076050", "01076051"],
+  },
+  {
+    id: "serial",
+    name: "Debug ด้วย Serial",
+    group: "basic",
+    verify:
+      "ส่งค่าจากเซนเซอร์ออก Serial Monitor ตั้ง baud rate ให้ตรงกัน และใช้ข้อความที่พิมพ์ออกมาหาว่าโปรแกรมค้างตรงไหน",
+    courses: ["01076049", "01076050"],
+  },
+  {
+    id: "git",
+    name: "เก็บงานด้วย Git และเขียน README",
+    group: "basic",
+    verify:
+      "สร้าง repo บน GitHub commit และ push งานของตัวเอง เขียน README ที่บอกวิธีต่อวงจรและรันโค้ดให้คนอื่นทำตามได้",
+    courses: ["01076034"],
+  },
+  { id: "scope", name: "ออสซิลโลสโคป", group: "special" },
   { id: "pcb", name: "ออกแบบ PCB", group: "special" },
   { id: "stm32", name: "STM32", group: "special" },
-  { id: "iot", name: "IoT และเซนเซอร์", group: "special" },
+  {
+    id: "iot",
+    name: "IoT และเซนเซอร์",
+    group: "special",
+    courses: ["01076053"],
+  },
+  {
+    id: "rtos",
+    name: "RTOS และระบบเวลาจริง",
+    group: "special",
+    courses: ["01076052"],
+  },
   { id: "fpga", name: "FPGA", group: "special" },
   { id: "print3d", name: "3D printing", group: "special" },
 ];
 
-// สมาชิกจริงอ่านจากฐานข้อมูลผ่าน lib/roster.ts ไม่มีรายชื่อในไฟล์นี้แล้ว
-// รอบสอนยังไม่มีระบบ จึงเป็นรายการว่าง
-export const SESSIONS: Session[] = [];
+// สมาชิกจริงอ่านจากฐานข้อมูลผ่าน lib/roster.ts รอบสอนอ่านผ่าน lib/sessions.ts

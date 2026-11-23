@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { CardHead, PersonRow, Stub } from "@/components/ui";
+import { SkillMapView } from "@/components/skill-map";
+import { CardHead, PersonRow } from "@/components/ui";
 import { TRACK_SKILLS } from "@/lib/data";
-import { byNick, trackById } from "@/lib/derive";
+import { BASICS, basicsDone, byNick, trackById } from "@/lib/derive";
+import { SKILL_MAPS } from "@/lib/roadmaps";
 import { getRoster } from "@/lib/roster";
+import { getMember } from "@/lib/auth";
+import { getNotes, groupByTarget } from "@/lib/notes";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,63 +34,86 @@ export default async function TrackPage({ params }: Props) {
     );
   }
   const info = TRACK_SKILLS[track.id];
-  const { members } = await getRoster();
+  const map = SKILL_MAPS[track.id];
+  const [{ members, me }, member, notes] = await Promise.all([
+    getRoster(),
+    getMember(),
+    getNotes(`track:${track.id}:`),
+  ]);
   const people = members.filter((m) => m.track === track.id).sort(byNick);
 
   return (
-    <>
-      <div className="stack">
-        <section className="card hero">
-          <div className="hero__id">
-            <div>
-              <h1>{track.name}</h1>
-              <div className="chips">
-                <span className="chip">{track.group}</span>
-              </div>
+    <div className="stack stack--full">
+      <section className="card hero">
+        <div className="hero__id">
+          <div>
+            <h1>{track.name}</h1>
+            <div className="chips">
+              <span className="chip">{track.group}</span>
+              {info ? (
+                <span className="chip">{info.skills.length} ทักษะ</span>
+              ) : null}
             </div>
           </div>
-          <Link className="btn" href={`/members?track=${track.id}`}>
-            <Icon name="users" />
-            ดูสมาชิกสายนี้
-          </Link>
-        </section>
+        </div>
+        <Link className="btn" href={`/members?track=${track.id}`}>
+          <Icon name="users" />
+          ดูสมาชิกสายนี้
+        </Link>
+      </section>
 
-        <section className="card">
-          <CardHead title="ทักษะของสายนี้">
-            {info && <span className="count">{info.skills.length}</span>}
-          </CardHead>
-          {info ? (
-            <>
-              <ul className="skills">
-                {info.skills.map((s) => (
-                  <li key={s} className="skill">
-                    <span>{s}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="hint">ที่มา: {info.source}</p>
-            </>
-          ) : (
-            <p className="dash">ยังไม่ได้ใส่ทักษะของสายนี้</p>
-          )}
-          <Stub>ทักษะรายสายยังไม่ได้ต่อกับโปรไฟล์ สมาชิกยังตั้งระดับของทักษะเหล่านี้ไม่ได้</Stub>
-        </section>
-      </div>
+      <section className="card" aria-labelledby="map-title">
+        <CardHead title="แผนที่ทักษะ" id="map-title" />
+        {map ? (
+          <>
+            <SkillMapView
+              map={map}
+              basicsDone={basicsDone(me)}
+              basicsTotal={BASICS.length}
+              track={track.id}
+              notes={groupByTarget(notes)}
+              viewer={{
+                userId: member?.userId ?? "",
+                committee: member?.role === "committee",
+              }}
+            />
+            {info ? (
+              <p className="hint">
+                ที่มาของทักษะ: {info.source} ลำดับและเส้นเชื่อมจัดตาม roadmap ต้นทาง
+                รอกรรมการแล็บตรวจ
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <div className="empty">
+            <h3>สายนี้ยังไม่มีแผนที่ทักษะ</h3>
+            <p>
+              ยังไม่ได้ใส่ทักษะของสายนี้ ตอนนี้มีแผนที่ 6 สายในกลุ่ม Hardware และ
+              Infrastructure
+            </p>
+            <Link className="btn" href="/tracks/embedded">
+              ดูตัวอย่างสาย Embedded
+            </Link>
+          </div>
+        )}
+      </section>
 
-      <aside className="card side" aria-labelledby="who-title">
+      <section className="card" aria-labelledby="who-title">
         <CardHead title="คนที่สนใจสายนี้" id="who-title">
           <span className="count">{people.length}</span>
         </CardHead>
         {people.length ? (
-          <ul className="people">
+          <ul className="people people--grid">
             {people.map((p) => (
               <PersonRow key={p.id} member={p} />
             ))}
           </ul>
         ) : (
-          <p className="side__none">ยังไม่มีใครเลือกสายนี้</p>
+          <p className="side__none">
+            ยังไม่มีใครเลือกสายนี้ สมาชิกจะเลือกสายได้ในโปรไฟล์ของตัวเอง (ยังไม่ได้ทำหน้าจอนี้)
+          </p>
         )}
-      </aside>
-    </>
+      </section>
+    </div>
   );
 }
