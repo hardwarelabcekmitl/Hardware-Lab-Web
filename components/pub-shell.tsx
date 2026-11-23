@@ -42,6 +42,7 @@ export function PubShell({ children, source }: { children: ReactNode; source?: "
                 {l.label}
               </Link>
             ))}
+            <Link href="/privacy">ความเป็นส่วนตัว</Link>
             <Link href="/login">เข้าสู่ระบบ</Link>
           </nav>
         </div>

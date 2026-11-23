@@ -35,6 +35,7 @@ export function IconSprite() {
       <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0V4Z" /><path d="M7.5 6h-3c0 2.9 1.2 4.5 3.4 4.8M16.5 6h3c0 2.9-1.2 4.5-3.4 4.8" /><path d="M12 14v3.5M9.5 17.5h5M8.5 20.5h7" /></symbol>
       <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" /></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 6 8-6" /></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h3.5" /><path d="m15 8 4 4-4 4M19 12H9.5" /></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
     </svg>
   );

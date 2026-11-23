@@ -1,6 +1,11 @@
+import { redirect } from "next/navigation";
 import { Shell } from "@/components/shell";
+import { getMember } from "@/lib/auth";
 
 // ทุกหน้าในโฟลเดอร์ (app) ใช้โครงเดียวกัน: แถบบน แถบไอคอน และพื้นที่การ์ด
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return <Shell>{children}</Shell>;
+// เข้าได้เฉพาะสมาชิกที่ล็อกอินแล้ว (ดู lib/auth.ts) คนอื่นถูกส่งไป /login
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const member = await getMember();
+  if (!member) redirect("/login");
+  return <Shell user={{ nick: member.nickname, profileHref: member.personSlug ? `/people/${member.personSlug}` : null }}>{children}</Shell>;
 }

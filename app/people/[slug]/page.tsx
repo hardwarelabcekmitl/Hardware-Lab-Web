@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Photo } from "@/components/landing";
 import { PubShell } from "@/components/pub-shell";
-import { yearLabel } from "@/lib/landing";
+import { initial } from "@/lib/derive";
+import { LAB_NAME, yearLabel } from "@/lib/landing";
 import { getPublicData } from "@/lib/public-data";
 
 // โปรไฟล์สาธารณะของสมาชิกหนึ่งคน เปิดดูได้โดยไม่ต้องล็อกอิน
@@ -40,11 +41,21 @@ export default async function PersonPage({ params }: Props) {
           สมาชิก
         </Link>
         <div className="pub-profile">
-          <Photo src={person.image} alt={`รูปของ ${person.nick}`} hint="รูปรายคน 3:4" shape="tall" sizes="(min-width: 48rem) 22rem, 100vw" priority />
+          {person.image ? (
+            <Photo src={person.image} alt={`รูปของ ${person.nick}`} hint="รูปรายคน 3:4" shape="tall" sizes="(min-width: 48rem) 22rem, 100vw" priority />
+          ) : (
+            <div className="shot shot--tall shot--initial" aria-hidden="true">
+              {initial(person.nick)}
+            </div>
+          )}
           <div>
             <p className="pub-meta">
               <span className="pub-pill">{yearLabel(person.year)}</span>
-              <span className="pub-pill">Hardware Laboratory</span>
+              {person.labs.map((l) => (
+                <span key={l} className="pub-pill">
+                  {LAB_NAME[l]}
+                </span>
+              ))}
             </p>
             <h1>{person.nick}</h1>
             <p className="pub-note">เจ้าตัวยังไม่ได้เพิ่มข้อมูล</p>

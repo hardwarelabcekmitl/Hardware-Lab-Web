@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { PEOPLE, WORKS, type Person, type Work, type Year } from "@/lib/landing";
+import { PEOPLE, WORKS, type Lab, type Person, type Work, type Year } from "@/lib/landing";
 
 // ข้อมูลของหน้าสาธารณะ (กิจกรรมและสมาชิก) ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
@@ -18,9 +18,12 @@ export type PublicData = { works: Work[]; people: Person[]; source: "db" | "file
 const fromFile = (): PublicData => ({ works: WORKS, people: PEOPLE, source: "file" });
 
 type ActivityRow = { slug: string; title: string; tag: string; client: string | null; date_text: string | null; detail: string | null; cover: string | null; gallery: string[] | null };
-type PersonRow = { slug: string; nickname: string; year: string; photo: string | null };
+type PersonRow = { slug: string; nickname: string; year: string; photo: string | null; labs: string[] | null };
 
-const toYear = (y: string): Year => (y === "alumni" ? "alumni" : (Number(y) as Year));
+// "alumni" คือค่าเดิมก่อน migration 0002 เปลี่ยนเป็น "grad" โค้ดรับได้ทั้งสองแบบ เว็บจึงไม่พังไม่ว่าจะ deploy ก่อนหรือรัน SQL ก่อน
+const fixSlug = (s: string) => s.replace(/^alumni-/, "grad-");
+const fixPhoto = (s: string) => s.replace("/alumni-", "/grad-");
+const toYear = (y: string): Year => (y === "grad" || y === "alumni" ? "grad" : (Number(y) as Year));
 
 export async function getPublicData(): Promise<PublicData> {
   if (!url || !key) return fromFile();
@@ -28,7 +31,7 @@ export async function getPublicData(): Promise<PublicData> {
     const db = createClient(url, key, { auth: { persistSession: false } });
     const [activities, people] = await Promise.all([
       db.from("activities").select("slug, title, tag, client, date_text, detail, cover, gallery").eq("is_public", true).order("sort"),
-      db.from("people").select("slug, nickname, year, photo").eq("is_public", true),
+      db.from("people").select("slug, nickname, year, photo, labs").eq("is_public", true),
     ]);
     if (activities.error || people.error) {
       console.warn("[public-data] อ่าน Supabase ไม่สำเร็จ ใช้ข้อมูลในไฟล์แทน:", activities.error?.message ?? people.error?.message);
@@ -49,7 +52,13 @@ export async function getPublicData(): Promise<PublicData> {
         image: r.cover ?? undefined,
         gallery: r.gallery ?? undefined,
       })),
-      people: p.map((r) => ({ slug: r.slug, nick: r.nickname, year: toYear(r.year), image: r.photo ?? "" })),
+      people: p.map((r) => ({
+        slug: fixSlug(r.slug),
+        nick: r.nickname,
+        year: toYear(r.year),
+        labs: (r.labs ?? ["hardware"]).filter((l): l is Lab => l === "hardware" || l === "smc"),
+        image: r.photo ? fixPhoto(r.photo) : undefined,
+      })),
     };
   } catch (e) {
     console.warn("[public-data] เรียก Supabase ไม่ได้ ใช้ข้อมูลในไฟล์แทน:", e);

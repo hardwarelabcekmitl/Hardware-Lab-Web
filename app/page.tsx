@@ -6,8 +6,9 @@ import { JumpPills, Photo, PhotoCard, Scroller } from "@/components/landing";
 import { PubShell } from "@/components/pub-shell";
 import { Thai } from "@/components/thai";
 import { Stub } from "@/components/ui";
+import { initial } from "@/lib/derive";
 import { getPublicData } from "@/lib/public-data";
-import { AWARDS, CONTACT, HERO, PARTNERS, PEOPLE_LEDE, SERVICES, SHOW_SAMPLE_FRAMES, STATS, YEARS, sortPeople, yearLabel, type Award, type Partner, type Service, type Work } from "@/lib/landing";
+import { AWARDS, CONTACT, HERO, PARTNERS, PEOPLE_LEDE, SERVICES, SHOW_SAMPLE_FRAMES, STATS, YEARS, labTag, sortPeople, yearLabel, type Award, type Partner, type Service, type Work } from "@/lib/landing";
 
 // หน้าของแล็บสำหรับคนนอก เปิดดูได้โดยไม่ต้องล็อกอิน ไม่ใช่หน้าอธิบายระบบสมาชิก
 // กิจกรรมและสมาชิกอ่านจาก Supabase ผ่าน lib/public-data.ts (ถ้ายังไม่ได้ต่อจะใช้ lib/landing.ts) ข้อความอื่นแก้ที่ lib/landing.ts หน้าตาอยู่ที่ app/styles/landing.css (พื้นเข้ม ใช้เฉพาะหน้าสาธารณะ)
@@ -121,7 +122,7 @@ export default async function LandingPage() {
               <li key={w.slug}>
                 <PhotoCard
                   href={allWorks.length ? `/activities/${w.slug}` : undefined}
-                  tag={w.tag}
+                  tags={[w.tag]}
                   title={w.title}
                   sub={w.client}
                   src={w.image}
@@ -192,7 +193,7 @@ export default async function LandingPage() {
             {YEARS.flatMap((y) =>
               sortPeople(allPeople.filter((m) => m.year === y)).map((m, i) => (
                 <li key={m.slug} data-jump={i === 0 ? String(y) : undefined}>
-                  <PhotoCard href={`/people/${m.slug}`} tag={yearLabel(m.year)} title={m.nick} src={m.image} hint="รูปรายคน 3:4" shape="tall" sizes="15rem" />
+                  <PhotoCard href={`/people/${m.slug}`} tags={[yearLabel(m.year), labTag(m.labs)].filter((t): t is string => t !== null)} title={m.nick} src={m.image} initial={initial(m.nick)} hint="รูปรายคน 3:4" shape="tall" sizes="15rem" />
                 </li>
               )),
             )}

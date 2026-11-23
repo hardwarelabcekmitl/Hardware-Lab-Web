@@ -23,12 +23,14 @@ export type Work = {
   image?: string; // รูปปก
   gallery?: string[]; // รูปเพิ่มในหน้ารายละเอียด
 };
-export type Year = 1 | 2 | 3 | 4 | "alumni";
+export type Year = 1 | 2 | 3 | 4 | "grad"; // grad = ป.โท
+export type Lab = "hardware" | "smc"; // smc = Smart City Research Center KMITL (ชื่อเดิม SML)
 export type Person = {
   slug: string; // ใช้เป็นทางของหน้าโปรไฟล์ /people/<slug>
   nick: string;
   year: Year;
-  image: string;
+  labs: Lab[];
+  image?: string; // ไม่มีรูปจะแสดงตัวอักษรแรกของชื่อเล่นแทน
 };
 export type Service = { title: string; detail: string; icon?: string };
 export type Partner = { name: string; logo?: string };
@@ -77,14 +79,19 @@ export const AWARDS: Award[] = [];
 // สมาชิก รูปจากโฟลเดอร์ "Hardware Board Photo 2026" ที่ Pentor ส่งมา (23 พ.ย. 2569)
 // 28 คนแรกใช้รูปที่แล็บคัดไว้ในโฟลเดอร์ "เอารูปนี้" อีก 45 คนสุ่มรูปจากโฟลเดอร์ของแต่ละคนตามที่ Pentor สั่ง เปลี่ยนรูปได้
 // ในนั้น 7 คนที่รูปสุ่มไม่เห็นหน้า (ไอซ์ ปี 4, ไอซ์ ปี 2, หมอ, เลนนี่, พร้อม, แคท, เต ปี 3) Claude เลือกรูปหน้าตรงมาแทนแล้ว
-// ชั้นปีอ่านจากชื่อโฟลเดอร์ 1D ถึง 4D ส่วน 6D+ ใส่เป็นศิษย์เก่า (รอ Pentor ยืนยัน)
+// ชั้นปีอ่านจากชื่อโฟลเดอร์ 1D ถึง 4D ส่วน 6D+ คือ ป.โท (ตรงกับคำตอบ "ป โท" ในฟอร์มสมาชิกของแล็บ)
 // รูปต้นฉบับอยู่ที่ ~/Downloads/HW-Lab-Photos-2026/members/ ชื่อเล่นสะกดตามชื่อโฟลเดอร์
+// แล็บของแต่ละคนมาจากฟอร์มสมาชิก (ช่อง "แลป") คนที่อยู่ SMC อย่างเดียวหรือทั้งสองแล็บจะมีป้ายบนการ์ด
+// 6 คนที่อยู่ในฟอร์มแต่ยังไม่มีรูป ใส่เป็นการ์ดไม่มีรูปไว้ก่อน (photo: false) แสตมป์ ปี 2 ใช้ slug เดิม y2-tam
 // แต่ละคนมีหน้าโปรไฟล์สาธารณะที่ /people/<slug> ซึ่งต่อไปจะดึงข้อมูลที่เจ้าตัวตั้งไว้จากฐานข้อมูล
-export const YEARS: Year[] = [4, 3, 2, 1, "alumni"];
-export const yearLabel = (y: Year) => (y === "alumni" ? "ศิษย์เก่า" : `ปี ${y}`);
-const p = (year: Year, slug: string, nick: string): Person => {
-  const id = `${year === "alumni" ? "alumni" : `y${year}`}-${slug}`;
-  return { slug: id, nick, year, image: `/landing/people/${id}.jpg` };
+export const YEARS: Year[] = [4, 3, 2, 1, "grad"];
+export const yearLabel = (y: Year) => (y === "grad" ? "ป.โท" : `ปี ${y}`);
+// ป้ายแล็บบนการ์ด คนที่อยู่ Hardware อย่างเดียวไม่ต้องมีป้าย
+export const labTag = (labs: Lab[]) => (!labs.includes("smc") ? null : labs.includes("hardware") ? "HW, SMC" : "SMC");
+export const LAB_NAME: Record<Lab, string> = { hardware: "Hardware Laboratory", smc: "SMC" };
+const p = (year: Year, slug: string, nick: string, opt: { labs?: Lab[]; photo?: boolean } = {}): Person => {
+  const id = `${year === "grad" ? "grad" : `y${year}`}-${slug}`;
+  return { slug: id, nick, year, labs: opt.labs ?? ["hardware"], image: opt.photo === false ? undefined : `/landing/people/${id}.jpg` };
 };
 export const PEOPLE: Person[] = [
   p(4, "iq", "IQ"),
@@ -93,38 +100,43 @@ export const PEOPLE: Person[] = [
   p(4, "alice", "อลิส"),
   p(4, "tim", "ทิม"),
   p(4, "te", "เต"),
-  p(3, "pentor", "เป็นต่อ"),
+  p(3, "pentor", "เป็นต่อ", { labs: ["hardware", "smc"] }),
   p(3, "ice", "ไอซ์"),
   p(3, "am", "แอม"),
   p(3, "earth", "เอิร์ท"),
   p(3, "ishi", "อิชิ"),
   p(3, "mook", "มุก"),
   p(3, "punch", "พั้นช์"),
-  p(3, "best", "เบสท์"),
+  p(3, "best", "เบสท์", { labs: ["smc"] }),
   p(3, "tin", "ติน"),
   p(3, "diew", "เดียว"),
   p(3, "guide", "ไกด์"),
   p(3, "heng", "เฮง"),
-  p(3, "idea", "ไอเดีย"),
+  p(3, "idea", "ไอเดีย", { labs: ["hardware", "smc"] }),
   p(3, "te", "เต"),
   p(3, "tata", "ตาต้า"),
-  p(3, "cat", "แคท"),
-  p(3, "ken", "เคน"),
+  p(3, "cat", "แคท", { labs: ["hardware", "smc"] }),
+  p(3, "ken", "เคน", { labs: ["hardware", "smc"] }),
   p(3, "gatjang", "กัตจัง"),
+  p(3, "fame", "เฟม", { photo: false }),
+  p(3, "dear", "เดียร์", { photo: false }),
+  p(3, "phrom", "พร้อม", { photo: false }),
+  p(3, "sky", "สกาย", { photo: false }),
+  p(3, "nene", "เนเน่", { photo: false }),
   p(2, "valen", "วาเลน"),
   p(2, "yam", "แยม"),
   p(2, "nice", "ไนซ์"),
-  p(2, "tam", "แตม"),
-  p(2, "zack", "แซ๊ก"),
+  p(2, "tam", "แสตมป์"),
+  p(2, "zack", "แซ๊ก", { labs: ["hardware", "smc"] }),
   p(2, "kao", "เก้า"),
   p(2, "ice", "ไอซ์"),
-  p(2, "mor", "หมอ"),
+  p(2, "mor", "หมอ", { labs: ["hardware", "smc"] }),
   p(2, "lenny", "เลนนี่"),
   p(2, "phuenkler", "เพื่อนเกลอ"),
   p(2, "prompt", "พร้อมท์"),
   p(2, "poon", "ปุ๊น"),
-  p(2, "por", "ป๋อ"),
-  p(2, "pluem", "ปลื้ม"),
+  p(2, "por", "ป๋อ", { labs: ["smc"] }),
+  p(2, "pluem", "ปลื้ม", { labs: ["smc"] }),
   p(2, "bank", "แบงค์"),
   p(2, "boss", "บอส"),
   p(2, "thee", "ธีร์"),
@@ -143,23 +155,24 @@ export const PEOPLE: Person[] = [
   p(1, "captain", "กัปตัน"),
   p(1, "kan", "กันต์"),
   p(1, "it", "อิฐ"),
-  p(1, "ing", "อิง"),
+  p(1, "ing", "อิง", { labs: ["smc"] }),
   p(1, "xiaoping", "เสี่ยวผิง"),
   p(1, "riri", "ริรรี่"),
   p(1, "mint", "มิ้นท์"),
   p(1, "mon", "ม่อน"),
-  p(1, "phum", "ภูมิ"),
+  p(1, "phum", "ภูมิ", { labs: ["smc"] }),
   p(1, "phak", "ภาค"),
   p(1, "phrom", "พร้อม"),
   p(1, "pluem", "ปลื้ม"),
   p(1, "nannam", "น่านน้ำ"),
-  p("alumni", "oat", "โอ๊ต"),
-  p("alumni", "song", "สอง"),
-  p("alumni", "view", "วิว"),
-  p("alumni", "bambi", "แบมบี้"),
-  p("alumni", "naning", "นะนิ้ง"),
-  p("alumni", "tee", "ตี้"),
-  p("alumni", "cartoon", "การ์ตูน"),
+  p(1, "title", "ไตเติ้ล", { photo: false }),
+  p("grad", "oat", "โอ๊ต", { labs: ["hardware", "smc"] }),
+  p("grad", "song", "สอง", { labs: ["hardware", "smc"] }),
+  p("grad", "view", "วิว", { labs: ["smc"] }),
+  p("grad", "bambi", "แบมบี้", { labs: ["smc"] }),
+  p("grad", "naning", "นะนิ้ง", { labs: ["smc"] }),
+  p("grad", "tee", "ตี้", { labs: ["hardware", "smc"] }),
+  p("grad", "cartoon", "การ์ตูน", { labs: ["smc"] }),
 ];
 
 // ลำดับการ์ดคนในแต่ละชั้นปี ตอนนี้เรียงชื่อเล่นตามตัวอักษร (ก ถึง ฮ ก่อน สระหน้าไม่นับ แล้วตามด้วยชื่ออังกฤษ)

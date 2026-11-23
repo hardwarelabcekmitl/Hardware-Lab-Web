@@ -6,16 +6,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { me, memberById, trackById } from "@/lib/derive";
+import { initial, memberById, trackById } from "@/lib/derive";
 import { NAV } from "@/lib/nav";
 import { Icon } from "./icons";
-import { Avatar } from "./ui";
 
-export function Shell({ children }: { children: ReactNode }) {
+// user = สมาชิกที่ล็อกอินอยู่ ส่งมาจาก app/(app)/layout.tsx  profileHref คือหน้าโปรไฟล์สาธารณะของคนนั้น (ถ้ามี)
+export function Shell({ children, user }: { children: ReactNode; user: { nick: string; profileHref: string | null } }) {
   const seg = usePathname().split("/").filter(Boolean);
   const active = NAV.find((n) => n.href === `/${seg[0]}`) ?? NAV[0];
   const record = seg[1] ? (seg[0] === "members" ? memberById(seg[1])?.nick : seg[0] === "tracks" ? trackById(seg[1])?.name : undefined) : undefined;
-  const user = me();
 
   return (
     <>
@@ -43,9 +42,24 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="top__end">
           <span className="tag">ข้อมูลตัวอย่าง</span>
-          <Link className="me" href={`/members/${user.id}`} aria-label={`โปรไฟล์ของฉัน: ${user.nick}`}>
-            <Avatar member={user} />
-          </Link>
+{user.profileHref ? (
+            <Link className="me" href={user.profileHref} aria-label={`โปรไฟล์ของฉัน: ${user.nick}`}>
+              <span className="avatar" aria-hidden="true">
+                {initial(user.nick)}
+              </span>
+            </Link>
+          ) : (
+            <span className="me" role="img" aria-label={`ล็อกอินอยู่: ${user.nick}`}>
+              <span className="avatar" aria-hidden="true">
+                {initial(user.nick)}
+              </span>
+            </span>
+          )}
+          <form action="/auth/signout" method="post">
+            <button type="submit" className="ibtn" aria-label="ออกจากระบบ" title="ออกจากระบบ">
+              <Icon name="logout" />
+            </button>
+          </form>
         </div>
       </header>
 

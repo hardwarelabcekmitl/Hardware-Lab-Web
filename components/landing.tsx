@@ -25,19 +25,22 @@ export function Photo({ src, alt, hint, shape, sizes, priority }: { src?: string
   );
 }
 
+// tags = ป้ายมุมซ้ายบน หนึ่งป้ายขึ้นไป
 // การ์ดรูปที่มีป้ายมุมซ้ายบนและกล่องชื่อด้านล่าง ใส่ href แล้วทั้งใบกดไปหน้ารายละเอียดได้ และมีวงลูกศรมุมขวาบนบอกว่ากดได้
 export function PhotoCard({
   href,
-  tag,
+  tags,
   title,
   sub,
   src,
   hint,
   shape,
   sizes,
+  initial,
 }: {
   href?: string;
-  tag: string;
+  tags: string[];
+  initial?: string; // ตัวอักษรที่แสดงแทนรูปเมื่อไม่มี src (ใช้กับการ์ดสมาชิก)
   title: string;
   sub?: string;
   src?: string;
@@ -47,13 +50,25 @@ export function PhotoCard({
 }) {
   const body = (
     <>
-      <span className="work__tag">{tag}</span>
+      <span className="work__tags">
+        {tags.map((t) => (
+          <span key={t} className="work__tag">
+            {t}
+          </span>
+        ))}
+      </span>
       {href ? (
         <span className="work__go" aria-hidden="true">
           <Icon name="arrow" />
         </span>
       ) : null}
-      <Photo src={src} alt="" hint={hint} shape={shape} sizes={sizes} />
+      {!src && initial ? (
+        <div className={`shot shot--${shape} shot--initial`} aria-hidden="true">
+          {initial}
+        </div>
+      ) : (
+        <Photo src={src} alt="" hint={hint} shape={shape} sizes={sizes} />
+      )}
       <div className="work__cap">
         <h3>{title}</h3>
         {sub ? <p>{sub}</p> : null}

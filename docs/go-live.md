@@ -33,14 +33,45 @@
 
 ## 3. ล็อกอินด้วยบัญชี KMITL
 
-งานของ Pentor:
+โค้ดเสร็จแล้ว (23 พ.ย. 2569) เหลือการตั้งค่าที่ต้องใช้บัญชีแล็บ ทำตามลำดับนี้
 
-1. ที่ Google Cloud Console สร้าง OAuth client แบบ Web application
-2. ใส่ redirect URL ที่ Supabase บอกไว้ในหน้า Authentication, Providers, Google
-3. เอา Client ID กับ Client Secret ไปใส่ในหน้าเดียวกันของ Supabase แล้วเปิดใช้ Google
-4. ในหน้า Authentication, URL Configuration ใส่ลิงก์เว็บจริงจาก Vercel และ `http://localhost:3220`
+### 3.1 รัน SQL สามไฟล์ใน SQL Editor ของ Supabase ตามลำดับนี้
 
-งานของ Claude: ปุ่มล็อกอิน การตรวจฝั่งเซิร์ฟเวอร์ว่าอีเมลลงท้าย `@kmitl.ac.th` และการกันหน้าหลังล็อกอิน
+1. `supabase/migrations/0002_members_login.sql` สร้างตาราง `members` และเปลี่ยนกลุ่ม 6D+ เป็น ป.โท
+2. `supabase/migrations/0003_labs_and_placeholders.sql` เพิ่มแล็บของแต่ละคน (Hardware, SMC) สมาชิก 6 คนที่ยังไม่มีรูป และแก้ชื่อเล่น แสตมป์
+3. ไฟล์ข้อมูลสมาชิก `~/Downloads/HW-Lab-Web-private/0002_members_seed.sql` มีรหัสนักศึกษา 78 คนจากฟอร์มสมาชิก จึงเก็บนอก repo ห้าม commit
+
+คัดลอกทั้งสามไฟล์เรียงกันในครั้งเดียวได้ แล้ววางและกด Run ครั้งเดียว ทุกไฟล์รันซ้ำได้
+
+```
+cat supabase/migrations/0002_members_login.sql supabase/migrations/0003_labs_and_placeholders.sql ~/Downloads/HW-Lab-Web-private/0002_members_seed.sql | pbcopy
+```
+
+### 3.2 สร้าง OAuth client ใน Google Cloud (ล็อกอินด้วยเมลแล็บ)
+
+1. เข้า console.cloud.google.com สร้างโปรเจกต์ใหม่ ตั้งชื่อเช่น `hw-lab-web`
+2. เมนู **Google Auth Platform** กด Get started ตั้งชื่อแอป `HW LAB` อีเมลติดต่อใช้เมลแล็บ Audience เลือก **External**
+3. เมนู **Clients** กด **Create client** ชนิด **Web application**
+4. ช่อง **Authorized redirect URIs** ใส่ค่า Callback URL ที่ Supabase แสดงในข้อ 3.3 (รูปแบบ `https://<project-id>.supabase.co/auth/v1/callback`)
+5. กด Create แล้วเก็บ **Client ID** กับ **Client secret**
+6. ในหน้า **Audience** กด **Publish app** ถ้าปล่อยเป็น Testing จะล็อกอินได้เฉพาะอีเมลที่ใส่ไว้เป็นผู้ทดสอบ
+
+### 3.3 เปิด Google ใน Supabase
+
+1. เมนู **Authentication**, **Sign In / Providers**, เลือก **Google** แล้วเปิดใช้
+2. คัดลอก **Callback URL** ในหน้านั้นไปใส่ในข้อ 3.2
+3. วาง Client ID กับ Client secret จากข้อ 3.2 แล้วกด Save
+4. เมนู **Authentication**, **URL Configuration**
+   - Site URL: `https://hardware-lab-web.vercel.app`
+   - Redirect URLs เพิ่มสองบรรทัด: `https://hardware-lab-web.vercel.app/auth/callback` และ `http://localhost:3220/auth/callback`
+
+### การทำงานของระบบ
+
+- ปุ่มใน `/login` พาไปหน้าเลือกบัญชีของ Google แล้วกลับมาที่ `/auth/callback`
+- เข้าได้เมื่ออีเมลลงท้าย `@kmitl.ac.th` และอีเมลนั้นอยู่ในตาราง `members` ไม่ผ่านจะถูกออกจากระบบทันทีพร้อมข้อความบอกเหตุผล
+- อีเมลของสมาชิกตั้งเป็น `รหัสนักศึกษา@kmitl.ac.th` เพิ่มสมาชิกใหม่ได้ที่ Table Editor ตาราง `members`
+- หน้าหลังล็อกอินทุกหน้าถูกกันสองชั้น: `proxy.ts` กับ `app/(app)/layout.tsx`
+- เนื้อหาในหน้าหลังล็อกอินยังเป็นข้อมูลตัวอย่างจาก `lib/data.ts`
 
 ## 4. ตารางและข้อมูล
 
@@ -61,3 +92,12 @@ Pentor รัน SQL เองในหน้า SQL Editor ของ Supabase �
 - ใครแก้อะไรได้บ้าง (ตารางบทบาทกับสิทธิ์) Pentor เขียนเอง
 - รายการพื้นฐานฮาร์ดแวร์ราว 10 ข้อ พร้อมวิธีตรวจ Pentor เขียนเอง
 - สมาชิกจับคู่กับบัญชีที่ล็อกอินอย่างไร: ให้แต่ละคนล็อกอินแล้วเลือกชื่อตัวเอง หรือกรรมการใส่อีเมลของแต่ละคนไว้ก่อน
+
+## 5. ที่เก็บรูป (ตัดสินใจแล้ว ยังไม่ได้สร้าง)
+
+Pentor เลือก Cloudflare R2 (23 พ.ย. 2569) เพราะจะมีการอัปโหลดต่อเนื่องและอยากเก็บรูปชัด แผนฟรีให้ 10 GB และไม่คิดค่าส่งข้อมูลออก
+
+- งานของ Pentor: สมัคร Cloudflare ด้วยเมลแล็บ เปิด R2 (ต้องใส่บัตรแม้ใช้แผนฟรี) สร้าง bucket และ API token สิทธิ์ Object Read & Write แล้วใส่ค่าใน `.env.local` กับ Vercel
+- งานของ Claude: ตารางโพสต์ (ประเภท กิจกรรม รางวัล ผลงาน) หน้าสร้างโพสต์สำหรับกรรมการ การอัปโหลดรูปตรงเข้า R2 ด้วยลิงก์ที่เซิร์ฟเวอร์เซ็นให้ และให้โพสต์ประเภทรางวัลขึ้นใน Hall of Fame
+- key ของ R2 เป็นความลับ ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น ห้ามตั้งชื่อตัวแปรขึ้นต้นด้วย `NEXT_PUBLIC_`
+
