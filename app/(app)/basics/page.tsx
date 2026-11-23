@@ -4,20 +4,28 @@ import { Icon } from "@/components/icons";
 import { CardHead, LevelPill, Ring, Stub } from "@/components/ui";
 import { BASICS, basicsDone, level } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
-import { courseByCode, courseName, type Course } from "@/lib/courses";
+import { courseName } from "@/lib/courses";
 import { NotesThread } from "@/components/notes-thread";
 import { getMember } from "@/lib/auth";
 import { getNotes, groupByTarget } from "@/lib/notes";
+import { EvidenceBox } from "@/components/evidence-box";
+import { getEvidence } from "@/lib/evidence";
+import { getMyGrades } from "@/lib/grades";
+import { coursesForSkill, passed } from "@/lib/skill-courses";
 
 export const metadata: Metadata = { title: "พื้นฐาน" };
 
 // พื้นฐาน = ขีดบนของตัว T: เรื่องที่ทุกคนในแล็บควรทำได้เอง
 export default async function BasicsPage() {
-  const [{ members, me: user }, member, allNotes] = await Promise.all([
-    getRoster(),
-    getMember(),
-    getNotes("basic:"),
-  ]);
+  const [{ members, me: user, meId }, member, allNotes, grades, evidence] =
+    await Promise.all([
+      getRoster(),
+      getMember(),
+      getNotes("basic:"),
+      getMyGrades(),
+      getEvidence({ prefix: "skill:" }),
+    ]);
+  const mine = meId ? evidence.items.filter((e) => e.person === meId) : [];
   const notes = groupByTarget(allNotes);
   const viewer = {
     userId: member?.userId ?? "",
@@ -66,25 +74,23 @@ export default async function BasicsPage() {
                     {s.courses?.length ? (
                       <span className="chips skill__courses">
                         <span className="skill__courses-label">เรียนในวิชา</span>
-                        {s.courses
-                          .map((code) => courseByCode(code))
-                          .filter((c): c is Course => Boolean(c))
-                          // วิชาเดียวกันต่างหลักสูตรมีหลายรหัส แสดงชื่อเดียว ใช้รหัสแรก (CE 2569)
-                          .filter(
-                            (c, k, all) =>
-                              all.findIndex(
-                                (x) => courseName(x) === courseName(c),
-                              ) === k,
-                          )
-                          .map((c) => (
-                            <Link
-                              key={c.code}
-                              className="chip chip--link"
-                              href={`/courses/${c.code}`}
-                            >
-                              {courseName(c)}
-                            </Link>
-                          ))}
+                        {coursesForSkill(s, grades).map((c) => (
+                          <Link
+                            key={c.code}
+                            className={`chip chip--link${passed(grades[c.code]) ? " chip--passed" : ""}`}
+                            href={`/courses/${c.code}`}
+                          >
+                            {passed(grades[c.code]) ? (
+                              <Icon name="check" className="icon--sm" />
+                            ) : null}
+                            {courseName(c)}
+                            {grades[c.code] ? (
+                              <span className="chip__grade">
+                                {grades[c.code]}
+                              </span>
+                            ) : null}
+                          </Link>
+                        ))}
                       </span>
                     ) : null}
                   </span>
@@ -102,8 +108,20 @@ export default async function BasicsPage() {
                   <details className="skill__more">
                     <summary>
                       <Icon name="chat" className="icon--sm" />
-                      ห้องคุย {notes[`basic:${s.id}`]?.length ?? 0}
+                      ส่งผลงานและห้องคุย {notes[`basic:${s.id}`]?.length ?? 0}
+                      {mine.some(
+                        (e) =>
+                          e.target === `skill:${s.id}` &&
+                          e.status === "pending",
+                      ) ? (
+                        <span className="skill__wait">รอตรวจ</span>
+                      ) : null}
                     </summary>
+                    <EvidenceBox
+                      target={`skill:${s.id}`}
+                      mine={mine.filter((e) => e.target === `skill:${s.id}`)}
+                      canSubmit={Boolean(meId)}
+                    />
                     <NotesThread
                       channel={s.name}
                       target={`basic:${s.id}`}
@@ -116,10 +134,7 @@ export default async function BasicsPage() {
               );
             })}
           </ul>
-          <Stub>
-            ร่างแรก 11 ข้อ รอกรรมการแล็บตรวจและปรับ
-            ชื่อวิชาที่ซ้ำกันคือวิชาเดียวกันในหลักสูตรต่างปี
-          </Stub>
+          <Stub>ร่างแรก 11 ข้อ รอกรรมการแล็บตรวจและปรับ</Stub>
         </section>
       </div>
 

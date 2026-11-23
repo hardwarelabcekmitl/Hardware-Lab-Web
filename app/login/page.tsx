@@ -17,7 +17,11 @@ const ERRORS: Record<string, string> = {
 };
 
 // หน้าเข้าสู่ระบบของสมาชิก ล็อกอินด้วย Google เฉพาะบัญชี @kmitl.ac.th ที่อยู่ในตาราง members
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   if (await getMember()) redirect("/home");
   const { error } = await searchParams;
   const message = error ? (ERRORS[error] ?? ERRORS.failed) : null;
@@ -25,7 +29,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="signin">
       <div className="card signin__card">
-        <Image className="signin__logo" src="/hwlab-logo.png" alt="โลโก้ HW LAB" width={112} height={112} priority />
+        <Image
+          className="signin__logo"
+          src="/hwlab-logo.png"
+          alt="โลโก้ HW LAB"
+          width={112}
+          height={112}
+          priority
+        />
         <div>
           <h1>Hardware Laboratory</h1>
           <p className="lede">
@@ -38,7 +49,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <Thai>{message}</Thai>
             </p>
           ) : null}
-          {hasSupabase ? <SignInButton /> : <p className="signin__error">ยังไม่ได้ตั้งค่าระบบล็อกอิน</p>}
+          {hasSupabase ? (
+            <SignInButton />
+          ) : (
+            <p className="signin__error">ยังไม่ได้ตั้งค่าระบบล็อกอิน</p>
+          )}
           <p className="field__help">ใช้อีเมลมหาลัย รหัสนักศึกษา@kmitl.ac.th</p>
         </div>
         <Link className="more-link more-link--center" href="/">

@@ -10,7 +10,9 @@ import {
   useState,
 } from "react";
 import { Icon } from "@/components/icons";
+import { EvidenceBox } from "@/components/evidence-box";
 import { NotesThread, type Viewer } from "@/components/notes-thread";
+import type { Evidence } from "@/lib/evidence-format";
 import type { Note } from "@/lib/notes";
 import { ROOT_ID, stagesOf, type SkillMap } from "@/lib/roadmaps";
 
@@ -26,6 +28,8 @@ export function SkillMapView({
   track,
   notes,
   viewer,
+  mine = [],
+  canSubmit = false,
 }: {
   map: SkillMap;
   basicsDone: number;
@@ -33,7 +37,17 @@ export function SkillMapView({
   track: string;
   notes: Record<string, Note[]>; // key = track:<สาย>:<โหนด>
   viewer: Viewer;
+  mine?: Evidence[]; // ผลงานของฉันในสายนี้ (ตาราง skill_evidence)
+  canSubmit?: boolean;
 }) {
+  // หัวข้อที่กรรมการรับรองแล้ว และหัวข้อที่ส่งแล้วรอตรวจ
+  const mark = (id: string) => {
+    const t = `track:${track}:${id}`;
+    const p = mine.filter((e) => e.target === t);
+    if (p.some((e) => e.status === "approved")) return " is-done";
+    if (p.some((e) => e.status === "pending")) return " is-wait";
+    return "";
+  };
   const stage = useMemo(() => stagesOf(map), [map]);
   const byId = useMemo(() => new Map(map.nodes.map((n) => [n.id, n])), [map]);
   const children = useMemo(() => {
@@ -203,7 +217,7 @@ export function SkillMapView({
                         <button
                           type="button"
                           data-node={id}
-                          className={`smap__node ${isRoot ? "smap__node--root " : ""}${state(id)}`}
+                          className={`smap__node ${isRoot ? "smap__node--root " : ""}${state(id)}${isRoot ? "" : mark(id)}`}
                           aria-pressed={sel === id}
                           onClick={() => setSel(sel === id ? null : id)}
                         >
@@ -295,6 +309,19 @@ export function SkillMapView({
             </div>
             {node.id !== ROOT_ID ? (
               <div className="smap__block smap__block--notes">
+                <h4 className="smap__h">ผลงานของฉัน</h4>
+                <EvidenceBox
+                  key={`ev-${node.id}`}
+                  target={`track:${track}:${node.id}`}
+                  mine={mine.filter(
+                    (e) => e.target === `track:${track}:${node.id}`,
+                  )}
+                  canSubmit={canSubmit}
+                />
+              </div>
+            ) : null}
+            {node.id !== ROOT_ID ? (
+              <div className="smap__block smap__block--notes">
                 <h4 className="smap__h">ห้องคุย</h4>
                 <NotesThread
                   channel={node.name}
@@ -333,6 +360,14 @@ export function SkillMapView({
               <li>
                 <span className="smap__key smap__key--after" />
                 ต่อยอดไปได้
+              </li>
+              <li>
+                <span className="smap__key smap__key--done" />
+                กรรมการรับรองแล้ว
+              </li>
+              <li>
+                <span className="smap__key smap__key--wait" />
+                ส่งผลงานแล้ว รอตรวจ
               </li>
             </ul>
           </>

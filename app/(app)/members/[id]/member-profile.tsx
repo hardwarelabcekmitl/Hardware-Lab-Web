@@ -25,6 +25,12 @@ import { ProfileEditor } from "@/components/profile-editor";
 import { ProfileBody, ProfileLinks } from "@/components/profile-view";
 import { EMPTY_PROFILE, hasProfile, type Profile } from "@/lib/profiles";
 import {
+  EVIDENCE_LEVEL,
+  targetHref,
+  targetLabel,
+  type Evidence,
+} from "@/lib/evidence-format";
+import {
   BASICS,
   SPECIALS,
   byNick,
@@ -43,13 +49,17 @@ export function MemberProfile({
   autoEdit,
   profile = EMPTY_PROFILE,
   cardPhoto,
+  evidence = [],
 }: {
   member: Member;
   mine: boolean;
   autoEdit: boolean;
   profile?: Profile;
   cardPhoto?: string; // รูปเดิมของการ์ดในหน้าสาธารณะ ใช้เมื่อเจ้าของยังไม่อัปโหลดรูปเอง
+  evidence?: Evidence[]; // ผลงานที่ส่งให้กรรมการ คนอื่นเห็นเฉพาะที่ผ่าน (กฎของตาราง)
 }) {
+  const certified = evidence.filter((e) => e.status === "approved");
+  const waitingCount = evidence.filter((e) => e.status === "pending").length;
   const [editingProfile, setEditingProfile] = useState(false);
   const [skills, setSkills] = useState<Record<string, Level>>(member.skills);
   const [want, setWant] = useState<string[]>(member.want);
@@ -253,6 +263,42 @@ export function MemberProfile({
                   : `${member.nick}ยังไม่ได้เขียนโปรไฟล์`
             }
           />
+        </section>
+
+        <section className="card" aria-labelledby="cert-title">
+          <CardHead title="กรรมการรับรองแล้ว" id="cert-title">
+            <span className="count">{certified.length}</span>
+          </CardHead>
+          {certified.length ? (
+            <ul className="cert-list">
+              {certified.map((e) => (
+                <li key={e.id} className="cert">
+                  <Icon name="check" className="icon--sm" />
+                  <Link href={targetHref(e.target)} className="cert__name">
+                    {targetLabel(e.target)}
+                  </Link>
+                  <span className="cert__level">{EVIDENCE_LEVEL[e.level]}</span>
+                  <a
+                    className="more-link cert__work"
+                    href={e.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    ดูผลงาน
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dash">
+              {mine
+                ? "ยังไม่มี ส่งผลงานได้จากแผนที่ทักษะของสาย หรือจากหน้าพื้นฐาน"
+                : "ยังไม่มีทักษะที่กรรมการรับรอง"}
+            </p>
+          )}
+          {mine && waitingCount ? (
+            <p className="hint">รอกรรมการตรวจอีก {waitingCount} ชิ้น</p>
+          ) : null}
         </section>
 
         <div className="trio">

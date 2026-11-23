@@ -8,7 +8,15 @@ import type { Member } from "@/lib/data";
 type Value = { members: Member[]; meId: string | null };
 const RosterContext = createContext<Value>({ members: [], meId: null });
 
-export function RosterProvider({ members, meId, children }: Value & { children: ReactNode }) {
-  return <RosterContext.Provider value={{ members, meId }}>{children}</RosterContext.Provider>;
+export function RosterProvider({
+  members,
+  meId,
+  children,
+}: Value & { children: ReactNode }) {
+  return (
+    <RosterContext.Provider value={{ members, meId }}>
+      {children}
+    </RosterContext.Provider>
+  );
 }
 export const useRoster = () => useContext(RosterContext);

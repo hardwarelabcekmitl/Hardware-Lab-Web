@@ -25,7 +25,15 @@ function load() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "[]");
     if (Array.isArray(saved) && saved.length) {
-      tabs = saved.filter((t) => t && typeof t.href === "string" && typeof t.label === "string" && typeof t.section === "string").slice(-MAX);
+      tabs = saved
+        .filter(
+          (t) =>
+            t &&
+            typeof t.href === "string" &&
+            typeof t.label === "string" &&
+            typeof t.section === "string",
+        )
+        .slice(-MAX);
       queueMicrotask(() => listeners.forEach((l) => l()));
     }
   } catch {
@@ -45,7 +53,10 @@ export const tabStore = {
     load();
     const i = tabs.findIndex((t) => t.href === tab.href);
     if (i >= 0 && tabs[i].label === tab.label) return;
-    tabs = i >= 0 ? tabs.map((t, k) => (k === i ? tab : t)) : [...tabs, tab].slice(-MAX);
+    tabs =
+      i >= 0
+        ? tabs.map((t, k) => (k === i ? tab : t))
+        : [...tabs, tab].slice(-MAX);
     emit();
   },
   close(href: string) {

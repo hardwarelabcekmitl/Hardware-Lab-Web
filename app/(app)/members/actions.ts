@@ -112,14 +112,12 @@ export async function saveProfile(
       works,
       updated_at: new Date().toISOString(),
     }),
-    supabase
-      .from("member_skills")
-      .upsert({
-        person_slug: slug,
-        track,
-        consult: text(input.consult, 200),
-        updated_at: new Date().toISOString(),
-      }),
+    supabase.from("member_skills").upsert({
+      person_slug: slug,
+      track,
+      consult: text(input.consult, 200),
+      updated_at: new Date().toISOString(),
+    }),
   ]);
   const error = p.error ?? s.error;
   if (error)

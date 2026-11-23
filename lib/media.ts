@@ -4,7 +4,11 @@ import { SUPABASE_URL } from "@/lib/supabase/env";
 // เปิดให้ทุกคนดูรูปได้ แต่อัปโหลดได้เฉพาะกรรมการ (กฎใน storage.objects)
 // แผนฟรีเก็บได้ 1 GB และส่งข้อมูลออก 5 GB ต่อเดือน รูปจึงถูกย่อในเครื่องคนอัปโหลดก่อนส่ง (components/post-form.tsx)
 export const MEDIA_BUCKET = "media";
-export const MEDIA_PUBLIC_PREFIX = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/${MEDIA_BUCKET}/` : null;
+export const MEDIA_PUBLIC_PREFIX = SUPABASE_URL
+  ? `${SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/${MEDIA_BUCKET}/`
+  : null;
 
 // รูปที่ยอมรับในโพสต์: อยู่ใน bucket ของแล็บ หรือรูปเดิมในโค้ด (/landing/...)
-export const isAllowedImage = (src: string) => src.startsWith("/landing/") || (MEDIA_PUBLIC_PREFIX ? src.startsWith(MEDIA_PUBLIC_PREFIX) : false);
+export const isAllowedImage = (src: string) =>
+  src.startsWith("/landing/") ||
+  (MEDIA_PUBLIC_PREFIX ? src.startsWith(MEDIA_PUBLIC_PREFIX) : false);

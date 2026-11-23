@@ -2,10 +2,13 @@
 // key นี้เป็นแบบ publishable เปิดเผยได้ สิทธิ์ถูกคุมด้วยกฎของตาราง (RLS) ห้ามใช้ secret key ในโค้ดฝั่งเว็บ
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // Supabase รุ่นใหม่เรียกว่า publishable key รุ่นเก่าเรียก anon key ใช้ได้ทั้งสองชื่อ
-export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export const SUPABASE_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 // ข้ามการล็อกอินตอนพัฒนาในเครื่อง ตั้ง HWLAB_SKIP_AUTH=1 ใน .env.local ไม่มีผลบนเว็บจริง
-export const skipAuth = process.env.NODE_ENV !== "production" && process.env.HWLAB_SKIP_AUTH === "1";
+export const skipAuth =
+  process.env.NODE_ENV !== "production" && process.env.HWLAB_SKIP_AUTH === "1";
 
 export const MEMBER_EMAIL_DOMAIN = "@kmitl.ac.th";

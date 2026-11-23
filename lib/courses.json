@@ -1,1 +1,1915 @@
-[{"code":"01006004","th":"การฝึกงานอุตสาหกรรม","en":"INDUSTRIAL TRAINING","credits":0,"hours":"0-45-0","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":3},"ce64":{"group":"วิชาแกนทางวิศวกรรม"},"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":3,"term":3}}},{"code":"01006005","th":"การปฏิบัติการฝึกงานต่างประเทศ","en":"OVERSEA TRAINING","credits":6,"hours":"0-45-0","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก","year":4,"term":2},"ce64":{"group":"วิชาการศึกษาทางเลือก"},"cyber":{"group":"กลุ่มวิชาการศึกษาทางเลือก","year":4,"term":1}}},{"code":"01006020","th":"ฟิสิกส์ทั่วไป 1","en":"GENERAL PHYSICS 1","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์","year":1,"term":1},"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":1}}},{"code":"01006021","th":"ปฏิบัติการฟิสิกส์ทั่วไป 1","en":"GENERAL PHYSICS LABORATORY 1","credits":1,"hours":"0-3-2","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":1}}},{"code":"01006022","th":"ฟิสิกส์ทั่วไป 2","en":"GENERAL PHYSICS 2","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":2}}},{"code":"01006023","th":"ปฏิบัติการฟิสิกส์ทั่วไป 2","en":"GENERAL PHYSICS LABORATORY 2","credits":1,"hours":"0-3-2","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":2}}},{"code":"01006029","th":"สหกิจศึกษา","en":"CO-OPERATIVE EDUCATION","credits":6,"hours":"0-45-0","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก","year":4,"term":2},"ce64":{"group":"วิชาการศึกษาทางเลือก"},"cyber":{"group":"กลุ่มวิชาการศึกษาทางเลือก","year":4,"term":1}}},{"code":"01006030","th":"แคลคูลัส 1","en":"CALCULUS 1","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":1}}},{"code":"01006031","th":"แคลคูลัส 2","en":"CALCULUS 2","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":2}}},{"code":"01076002","th":"พื้นฐานการเขียนโปรแกรมคอมพิวเตอร์","en":"PROGRAMMING FUNDAMENTAL","credits":3,"hours":"2-3-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":1,"term":1}}},{"code":"01076003","th":"วงจรไฟฟ้าและอิเล็กทรอนิกส์","en":"CIRCUITS AND ELECTRONICS","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":1,"term":2}}},{"code":"01076006","th":"พื้นฐานระบบดิจิตอล","en":"DIGITAL SYSTEM FUNDAMENTALS","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1}}},{"code":"01076011","th":"ระบบปฏิบัติการ","en":"OPERATING SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":3,"term":1}}},{"code":"01076012","th":"โครงสร้างแบบดิสครีต","en":"DISCRETE STRUCTURE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":1,"term":2}}},{"code":"01076016","th":"การเตรียมโครงงานวิศวกรรมคอมพิวเตอร์","en":"COMPUTER ENGINEERING PROJECT PREPARATION","credits":2,"hours":"1-3-2","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":3,"term":2}}},{"code":"01076020","th":"วิศวกรรมคอมพิวเตอร์เบื้องต้น","en":"INTRODUCTION TO COMPUTER ENGINEERING","credits":3,"hours":"2-3-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":1,"term":1}}},{"code":"01076032","th":"สมการอนุพันธ์และพีชคณิตเชิงเส้นพื้นฐาน","en":"ELEMENTARY DIFFERENTIAL EQUATIONS AND LINEAR ALGEBRA","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางคณิตศาสตร์","year":2,"term":1}}},{"code":"01076033","th":"พื้นฐานของระบบการสื่อสาร","en":"FUNDAMENTALS OF COMMUNICATION SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":1,"term":2}}},{"code":"01076034","th":"หลักการของกระบวนการพัฒนาซอฟต์แวร์","en":"PRINCIPLES OF SOFTWARE DEVELOPMENT PROCESS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1},"ce64":{"group":"วิชาบังคับ","year":3,"term":1}}},{"code":"01076035","th":"กระบวนการพัฒนาซอฟต์แวร์เชิงปฏิบัติ","en":"SOFTWARE DEVELOPMENT PROCESS IN PRACTICE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076036","th":"การออกแบบประสบการณ์และส่วนติดต่อผู้ใช้","en":"USER EXPERIENCE AND USER INTERFACE DESIGN","credits":2,"hours":"2-0-4","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076037","th":"โครงงานออกแบบประสบการณ์และส่วนติดต่อผู้ใช้","en":"USER EXPERIENCE AND USER INTERFACE PROJECT","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076038","th":"วิศวกรรมคอมพิวเตอร์กับสังคมและความยั่งยืน","en":"COMPUTER ENGINEERING, SOCIETY AND SUSTAINABILITY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":2}}},{"code":"01076040","th":"มาตรฐานและเทคโนโลยีเครือข่าย","en":"INTERNETWORKING STANDARDS AND TECHNOLOGIES","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":3,"term":2}}},{"code":"01076041","th":"ปฏิบัติการมาตรฐานและเทคโนโลยีเครือข่าย","en":"INTERNETWORKING STANDARDS AND TECHNOLOGIES IN PRACTICE","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":3,"term":2}}},{"code":"01076042","th":"ความมั่นคงข้อมูลและคอมพิวเตอร์","en":"INFORMATION AND COMPUTER SECURITY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076043","th":"สถาปัตยกรรมคลาวด์เบื้องต้น","en":"INTRODUCTION TO CLOUD ARCHITECTURE","credits":2,"hours":"2-0-4","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076044","th":"ปฏิบัติการสถาปัตยกรรมคลาวด์เบื้องต้น","en":"INTRODUCTION TO CLOUD ARCHITECTURE IN PRACTICE","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076045","th":"การเขียนโปรแกรมเชิงวัตถุ","en":"OBJECT ORIENTED PROGRAMMING","credits":3,"hours":"2-3-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":1,"term":2}}},{"code":"01076046","th":"โครงสร้างข้อมูลและอัลกอริทึม","en":"DATA STRUCTURES AND ALGORITHMS","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1}}},{"code":"01076047","th":"การพัฒนาโปรแกรมบนเว็บ","en":"WEB APPLICATION DEVELOPMENT","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01076048","th":"การออกแบบซอฟต์แวร์","en":"SOFTWARE DESIGN","credits":3,"hours":"2-3-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01076049","th":"การประยุกต์และพัฒนาไมโครคอนโทรลเลอร์","en":"MICROCONTROLLER APPLICATION AND DEVELOPMENT","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1}}},{"code":"01076050","th":"การประยุกต์และพัฒนาไมโครคอนโทรลเลอร์","en":"MICROCONTROLLER APPLICATION AND DEVELOPMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":3,"term":1}}},{"code":"01076051","th":"โครงงานไมโครคอนโทรลเลอร์","en":"MICROCONTROLLER PROJECT","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":3,"term":1}}},{"code":"01076052","th":"ระบบสมองกลฝังตัวแบบเรียลไทม์","en":"REAL-TIME EMBEDDED SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076053","th":"อินเตอร์เน็ตในทุกสิ่งและระบบอัจฉริยะ","en":"INTERNET OF THINGS AND SMART SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาบังคับเลือก"}}},{"code":"01076054","th":"เครือข่ายคอมพิวเตอร์","en":"COMPUTER NETWORKS","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1}}},{"code":"01076055","th":"มาตรฐานและเทคโนโลยีเครือข่าย","en":"INTERNETWORKING STANDARDS AND TECHNOLOGIES","credits":4,"hours":"3-3-8","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01076056","th":"ความรู้เบื้องต้นเกี่ยวกับความมั่นคงปลอดภัยไซเบอร์","en":"INTRODUCTION TO CYBER SECURITY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":2}}},{"code":"01076101","th":"วิศวกรรมคอมพิวเตอร์เบื้องต้น","en":"INTRODUCTION TO COMPUTER ENGINEERING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":1,"term":1}}},{"code":"01076103","th":"พื้นฐานการเขียนโปรแกรมคอมพิวเตอร์","en":"PROGRAMMING FUNDAMENTAL","credits":2,"hours":"2-0-4","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":1,"term":1}}},{"code":"01076104","th":"โครงงานโปรแกรมคอมพิวเตอร์","en":"PROGRAMMING PROJECT","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":1,"term":1}}},{"code":"01076105","th":"การเขียนโปรแกรมเชิงวัตถุ","en":"OBJECT ORIENTED PROGRAMMING","credits":2,"hours":"2-0-4","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":1,"term":2}}},{"code":"01076106","th":"โครงงานโปรแกรมเชิงวัตถุ","en":"OBJECT ORIENTED PROGRAMMING PROJECT","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":1,"term":2}}},{"code":"01076107","th":"วงจรไฟฟ้าและอิเล็กทรอนิกส์","en":"CIRCUITS AND ELECTRONICS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":1,"term":2}}},{"code":"01076108","th":"ปฏิบัติการวงจรไฟฟ้าและอิเล็กทรอนิกส์","en":"CIRCUITS AND ELECTRONICS IN PRACTICE","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาแกนทางวิศวกรรม","year":1,"term":2}}},{"code":"01076109","th":"โครงสร้างข้อมูลเชิงวัตถุ","en":"OBJECT ORIENTED DATA STRUCTURES","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":1}}},{"code":"01076110","th":"โครงงานโครงสร้างข้อมูลเชิงวัตถุ","en":"OBJECT ORIENTED DATA STRUCTURES PROJECT","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":1}}},{"code":"01076112","th":"พื้นฐานระบบดิจิตอล","en":"DIGITAL SYSTEM FUNDAMENTALS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":1}}},{"code":"01076113","th":"ปฏิบัติการพื้นฐานระบบดิจิตอล","en":"DIGITAL SYSTEM FUNDAMENTALS IN PRACTICE","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":1}}},{"code":"01076114","th":"องค์ประกอบและสถาปัตยกรรมคอมพิวเตอร์","en":"COMPUTER ORGANIZATION AND ARCHITECTURE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2},"ce64":{"group":"วิชาบังคับ","year":2,"term":2}}},{"code":"01076115","th":"ปฏิบัติการองค์ประกอบคอมพิวเตอร์","en":"COMPUTER ORGANIZATION IN PRACTICE","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ"}}},{"code":"01076116","th":"เครือข่ายคอมพิวเตอร์","en":"COMPUTER NETWORKS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":2}}},{"code":"01076117","th":"ปฏิบัติการเครือข่ายคอมพิวเตอร์","en":"COMPUTER NETWORKS IN PRACTICE","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":2}}},{"code":"01076118","th":"การดูแลแพลทฟอร์มระบบ","en":"SYSTEM PLATFORM ADMINISTRATION","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1},"ce64":{"group":"วิชาบังคับ"}}},{"code":"01076119","th":"การพัฒนาโปรแกรมบนเว็บ","en":"WEB APPLICATION DEVELOPMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":2}}},{"code":"01076120","th":"โครงงานพัฒนาโปรแกรมบนเว็บ","en":"WEB APPLICATION DEVELOPMENT PROJECT","credits":1,"hours":"0-3-2","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาบังคับ","year":2,"term":2}}},{"code":"01076121","th":"ทฤษฎีการคำนวณ","en":"THEORY OF COMPUTATION","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":2},"ce64":{"group":"วิชาบังคับ","year":3,"term":1}}},{"code":"01076140","th":"แคลคูลัส 1","en":"CALCULUS 1","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์","year":1,"term":1},"ce64":{"group":"วิชาแกนทางคณิตศาสตร์","year":1,"term":1}}},{"code":"01076141","th":"แคลคูลัส 2","en":"CALCULUS 2","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์","year":1,"term":2},"ce64":{"group":"วิชาแกนทางคณิตศาสตร์","year":1,"term":2}}},{"code":"01076142","th":"พีชคณิตเชิงเส้น","en":"LINEAR ALGEBRA","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์","year":2,"term":1}}},{"code":"01076143","th":"โครงสร้างแบบดิสครีต","en":"DISCRETE STRUCTURES","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":1,"term":2}}},{"code":"01076253","th":"ความน่าจะเป็นและสถิติ","en":"PROBABILITY AND STATISTICS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์","year":2,"term":2},"ce64":{"group":"วิชาแกนทางคณิตศาสตร์","year":2,"term":2}}},{"code":"01076263","th":"ระบบฐานข้อมูล","en":"DATABASE SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1},"ce64":{"group":"วิชาบังคับ","year":3,"term":2}}},{"code":"01076264","th":"DevOps สำหรับการพัฒนาซอฟต์แวร์","en":"DEVOPS FOR SOFTWARE DEVELOPMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076311","th":"โครงงาน 1","en":"PROJECT 1","credits":3,"hours":"0-9-0","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":2},"ce64":{"group":"วิชาการศึกษาทางเลือก","year":4,"term":1}}},{"code":"01076312","th":"โครงงาน 2","en":"PROJECT 2","credits":3,"hours":"0-9-0","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":4,"term":1},"ce64":{"group":"วิชาการศึกษาทางเลือก"}}},{"code":"01076411","th":"การพัฒนาหุ่นยนต์ขนาดเล็ก","en":"MICRO ROBOT DEVELOPMENT","credits":3,"hours":"1-6-5","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076414","th":"รถยนต์ขับเคลื่อนอัตโนมัติเบื้องต้น","en":"INTRODUCTION TO AUTONOMOUS VEHICLE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076418","th":"การประมวลผลสมรรถนะสูง","en":"HIGH PERFORMANCE COMPUTING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076420","th":"การออกแบบดิจิตอลขั้นสูงโดยใช้เฮชดีแอล","en":"ADVANCED DIGITAL DESIGN USING HDL","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076421","th":"การออกแบบระบบสมองกลฝังตัว","en":"EMBEDED SYSTEM DESIGN","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076422","th":"การประกอบการและการจัดการด้านเทคโนโลยีสารสนเทศ","en":"IT ENTREPRENEURSHIP AND MANAGEMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076423","th":"การวางแผนเชิงกลยุทธ์โดยใช้บอร์ดและการ์ดเกม","en":"STRATEGIC PLANNING USING BOARD AND CARD GAME","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076424","th":"การออกแบบประสบการณ์และส่วนติดต่อผู้ใช้","en":"USER EXPERIENCE AND USER INTERFACE DESIGN","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076513","th":"การสร้างคอมไพเลอร์","en":"COMPILER CONSTRUCTION","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076532","th":"การเรียนรู้ของเครื่อง","en":"MACHINE LEARNING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076533","th":"การเรียนรู้เชิงลึก","en":"DEEP LEARNING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076558","th":"ไมโครเซอร์วิสและการออกแบบเรสเอพีไอ","en":"MICROSERVICES AND REST API DESIGN","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076559","th":"สถาปัตยกรรมและการออกแบบซอฟต์แวร์","en":"SOFTWARE ARCHITECTURE AND DESIGN","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076560","th":"การพัฒนาโปรแกรมบนโทรศัพท์มือถือ","en":"SMART MOBILE APPLICATION DEVELOPMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076564","th":"การออกแบบและวิเคราะห์อัลกอริทึม","en":"DESIGN AND ANALYSIS OF ALGORITHMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076566","th":"ระบบสื่อผสม","en":"MULTIMEDIA SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076567","th":"การประมวลผลภาพ","en":"IMAGE PROCESSING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076568","th":"การปฏิสัมพันธ์ระหว่างมนุษย์และคอมพิวเตอร์","en":"HUMAN COMPUTER INTERACTION","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076574","th":"ดาต้าแวร์เฮาส์","en":"DATA WAREHOUSE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076577","th":"การจัดการโครงการเทคโนโลยีสารสนเทศ","en":"IT PROJECT MANAGEMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076582","th":"ปัญญาประดิษฐ์","en":"ARTIFICIAL INTELLIGENCE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076583","th":"คอมพิวเตอร์กราฟิกส์","en":"COMPUTER GRAPHICS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076584","th":"การจำลองระบบด้วยคอมพิวเตอร์","en":"COMPUTER SIMULATION","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076585","th":"เหมืองข้อมูล","en":"DATA MINING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076589","th":"ระบบฐานข้อมูลขั้นสูง","en":"ADVANCED DATABASE SYSTEMS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076592","th":"ผู้ประกอบการกับวิศวกร","en":"ENTREPRENEURSHIP AND THE ENGINEER","credits":3,"hours":"3-0-6","in":{"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076595","th":"การสืบค้นสารสนเทศและการค้นหาเว็บ","en":"INFORMATION STORAGE AND WEB SEARCH","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076596","th":"วิศวกรรมความต้องการของระบบ","en":"SYSTEM REQUIREMENTS ENGINEERING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076597","th":"โลกเสมือนผสานโลกจริง","en":"AUGMENTED REALITY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076598","th":"การวิเคราะห์ข้อมูลเบื้องต้น","en":"INTRODUCTION TO DATA ANALYTICS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076599","th":"การทดสอบและการประกันคุณภาพซอฟต์แวร์","en":"SOFTWARE TESTING AND QUALITY ASSURANCE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076615","th":"การดำเนินงานและการจัดการเครือข่าย","en":"NETWORK OPERATION AND MANAGEMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076616","th":"สถาปัตยกรรมคลาวด์เบื้องต้น","en":"INTRODUCTION TO CLOUD ARCHITECTURE","credits":3,"hours":"2-3-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076627","th":"สถาปัตยกรรมและการบริหารความมั่นคงไอซีที","en":"ICT SECURITY ARCHITECTURE AND MANAGEMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076628","th":"การประเมินความมั่นคงเทคโนโลยีสารสนเทศ","en":"INFORMATION TECHNOLOGY SECURITY ASSESSMENT","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076629","th":"การทดสอบเจาะระบบและการแฮกแบบมีจริยธรรมเบื้องต้น","en":"BASIC PENETRATION TESTING AND ETHICAL HACKING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076631","th":"ซอฟต์แวร์กำหนดเครือข่าย","en":"SOFTWARE DEFINED NETWORKING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076632","th":"เทคโนโลยีเครือข่ายไร้สาย","en":"WIRELESS NETWORK TECHNOLOGY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076634","th":"สถาปัตยกรรมข้อมูลขนาดใหญ่","en":"BIG DATA ARCHITECTURE","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076635","th":"เครือข่ายสวิตซ์ไอพี","en":"IP SWITCHED NETWORKS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076636","th":"การรุกรานความมั่นคงปลอดภัยทางไซเบอร์","en":"OFFENSIVE CYBER SECURITY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาการศึกษาทางเลือก"},"ce64":{"group":"วิชาเลือกเฉพาะสาขา"}}},{"code":"01076637","th":"ระบบแบบกระจายและเทคโนโลยีบล็อคเชน","en":"DISTRIBUTED SYSTEMS AND BLOCKCHAIN TECHNOLOGY","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076638","th":"วิศวกรรมข้อมูล","en":"DATA ENGINEERING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076639","th":"การค้นคืนสารสนเทศและระบบค้นหาอัจฉริยะ","en":"INFORMATION RETRIEVAL AND INTELLIGENT SEARCH","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076641","th":"การเรียนรู้ของเครื่องและการเรียนรู้เชิงลึกเบื้องต้น","en":"INTRODUCTION TO MACHINE LEARNING AND DEEP LEARNING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"วิชาแกนทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1}}},{"code":"01076642","th":"การเรียนรู้เชิงลึก","en":"DEEP LEARNING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076643","th":"การประมวลผลภาพ","en":"IMAGE PROCESSING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076644","th":"การเรียนรู้ของเครื่องแบบหลายรูปแบบ","en":"MULTIMODAL MACHINE LEARNING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076646","th":"แบบจำลองภาษาขนาดใหญ่","en":"LARGE LANGUAGE MODEL","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076647","th":"โมเดลเชิงกำเนิด","en":"GENERATIVE MODELS","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01076648","th":"ปัญญาประดิษฐ์สำหรับการประมวลผลแบบเอดจ์","en":"ARTIFICIAL INTELLIGENCE FOR EDGE COMPUTING","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476011","th":"ความน่าจะเป็นและสถิติ","en":"PROBABILITY AND STATISTICS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":2,"term":1}}},{"code":"01476012","th":"คณิตศาสตร์ไม่ต่อเนื่อง","en":"DISCRETE MATHEMATICS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":1,"term":1}}},{"code":"01476013","th":"ทฤษฎีจำนวนและวิทยาการเข้ารหัสลับ","en":"NUMBER THEORY AND CRYPTOGRAPHY","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์","year":2,"term":2}}},{"code":"01476101","th":"พื้นฐานการเขียนโปรแกรมคอมพิวเตอร์","en":"PROGRAMMING FUNDAMENTAL","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":1,"term":1}}},{"code":"01476102","th":"การเขียนโปรแกรมเชิงวัตถุ","en":"OBJECT ORIENTED PROGRAMMING","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":1,"term":2}}},{"code":"01476103","th":"โครงสร้างข้อมูลและอัลกอริทึม","en":"DATA STRUCTURES AND ALGORITHM","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1}}},{"code":"01476104","th":"พื้นฐานระบบดิจิตอล","en":"DIGITAL SYSTEM FUNDAMENTALS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":1,"term":2}}},{"code":"01476105","th":"องค์ประกอบคอมพิวเตอร์และภาษาแอสเซมบลี","en":"COMPUTER ORGANIZATION AND ASSEMBLY LANGUAGE","credits":4,"hours":"3-3-8","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1}}},{"code":"01476106","th":"ระบบปฏิบัติการ","en":"OPERATING SYSTEMS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01476107","th":"เครือข่ายคอมพิวเตอร์","en":"COMPUTER NETWORKS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01476108","th":"การดูแลระบบเครือข่าย","en":"NETWORK ADMINISTRATION","credits":4,"hours":"3-3-8","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1}}},{"code":"01476109","th":"ระบบฐานข้อมูล","en":"DATABASE SYSTEMS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1}}},{"code":"01476110","th":"พื้นฐานภาษาไพธอน","en":"FUNDAMENTAL OF PYTHON","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01476111","th":"การพัฒนาโปรแกรมบนเว็บ","en":"WEB APPLICATION DEVELOPMENT","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1}}},{"code":"01476112","th":"การเขียนโปรแกรมระบบสำหรับความปลอดภัยไซเบอร์","en":"SYSTEMS PROGRAMMING FOR CYBER SECURITY","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":3,"term":1}}},{"code":"01476113","th":"พื้นฐานระบบปฏิบัติการลีนุกซ์","en":"LINUX FUNDAMENTAL","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":1}}},{"code":"01476114","th":"การดูแลแพลทฟอร์มระบบ","en":"SYSTEM PLATFORM ADMINISTRATION","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":2,"term":2}}},{"code":"01476115","th":"การจัดการและความปลอดภัยของบริการโครงสร้างพื้นฐาน","en":"INFRASTRUCTURE SERVICE ADMINISTRATION AND SECURITY","credits":4,"hours":"3-3-8","in":{"cyber":{"group":"กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์","year":3,"term":2}}},{"code":"01476190","th":"โครงงาน 1","en":"PROJECT 1","credits":3,"hours":"0-9-0","in":{"cyber":{"group":"กลุ่มวิชาการศึกษาทางเลือก","year":4,"term":1}}},{"code":"01476191","th":"โครงงาน 2","en":"PROJECT 2","credits":3,"hours":"0-9-0","in":{"cyber":{"group":"กลุ่มวิชาการศึกษาทางเลือก","year":4,"term":2}}},{"code":"01476201","th":"พื้นฐานความมั่นคงปลอดภัยของระบบสารสนเทศ","en":"FUNDAMENTAL OF INFORMATION SYSTEMS SECURITY","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":2,"term":1}}},{"code":"01476202","th":"จริยธรรม กฎหมายและความปลอดภัยทางไซเบอร์","en":"CYBER SECURITY LAW AND ETHICS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":2,"term":2}}},{"code":"01476203","th":"สถาปัตยกรรมและการบริหารความมั่นคงไอซีที","en":"ICT SECURITY ARCHITECTURE AND MANAGEMENT","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":3,"term":1}}},{"code":"01476204","th":"ความปลอดภัยเครือข่ายระดับองค์กร","en":"ENTERPRISE NETWORK SECURITY","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":3,"term":2}}},{"code":"01476205","th":"การประเมินความมั่นคงเทคโนโลยีสารสนเทศ","en":"INFORMATION TECHNOLOGY SECURITY ASSESSMENT","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":3,"term":2}}},{"code":"01476206","th":"การทดสอบเจาะระบบและการแฮกแบบมีจริยธรรม","en":"PENETRATION TESTING AND ETHICAL HACKING","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":3,"term":2}}},{"code":"01476290","th":"โครงงานปฏิบัติการความปลอดภัยไซเบอร์ระดับองค์กร 1","en":"ENTERPRISE CYBER SECURITY PROJECT WORK 1","credits":2,"hours":"0-6-3","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":3,"term":1}}},{"code":"01476291","th":"โครงงานปฏิบัติการความปลอดภัยไซเบอร์ระดับองค์กร 2","en":"ENTERPRISE CYBER SECURITY PROJECT WORK 2","credits":2,"hours":"0-6-3","in":{"cyber":{"group":"กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์","year":3,"term":2}}},{"code":"01476301","th":"การดำเนินงานของศูนย์ข้อมูล","en":"DATA CENTER OPERATIONS","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476302","th":"การจัดการโครงการเทคโนโลยีสารสนเทศ","en":"IT PROJECT MANAGEMENT","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476303","th":"การตรวจสอบโครงสร้างพื้นฐานด้านไอทีเพื่อการปฏิบัติตามกฎระเบียบ","en":"AUDITING IT INFRASTRUCTURE FOR COMPLIANCE","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476304","th":"นิติวิทยาศาสตร์ระบบ การสืบสวน และการตอบสนองต่อเหตุการณ์","en":"SYSTEM FORENSICS, INVESTIGATOR AND RESPONSE","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476305","th":"สงครามไซเบอร์","en":"CYBER WARFARE","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476306","th":"กลยุทธ์ความปลอดภัยในแพลตฟอร์มวินโดว์","en":"SECURITY STRATEGY IN WINDOWS PLATFORM","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476307","th":"กลยุทธ์ความปลอดภัยในแพลตฟอร์มลินุกส์","en":"SECURITY STRATEGY IN LINUX PLATFORM","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476308","th":"สถาปัตยกรรมคลาวด์เบื้องต้น","en":"INTRODUCTION TO CLOUD ARCHITECTURE","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476309","th":"การจัดการและปลอดภัยของระบบเครือข่ายไร้สาย","en":"WIRELESS SYSTEM ADMINISTRATION AND SECURITY","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"01476310","th":"การเรียนรู้ของเครื่องกับความปลอดภัยไซเบอร์","en":"MACHINE LEARNING IN CYBER SECURITY","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกเฉพาะสาขา"}}},{"code":"90641001","th":"โรงเรียนสร้างเสน่ห์","en":"CHARM SCHOOL","credits":2,"hours":"1-2-3","in":{"ce64":{"group":"วิชาเลือกเฉพาะสาขา","year":1,"term":1}}},{"code":"90641002","th":"ความฉลาดทางดิจิทัล","en":"DIGITAL INTELLIGENCE QUOTIENT","credits":3,"hours":"3-0-6","in":{"ce64":{"group":"วิชาเลือกเฉพาะสาขา","year":1,"term":2}}},{"code":"90641003","th":"กีฬาและนันทนาการ","en":"SPORTS AND RECREATIONAL ACTIVITIES","credits":1,"hours":"0-3-2","in":{"ce64":{"group":"วิชาเลือกเฉพาะสาขา","year":1,"term":1}}},{"code":"90641004","th":"โครงงานกลุ่ม 1","en":"TEAM-PROJECT 1","credits":1,"hours":"0-2-1","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":1,"term":2},"cyber":{"group":"กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ"}}},{"code":"90641005","th":"โครงงานกลุ่ม 2","en":"TEAM-PROJECT 2","credits":1,"hours":"0-2-1","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":2,"term":2},"cyber":{"group":"กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ"}}},{"code":"90641006","th":"โครงงานกลุ่ม 3","en":"TEAM-PROJECT 3","credits":1,"hours":"0-2-1","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":3,"term":2},"cyber":{"group":"กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ"}}},{"code":"90641007","th":"พลเมืองดิจิทัล","en":"DIGITAL CITIZEN","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":1,"term":1},"cyber":{"group":"กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ"}}},{"code":"90641008","th":"พื้นฐานทักษะการสื่อสารภาษาอังกฤษ **","en":"INTRODUCTION TO ENGLISH COMMUNICATION SKILLS","credits":0,"hours":"0-0-45","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":1,"term":1}}},{"code":"90641009","th":"ทักษะการสื่อสารภาษาอังกฤษระหว่างวัฒนธรรม 1","en":"INTERCULTURAL COMMUNICATION SKILLS IN ENGLISH 1","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":2,"term":1},"cyber":{"group":"กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":1,"term":1}}},{"code":"90641010","th":"ทักษะการสื่อสารภาษาอังกฤษระหว่างวัฒนธรรม 2","en":"INTERCULTURAL COMMUNICATION SKILLS IN ENGLISH 2","credits":3,"hours":"3-0-6","in":{"ce69":{"group":"กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":2,"term":2},"cyber":{"group":"กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ","year":1,"term":2}}},{"code":"90642011","th":"การคิดอย่างมีวิจารณญาณ","en":"CRITICAL THINKING","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป"}}},{"code":"90642013","th":"บูรณาการแห่งการคิด","en":"INTEGRATED THINKING","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป"}}},{"code":"90642015","th":"การคิดสร้างสรรค์และนวัตกรรม","en":"CREATIVE THINKING AND INNOVATION","credits":3,"hours":"3-0-6","in":{"cyber":{"group":"กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป"}}},{"code":"90642036","th":"เตรียมความพร้อมสำหรับวิศวกร","en":"PRE-ACTIVITIES FOR ENGINEERS","credits":1,"hours":"0-3-0","in":{"ce69":{"group":"กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป","year":1,"term":1},"ce64":{"group":"วิชาเลือกเฉพาะสาขา","year":1,"term":1}}},{"code":"90642118","th":"โปรแกรมคอมพิวเตอร์ประยุกต์ทางธุรกิจ","en":"APPLICATION SOFTWARE FOR BUSINESS","credits":2,"hours":"1-2-3","in":{"ce69":{"group":"กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป","year":1,"term":2}}},{"code":"90644007","th":"ภาษาอังกฤษพื้นฐาน 1","en":"FOUNDATION ENGLISH 1","credits":3,"hours":"3-0-6","in":{"ce64":{"group":"วิชาเลือกเฉพาะสาขา","year":1,"term":1}}},{"code":"90644008","th":"ภาษาอังกฤษพื้นฐาน 2","en":"FOUNDATION ENGLISH 2","credits":3,"hours":"3-0-6","in":{"ce64":{"group":"วิชาเลือกเฉพาะสาขา","year":1,"term":2}}}]
+[
+  {
+    "code": "01006004",
+    "th": "การฝึกงานอุตสาหกรรม",
+    "en": "INDUSTRIAL TRAINING",
+    "credits": 0,
+    "hours": "0-45-0",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 3 },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม" },
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 3,
+        "term": 3
+      }
+    }
+  },
+  {
+    "code": "01006005",
+    "th": "การปฏิบัติการฝึกงานต่างประเทศ",
+    "en": "OVERSEA TRAINING",
+    "credits": 6,
+    "hours": "0-45-0",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก", "year": 4, "term": 2 },
+      "ce64": { "group": "วิชาการศึกษาทางเลือก" },
+      "cyber": { "group": "กลุ่มวิชาการศึกษาทางเลือก", "year": 4, "term": 1 }
+    }
+  },
+  {
+    "code": "01006020",
+    "th": "ฟิสิกส์ทั่วไป 1",
+    "en": "GENERAL PHYSICS 1",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": {
+        "group": "วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์",
+        "year": 1,
+        "term": 1
+      },
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01006021",
+    "th": "ปฏิบัติการฟิสิกส์ทั่วไป 1",
+    "en": "GENERAL PHYSICS LABORATORY 1",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01006022",
+    "th": "ฟิสิกส์ทั่วไป 2",
+    "en": "GENERAL PHYSICS 2",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01006023",
+    "th": "ปฏิบัติการฟิสิกส์ทั่วไป 2",
+    "en": "GENERAL PHYSICS LABORATORY 2",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01006029",
+    "th": "สหกิจศึกษา",
+    "en": "CO-OPERATIVE EDUCATION",
+    "credits": 6,
+    "hours": "0-45-0",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก", "year": 4, "term": 2 },
+      "ce64": { "group": "วิชาการศึกษาทางเลือก" },
+      "cyber": { "group": "กลุ่มวิชาการศึกษาทางเลือก", "year": 4, "term": 1 }
+    }
+  },
+  {
+    "code": "01006030",
+    "th": "แคลคูลัส 1",
+    "en": "CALCULUS 1",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01006031",
+    "th": "แคลคูลัส 2",
+    "en": "CALCULUS 2",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01076002",
+    "th": "พื้นฐานการเขียนโปรแกรมคอมพิวเตอร์",
+    "en": "PROGRAMMING FUNDAMENTAL",
+    "credits": 3,
+    "hours": "2-3-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "01076003",
+    "th": "วงจรไฟฟ้าและอิเล็กทรอนิกส์",
+    "en": "CIRCUITS AND ELECTRONICS",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076006",
+    "th": "พื้นฐานระบบดิจิตอล",
+    "en": "DIGITAL SYSTEM FUNDAMENTALS",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076011",
+    "th": "ระบบปฏิบัติการ",
+    "en": "OPERATING SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 1 },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076012",
+    "th": "โครงสร้างแบบดิสครีต",
+    "en": "DISCRETE STRUCTURE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076016",
+    "th": "การเตรียมโครงงานวิศวกรรมคอมพิวเตอร์",
+    "en": "COMPUTER ENGINEERING PROJECT PREPARATION",
+    "credits": 2,
+    "hours": "1-3-2",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 1 },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 3, "term": 2 }
+    }
+  },
+  {
+    "code": "01076020",
+    "th": "วิศวกรรมคอมพิวเตอร์เบื้องต้น",
+    "en": "INTRODUCTION TO COMPUTER ENGINEERING",
+    "credits": 3,
+    "hours": "2-3-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "01076032",
+    "th": "สมการอนุพันธ์และพีชคณิตเชิงเส้นพื้นฐาน",
+    "en": "ELEMENTARY DIFFERENTIAL EQUATIONS AND LINEAR ALGEBRA",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางคณิตศาสตร์", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076033",
+    "th": "พื้นฐานของระบบการสื่อสาร",
+    "en": "FUNDAMENTALS OF COMMUNICATION SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076034",
+    "th": "หลักการของกระบวนการพัฒนาซอฟต์แวร์",
+    "en": "PRINCIPLES OF SOFTWARE DEVELOPMENT PROCESS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 1 },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076035",
+    "th": "กระบวนการพัฒนาซอฟต์แวร์เชิงปฏิบัติ",
+    "en": "SOFTWARE DEVELOPMENT PROCESS IN PRACTICE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076036",
+    "th": "การออกแบบประสบการณ์และส่วนติดต่อผู้ใช้",
+    "en": "USER EXPERIENCE AND USER INTERFACE DESIGN",
+    "credits": 2,
+    "hours": "2-0-4",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076037",
+    "th": "โครงงานออกแบบประสบการณ์และส่วนติดต่อผู้ใช้",
+    "en": "USER EXPERIENCE AND USER INTERFACE PROJECT",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076038",
+    "th": "วิศวกรรมคอมพิวเตอร์กับสังคมและความยั่งยืน",
+    "en": "COMPUTER ENGINEERING, SOCIETY AND SUSTAINABILITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 2 }
+    }
+  },
+  {
+    "code": "01076040",
+    "th": "มาตรฐานและเทคโนโลยีเครือข่าย",
+    "en": "INTERNETWORKING STANDARDS AND TECHNOLOGIES",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 2 }
+    }
+  },
+  {
+    "code": "01076041",
+    "th": "ปฏิบัติการมาตรฐานและเทคโนโลยีเครือข่าย",
+    "en": "INTERNETWORKING STANDARDS AND TECHNOLOGIES IN PRACTICE",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 2 }
+    }
+  },
+  {
+    "code": "01076042",
+    "th": "ความมั่นคงข้อมูลและคอมพิวเตอร์",
+    "en": "INFORMATION AND COMPUTER SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076043",
+    "th": "สถาปัตยกรรมคลาวด์เบื้องต้น",
+    "en": "INTRODUCTION TO CLOUD ARCHITECTURE",
+    "credits": 2,
+    "hours": "2-0-4",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076044",
+    "th": "ปฏิบัติการสถาปัตยกรรมคลาวด์เบื้องต้น",
+    "en": "INTRODUCTION TO CLOUD ARCHITECTURE IN PRACTICE",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076045",
+    "th": "การเขียนโปรแกรมเชิงวัตถุ",
+    "en": "OBJECT ORIENTED PROGRAMMING",
+    "credits": 3,
+    "hours": "2-3-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076046",
+    "th": "โครงสร้างข้อมูลและอัลกอริทึม",
+    "en": "DATA STRUCTURES AND ALGORITHMS",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076047",
+    "th": "การพัฒนาโปรแกรมบนเว็บ",
+    "en": "WEB APPLICATION DEVELOPMENT",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076048",
+    "th": "การออกแบบซอฟต์แวร์",
+    "en": "SOFTWARE DESIGN",
+    "credits": 3,
+    "hours": "2-3-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076049",
+    "th": "การประยุกต์และพัฒนาไมโครคอนโทรลเลอร์",
+    "en": "MICROCONTROLLER APPLICATION AND DEVELOPMENT",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076050",
+    "th": "การประยุกต์และพัฒนาไมโครคอนโทรลเลอร์",
+    "en": "MICROCONTROLLER APPLICATION AND DEVELOPMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076051",
+    "th": "โครงงานไมโครคอนโทรลเลอร์",
+    "en": "MICROCONTROLLER PROJECT",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076052",
+    "th": "ระบบสมองกลฝังตัวแบบเรียลไทม์",
+    "en": "REAL-TIME EMBEDDED SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076053",
+    "th": "อินเตอร์เน็ตในทุกสิ่งและระบบอัจฉริยะ",
+    "en": "INTERNET OF THINGS AND SMART SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาบังคับเลือก" }
+    }
+  },
+  {
+    "code": "01076054",
+    "th": "เครือข่ายคอมพิวเตอร์",
+    "en": "COMPUTER NETWORKS",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076055",
+    "th": "มาตรฐานและเทคโนโลยีเครือข่าย",
+    "en": "INTERNETWORKING STANDARDS AND TECHNOLOGIES",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076056",
+    "th": "ความรู้เบื้องต้นเกี่ยวกับความมั่นคงปลอดภัยไซเบอร์",
+    "en": "INTRODUCTION TO CYBER SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 2 }
+    }
+  },
+  {
+    "code": "01076101",
+    "th": "วิศวกรรมคอมพิวเตอร์เบื้องต้น",
+    "en": "INTRODUCTION TO COMPUTER ENGINEERING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "01076103",
+    "th": "พื้นฐานการเขียนโปรแกรมคอมพิวเตอร์",
+    "en": "PROGRAMMING FUNDAMENTAL",
+    "credits": 2,
+    "hours": "2-0-4",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "01076104",
+    "th": "โครงงานโปรแกรมคอมพิวเตอร์",
+    "en": "PROGRAMMING PROJECT",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "01076105",
+    "th": "การเขียนโปรแกรมเชิงวัตถุ",
+    "en": "OBJECT ORIENTED PROGRAMMING",
+    "credits": 2,
+    "hours": "2-0-4",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076106",
+    "th": "โครงงานโปรแกรมเชิงวัตถุ",
+    "en": "OBJECT ORIENTED PROGRAMMING PROJECT",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076107",
+    "th": "วงจรไฟฟ้าและอิเล็กทรอนิกส์",
+    "en": "CIRCUITS AND ELECTRONICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076108",
+    "th": "ปฏิบัติการวงจรไฟฟ้าและอิเล็กทรอนิกส์",
+    "en": "CIRCUITS AND ELECTRONICS IN PRACTICE",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาแกนทางวิศวกรรม", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076109",
+    "th": "โครงสร้างข้อมูลเชิงวัตถุ",
+    "en": "OBJECT ORIENTED DATA STRUCTURES",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076110",
+    "th": "โครงงานโครงสร้างข้อมูลเชิงวัตถุ",
+    "en": "OBJECT ORIENTED DATA STRUCTURES PROJECT",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076112",
+    "th": "พื้นฐานระบบดิจิตอล",
+    "en": "DIGITAL SYSTEM FUNDAMENTALS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076113",
+    "th": "ปฏิบัติการพื้นฐานระบบดิจิตอล",
+    "en": "DIGITAL SYSTEM FUNDAMENTALS IN PRACTICE",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076114",
+    "th": "องค์ประกอบและสถาปัตยกรรมคอมพิวเตอร์",
+    "en": "COMPUTER ORGANIZATION AND ARCHITECTURE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 2 },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076115",
+    "th": "ปฏิบัติการองค์ประกอบคอมพิวเตอร์",
+    "en": "COMPUTER ORGANIZATION IN PRACTICE",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ" }
+    }
+  },
+  {
+    "code": "01076116",
+    "th": "เครือข่ายคอมพิวเตอร์",
+    "en": "COMPUTER NETWORKS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076117",
+    "th": "ปฏิบัติการเครือข่ายคอมพิวเตอร์",
+    "en": "COMPUTER NETWORKS IN PRACTICE",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076118",
+    "th": "การดูแลแพลทฟอร์มระบบ",
+    "en": "SYSTEM PLATFORM ADMINISTRATION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 1 },
+      "ce64": { "group": "วิชาบังคับ" }
+    }
+  },
+  {
+    "code": "01076119",
+    "th": "การพัฒนาโปรแกรมบนเว็บ",
+    "en": "WEB APPLICATION DEVELOPMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076120",
+    "th": "โครงงานพัฒนาโปรแกรมบนเว็บ",
+    "en": "WEB APPLICATION DEVELOPMENT PROJECT",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาบังคับ", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076121",
+    "th": "ทฤษฎีการคำนวณ",
+    "en": "THEORY OF COMPUTATION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 2 },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076140",
+    "th": "แคลคูลัส 1",
+    "en": "CALCULUS 1",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": {
+        "group": "วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์",
+        "year": 1,
+        "term": 1
+      },
+      "ce64": { "group": "วิชาแกนทางคณิตศาสตร์", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "01076141",
+    "th": "แคลคูลัส 2",
+    "en": "CALCULUS 2",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": {
+        "group": "วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์",
+        "year": 1,
+        "term": 2
+      },
+      "ce64": { "group": "วิชาแกนทางคณิตศาสตร์", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076142",
+    "th": "พีชคณิตเชิงเส้น",
+    "en": "LINEAR ALGEBRA",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์", "year": 2, "term": 1 }
+    }
+  },
+  {
+    "code": "01076143",
+    "th": "โครงสร้างแบบดิสครีต",
+    "en": "DISCRETE STRUCTURES",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "01076253",
+    "th": "ความน่าจะเป็นและสถิติ",
+    "en": "PROBABILITY AND STATISTICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": {
+        "group": "วิชาแกนทางวิทยาศาสตร์และคณิตศาสตร์",
+        "year": 2,
+        "term": 2
+      },
+      "ce64": { "group": "วิชาแกนทางคณิตศาสตร์", "year": 2, "term": 2 }
+    }
+  },
+  {
+    "code": "01076263",
+    "th": "ระบบฐานข้อมูล",
+    "en": "DATABASE SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 2, "term": 1 },
+      "ce64": { "group": "วิชาบังคับ", "year": 3, "term": 2 }
+    }
+  },
+  {
+    "code": "01076264",
+    "th": "DevOps สำหรับการพัฒนาซอฟต์แวร์",
+    "en": "DEVOPS FOR SOFTWARE DEVELOPMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076311",
+    "th": "โครงงาน 1",
+    "en": "PROJECT 1",
+    "credits": 3,
+    "hours": "0-9-0",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 2 },
+      "ce64": { "group": "วิชาการศึกษาทางเลือก", "year": 4, "term": 1 }
+    }
+  },
+  {
+    "code": "01076312",
+    "th": "โครงงาน 2",
+    "en": "PROJECT 2",
+    "credits": 3,
+    "hours": "0-9-0",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 4, "term": 1 },
+      "ce64": { "group": "วิชาการศึกษาทางเลือก" }
+    }
+  },
+  {
+    "code": "01076411",
+    "th": "การพัฒนาหุ่นยนต์ขนาดเล็ก",
+    "en": "MICRO ROBOT DEVELOPMENT",
+    "credits": 3,
+    "hours": "1-6-5",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076414",
+    "th": "รถยนต์ขับเคลื่อนอัตโนมัติเบื้องต้น",
+    "en": "INTRODUCTION TO AUTONOMOUS VEHICLE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076418",
+    "th": "การประมวลผลสมรรถนะสูง",
+    "en": "HIGH PERFORMANCE COMPUTING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076420",
+    "th": "การออกแบบดิจิตอลขั้นสูงโดยใช้เฮชดีแอล",
+    "en": "ADVANCED DIGITAL DESIGN USING HDL",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076421",
+    "th": "การออกแบบระบบสมองกลฝังตัว",
+    "en": "EMBEDED SYSTEM DESIGN",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076422",
+    "th": "การประกอบการและการจัดการด้านเทคโนโลยีสารสนเทศ",
+    "en": "IT ENTREPRENEURSHIP AND MANAGEMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076423",
+    "th": "การวางแผนเชิงกลยุทธ์โดยใช้บอร์ดและการ์ดเกม",
+    "en": "STRATEGIC PLANNING USING BOARD AND CARD GAME",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076424",
+    "th": "การออกแบบประสบการณ์และส่วนติดต่อผู้ใช้",
+    "en": "USER EXPERIENCE AND USER INTERFACE DESIGN",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076513",
+    "th": "การสร้างคอมไพเลอร์",
+    "en": "COMPILER CONSTRUCTION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076532",
+    "th": "การเรียนรู้ของเครื่อง",
+    "en": "MACHINE LEARNING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076533",
+    "th": "การเรียนรู้เชิงลึก",
+    "en": "DEEP LEARNING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076558",
+    "th": "ไมโครเซอร์วิสและการออกแบบเรสเอพีไอ",
+    "en": "MICROSERVICES AND REST API DESIGN",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076559",
+    "th": "สถาปัตยกรรมและการออกแบบซอฟต์แวร์",
+    "en": "SOFTWARE ARCHITECTURE AND DESIGN",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076560",
+    "th": "การพัฒนาโปรแกรมบนโทรศัพท์มือถือ",
+    "en": "SMART MOBILE APPLICATION DEVELOPMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076564",
+    "th": "การออกแบบและวิเคราะห์อัลกอริทึม",
+    "en": "DESIGN AND ANALYSIS OF ALGORITHMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076566",
+    "th": "ระบบสื่อผสม",
+    "en": "MULTIMEDIA SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076567",
+    "th": "การประมวลผลภาพ",
+    "en": "IMAGE PROCESSING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076568",
+    "th": "การปฏิสัมพันธ์ระหว่างมนุษย์และคอมพิวเตอร์",
+    "en": "HUMAN COMPUTER INTERACTION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076574",
+    "th": "ดาต้าแวร์เฮาส์",
+    "en": "DATA WAREHOUSE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076577",
+    "th": "การจัดการโครงการเทคโนโลยีสารสนเทศ",
+    "en": "IT PROJECT MANAGEMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076582",
+    "th": "ปัญญาประดิษฐ์",
+    "en": "ARTIFICIAL INTELLIGENCE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076583",
+    "th": "คอมพิวเตอร์กราฟิกส์",
+    "en": "COMPUTER GRAPHICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076584",
+    "th": "การจำลองระบบด้วยคอมพิวเตอร์",
+    "en": "COMPUTER SIMULATION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076585",
+    "th": "เหมืองข้อมูล",
+    "en": "DATA MINING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076589",
+    "th": "ระบบฐานข้อมูลขั้นสูง",
+    "en": "ADVANCED DATABASE SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076592",
+    "th": "ผู้ประกอบการกับวิศวกร",
+    "en": "ENTREPRENEURSHIP AND THE ENGINEER",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce64": { "group": "วิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076595",
+    "th": "การสืบค้นสารสนเทศและการค้นหาเว็บ",
+    "en": "INFORMATION STORAGE AND WEB SEARCH",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076596",
+    "th": "วิศวกรรมความต้องการของระบบ",
+    "en": "SYSTEM REQUIREMENTS ENGINEERING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076597",
+    "th": "โลกเสมือนผสานโลกจริง",
+    "en": "AUGMENTED REALITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076598",
+    "th": "การวิเคราะห์ข้อมูลเบื้องต้น",
+    "en": "INTRODUCTION TO DATA ANALYTICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076599",
+    "th": "การทดสอบและการประกันคุณภาพซอฟต์แวร์",
+    "en": "SOFTWARE TESTING AND QUALITY ASSURANCE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076615",
+    "th": "การดำเนินงานและการจัดการเครือข่าย",
+    "en": "NETWORK OPERATION AND MANAGEMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076616",
+    "th": "สถาปัตยกรรมคลาวด์เบื้องต้น",
+    "en": "INTRODUCTION TO CLOUD ARCHITECTURE",
+    "credits": 3,
+    "hours": "2-3-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076627",
+    "th": "สถาปัตยกรรมและการบริหารความมั่นคงไอซีที",
+    "en": "ICT SECURITY ARCHITECTURE AND MANAGEMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076628",
+    "th": "การประเมินความมั่นคงเทคโนโลยีสารสนเทศ",
+    "en": "INFORMATION TECHNOLOGY SECURITY ASSESSMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076629",
+    "th": "การทดสอบเจาะระบบและการแฮกแบบมีจริยธรรมเบื้องต้น",
+    "en": "BASIC PENETRATION TESTING AND ETHICAL HACKING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076631",
+    "th": "ซอฟต์แวร์กำหนดเครือข่าย",
+    "en": "SOFTWARE DEFINED NETWORKING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076632",
+    "th": "เทคโนโลยีเครือข่ายไร้สาย",
+    "en": "WIRELESS NETWORK TECHNOLOGY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076634",
+    "th": "สถาปัตยกรรมข้อมูลขนาดใหญ่",
+    "en": "BIG DATA ARCHITECTURE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076635",
+    "th": "เครือข่ายสวิตซ์ไอพี",
+    "en": "IP SWITCHED NETWORKS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076636",
+    "th": "การรุกรานความมั่นคงปลอดภัยทางไซเบอร์",
+    "en": "OFFENSIVE CYBER SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาการศึกษาทางเลือก" },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา" }
+    }
+  },
+  {
+    "code": "01076637",
+    "th": "ระบบแบบกระจายและเทคโนโลยีบล็อคเชน",
+    "en": "DISTRIBUTED SYSTEMS AND BLOCKCHAIN TECHNOLOGY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076638",
+    "th": "วิศวกรรมข้อมูล",
+    "en": "DATA ENGINEERING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076639",
+    "th": "การค้นคืนสารสนเทศและระบบค้นหาอัจฉริยะ",
+    "en": "INFORMATION RETRIEVAL AND INTELLIGENT SEARCH",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076641",
+    "th": "การเรียนรู้ของเครื่องและการเรียนรู้เชิงลึกเบื้องต้น",
+    "en": "INTRODUCTION TO MACHINE LEARNING AND DEEP LEARNING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "วิชาแกนทางวิศวกรรมคอมพิวเตอร์", "year": 3, "term": 1 }
+    }
+  },
+  {
+    "code": "01076642",
+    "th": "การเรียนรู้เชิงลึก",
+    "en": "DEEP LEARNING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076643",
+    "th": "การประมวลผลภาพ",
+    "en": "IMAGE PROCESSING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076644",
+    "th": "การเรียนรู้ของเครื่องแบบหลายรูปแบบ",
+    "en": "MULTIMODAL MACHINE LEARNING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076646",
+    "th": "แบบจำลองภาษาขนาดใหญ่",
+    "en": "LARGE LANGUAGE MODEL",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076647",
+    "th": "โมเดลเชิงกำเนิด",
+    "en": "GENERATIVE MODELS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01076648",
+    "th": "ปัญญาประดิษฐ์สำหรับการประมวลผลแบบเอดจ์",
+    "en": "ARTIFICIAL INTELLIGENCE FOR EDGE COMPUTING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce69": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476011",
+    "th": "ความน่าจะเป็นและสถิติ",
+    "en": "PROBABILITY AND STATISTICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 2,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476012",
+    "th": "คณิตศาสตร์ไม่ต่อเนื่อง",
+    "en": "DISCRETE MATHEMATICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 1,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476013",
+    "th": "ทฤษฎีจำนวนและวิทยาการเข้ารหัสลับ",
+    "en": "NUMBER THEORY AND CRYPTOGRAPHY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+        "year": 2,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476101",
+    "th": "พื้นฐานการเขียนโปรแกรมคอมพิวเตอร์",
+    "en": "PROGRAMMING FUNDAMENTAL",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 1,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476102",
+    "th": "การเขียนโปรแกรมเชิงวัตถุ",
+    "en": "OBJECT ORIENTED PROGRAMMING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 1,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476103",
+    "th": "โครงสร้างข้อมูลและอัลกอริทึม",
+    "en": "DATA STRUCTURES AND ALGORITHM",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476104",
+    "th": "พื้นฐานระบบดิจิตอล",
+    "en": "DIGITAL SYSTEM FUNDAMENTALS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 1,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476105",
+    "th": "องค์ประกอบคอมพิวเตอร์และภาษาแอสเซมบลี",
+    "en": "COMPUTER ORGANIZATION AND ASSEMBLY LANGUAGE",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476106",
+    "th": "ระบบปฏิบัติการ",
+    "en": "OPERATING SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476107",
+    "th": "เครือข่ายคอมพิวเตอร์",
+    "en": "COMPUTER NETWORKS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476108",
+    "th": "การดูแลระบบเครือข่าย",
+    "en": "NETWORK ADMINISTRATION",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 3,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476109",
+    "th": "ระบบฐานข้อมูล",
+    "en": "DATABASE SYSTEMS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 3,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476110",
+    "th": "พื้นฐานภาษาไพธอน",
+    "en": "FUNDAMENTAL OF PYTHON",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476111",
+    "th": "การพัฒนาโปรแกรมบนเว็บ",
+    "en": "WEB APPLICATION DEVELOPMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 3,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476112",
+    "th": "การเขียนโปรแกรมระบบสำหรับความปลอดภัยไซเบอร์",
+    "en": "SYSTEMS PROGRAMMING FOR CYBER SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 3,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476113",
+    "th": "พื้นฐานระบบปฏิบัติการลีนุกซ์",
+    "en": "LINUX FUNDAMENTAL",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476114",
+    "th": "การดูแลแพลทฟอร์มระบบ",
+    "en": "SYSTEM PLATFORM ADMINISTRATION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 2,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476115",
+    "th": "การจัดการและความปลอดภัยของบริการโครงสร้างพื้นฐาน",
+    "en": "INFRASTRUCTURE SERVICE ADMINISTRATION AND SECURITY",
+    "credits": 4,
+    "hours": "3-3-8",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาพื้นฐานทางวิศวกรรมคอมพิวเตอร์",
+        "year": 3,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476190",
+    "th": "โครงงาน 1",
+    "en": "PROJECT 1",
+    "credits": 3,
+    "hours": "0-9-0",
+    "in": { "cyber": { "group": "กลุ่มวิชาการศึกษาทางเลือก", "year": 4, "term": 1 } }
+  },
+  {
+    "code": "01476191",
+    "th": "โครงงาน 2",
+    "en": "PROJECT 2",
+    "credits": 3,
+    "hours": "0-9-0",
+    "in": { "cyber": { "group": "กลุ่มวิชาการศึกษาทางเลือก", "year": 4, "term": 2 } }
+  },
+  {
+    "code": "01476201",
+    "th": "พื้นฐานความมั่นคงปลอดภัยของระบบสารสนเทศ",
+    "en": "FUNDAMENTAL OF INFORMATION SYSTEMS SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 2,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476202",
+    "th": "จริยธรรม กฎหมายและความปลอดภัยทางไซเบอร์",
+    "en": "CYBER SECURITY LAW AND ETHICS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 2,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476203",
+    "th": "สถาปัตยกรรมและการบริหารความมั่นคงไอซีที",
+    "en": "ICT SECURITY ARCHITECTURE AND MANAGEMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 3,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476204",
+    "th": "ความปลอดภัยเครือข่ายระดับองค์กร",
+    "en": "ENTERPRISE NETWORK SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 3,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476205",
+    "th": "การประเมินความมั่นคงเทคโนโลยีสารสนเทศ",
+    "en": "INFORMATION TECHNOLOGY SECURITY ASSESSMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 3,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476206",
+    "th": "การทดสอบเจาะระบบและการแฮกแบบมีจริยธรรม",
+    "en": "PENETRATION TESTING AND ETHICAL HACKING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 3,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476290",
+    "th": "โครงงานปฏิบัติการความปลอดภัยไซเบอร์ระดับองค์กร 1",
+    "en": "ENTERPRISE CYBER SECURITY PROJECT WORK 1",
+    "credits": 2,
+    "hours": "0-6-3",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 3,
+        "term": 1
+      }
+    }
+  },
+  {
+    "code": "01476291",
+    "th": "โครงงานปฏิบัติการความปลอดภัยไซเบอร์ระดับองค์กร 2",
+    "en": "ENTERPRISE CYBER SECURITY PROJECT WORK 2",
+    "credits": 2,
+    "hours": "0-6-3",
+    "in": {
+      "cyber": {
+        "group": "กลุ่มวิชาบังคับทางความปลอดภัยไซเบอร์",
+        "year": 3,
+        "term": 2
+      }
+    }
+  },
+  {
+    "code": "01476301",
+    "th": "การดำเนินงานของศูนย์ข้อมูล",
+    "en": "DATA CENTER OPERATIONS",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476302",
+    "th": "การจัดการโครงการเทคโนโลยีสารสนเทศ",
+    "en": "IT PROJECT MANAGEMENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476303",
+    "th": "การตรวจสอบโครงสร้างพื้นฐานด้านไอทีเพื่อการปฏิบัติตามกฎระเบียบ",
+    "en": "AUDITING IT INFRASTRUCTURE FOR COMPLIANCE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476304",
+    "th": "นิติวิทยาศาสตร์ระบบ การสืบสวน และการตอบสนองต่อเหตุการณ์",
+    "en": "SYSTEM FORENSICS, INVESTIGATOR AND RESPONSE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476305",
+    "th": "สงครามไซเบอร์",
+    "en": "CYBER WARFARE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476306",
+    "th": "กลยุทธ์ความปลอดภัยในแพลตฟอร์มวินโดว์",
+    "en": "SECURITY STRATEGY IN WINDOWS PLATFORM",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476307",
+    "th": "กลยุทธ์ความปลอดภัยในแพลตฟอร์มลินุกส์",
+    "en": "SECURITY STRATEGY IN LINUX PLATFORM",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476308",
+    "th": "สถาปัตยกรรมคลาวด์เบื้องต้น",
+    "en": "INTRODUCTION TO CLOUD ARCHITECTURE",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476309",
+    "th": "การจัดการและปลอดภัยของระบบเครือข่ายไร้สาย",
+    "en": "WIRELESS SYSTEM ADMINISTRATION AND SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "01476310",
+    "th": "การเรียนรู้ของเครื่องกับความปลอดภัยไซเบอร์",
+    "en": "MACHINE LEARNING IN CYBER SECURITY",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกเฉพาะสาขา" } }
+  },
+  {
+    "code": "90641001",
+    "th": "โรงเรียนสร้างเสน่ห์",
+    "en": "CHARM SCHOOL",
+    "credits": 2,
+    "hours": "1-2-3",
+    "in": { "ce64": { "group": "วิชาเลือกเฉพาะสาขา", "year": 1, "term": 1 } }
+  },
+  {
+    "code": "90641002",
+    "th": "ความฉลาดทางดิจิทัล",
+    "en": "DIGITAL INTELLIGENCE QUOTIENT",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce64": { "group": "วิชาเลือกเฉพาะสาขา", "year": 1, "term": 2 } }
+  },
+  {
+    "code": "90641003",
+    "th": "กีฬาและนันทนาการ",
+    "en": "SPORTS AND RECREATIONAL ACTIVITIES",
+    "credits": 1,
+    "hours": "0-3-2",
+    "in": { "ce64": { "group": "วิชาเลือกเฉพาะสาขา", "year": 1, "term": 1 } }
+  },
+  {
+    "code": "90641004",
+    "th": "โครงงานกลุ่ม 1",
+    "en": "TEAM-PROJECT 1",
+    "credits": 1,
+    "hours": "0-2-1",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 1, "term": 2 },
+      "cyber": { "group": "กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ" }
+    }
+  },
+  {
+    "code": "90641005",
+    "th": "โครงงานกลุ่ม 2",
+    "en": "TEAM-PROJECT 2",
+    "credits": 1,
+    "hours": "0-2-1",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 2, "term": 2 },
+      "cyber": { "group": "กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ" }
+    }
+  },
+  {
+    "code": "90641006",
+    "th": "โครงงานกลุ่ม 3",
+    "en": "TEAM-PROJECT 3",
+    "credits": 1,
+    "hours": "0-2-1",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 3, "term": 2 },
+      "cyber": { "group": "กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ" }
+    }
+  },
+  {
+    "code": "90641007",
+    "th": "พลเมืองดิจิทัล",
+    "en": "DIGITAL CITIZEN",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 1, "term": 1 },
+      "cyber": { "group": "กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ" }
+    }
+  },
+  {
+    "code": "90641008",
+    "th": "พื้นฐานทักษะการสื่อสารภาษาอังกฤษ **",
+    "en": "INTRODUCTION TO ENGLISH COMMUNICATION SKILLS",
+    "credits": 0,
+    "hours": "0-0-45",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "90641009",
+    "th": "ทักษะการสื่อสารภาษาอังกฤษระหว่างวัฒนธรรม 1",
+    "en": "INTERCULTURAL COMMUNICATION SKILLS IN ENGLISH 1",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 2, "term": 1 },
+      "cyber": { "group": "กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "90641010",
+    "th": "ทักษะการสื่อสารภาษาอังกฤษระหว่างวัฒนธรรม 2",
+    "en": "INTERCULTURAL COMMUNICATION SKILLS IN ENGLISH 2",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 2, "term": 2 },
+      "cyber": { "group": "กลุ่มทักษะส่งเสริมอัตลักษณ์สถาบันฯ", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "90642011",
+    "th": "การคิดอย่างมีวิจารณญาณ",
+    "en": "CRITICAL THINKING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป" } }
+  },
+  {
+    "code": "90642013",
+    "th": "บูรณาการแห่งการคิด",
+    "en": "INTEGRATED THINKING",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป" } }
+  },
+  {
+    "code": "90642015",
+    "th": "การคิดสร้างสรรค์และนวัตกรรม",
+    "en": "CREATIVE THINKING AND INNOVATION",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "cyber": { "group": "กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป" } }
+  },
+  {
+    "code": "90642036",
+    "th": "เตรียมความพร้อมสำหรับวิศวกร",
+    "en": "PRE-ACTIVITIES FOR ENGINEERS",
+    "credits": 1,
+    "hours": "0-3-0",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป", "year": 1, "term": 1 },
+      "ce64": { "group": "วิชาเลือกเฉพาะสาขา", "year": 1, "term": 1 }
+    }
+  },
+  {
+    "code": "90642118",
+    "th": "โปรแกรมคอมพิวเตอร์ประยุกต์ทางธุรกิจ",
+    "en": "APPLICATION SOFTWARE FOR BUSINESS",
+    "credits": 2,
+    "hours": "1-2-3",
+    "in": {
+      "ce69": { "group": "กลุ่มวิชาเลือกหมวดวิชาศึกษาทั่วไป", "year": 1, "term": 2 }
+    }
+  },
+  {
+    "code": "90644007",
+    "th": "ภาษาอังกฤษพื้นฐาน 1",
+    "en": "FOUNDATION ENGLISH 1",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce64": { "group": "วิชาเลือกเฉพาะสาขา", "year": 1, "term": 1 } }
+  },
+  {
+    "code": "90644008",
+    "th": "ภาษาอังกฤษพื้นฐาน 2",
+    "en": "FOUNDATION ENGLISH 2",
+    "credits": 3,
+    "hours": "3-0-6",
+    "in": { "ce64": { "group": "วิชาเลือกเฉพาะสาขา", "year": 1, "term": 2 } }
+  }
+]

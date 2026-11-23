@@ -304,9 +304,6 @@ export function NotesThread({
     <div className={compact ? "chat chat--compact" : "chat"}>
       <ol className="chat__feed" ref={feed}>
         <li className="chat__start">
-          <span className="chat__start-icon">
-            <Icon name="chat" />
-          </span>
           <p className="chat__start-title">{channel}</p>
           <p className="chat__start-text">
             แปะลิงก์แหล่งเรียนรู้ เล่าประสบการณ์ หรือถามรุ่นพี่ได้ ทุกคนในแล็บเห็นข้อความและชื่อคนส่ง

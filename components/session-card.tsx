@@ -108,13 +108,13 @@ export function SessionCard({
           {topic ? (
             skillId ? (
               <Link
-                className="chip chip--link"
+                className="sess__topic"
                 href={`/members?skill=${skillId}&rel=teach`}
               >
                 {topic}
               </Link>
             ) : (
-              <span className="chip">{topic}</span>
+              <span className="sess__topic">{topic}</span>
             )
           ) : null}
         </p>

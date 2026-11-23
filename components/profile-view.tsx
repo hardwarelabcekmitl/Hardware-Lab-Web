@@ -32,13 +32,17 @@ export function ProfileLinks({ profile }: { profile: Profile }) {
   );
 }
 
+// level: หัวข้อย่อยต้องต่อจากหัวข้อของหน้าที่วางอยู่ หน้าสาธารณะมี h1 จึงใช้ h2 ในแอปอยู่ใต้หัวการ์ด h2 จึงใช้ h3
 export function ProfileBody({
   profile,
   emptyText,
+  level = 3,
 }: {
   profile: Profile;
   emptyText?: string;
+  level?: 2 | 3;
 }) {
+  const H = level === 2 ? "h2" : "h3";
   const empty =
     !profile.about && !profile.specialties.length && !profile.works.length;
   if (empty) return emptyText ? <p className="cv-empty">{emptyText}</p> : null;
@@ -46,13 +50,13 @@ export function ProfileBody({
     <div className="cv">
       {profile.about ? (
         <section className="cv__block">
-          <h2 className="cv__h">เกี่ยวกับ</h2>
+          <H className="cv__h">เกี่ยวกับ</H>
           <p className="cv__about">{profile.about}</p>
         </section>
       ) : null}
       {profile.specialties.length ? (
         <section className="cv__block">
-          <h2 className="cv__h">ถนัด</h2>
+          <H className="cv__h">ถนัด</H>
           <ul className="cv__tags">
             {profile.specialties.map((s) => (
               <li key={s} className="cv__tag">
@@ -64,7 +68,7 @@ export function ProfileBody({
       ) : null}
       {profile.works.length ? (
         <section className="cv__block">
-          <h2 className="cv__h">ผลงาน</h2>
+          <H className="cv__h">ผลงาน</H>
           <ol className="cv__works">
             {profile.works.map((w, i) => (
               <li key={`${w.title}-${i}`} className="cv__work">

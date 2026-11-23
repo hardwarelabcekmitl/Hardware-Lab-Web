@@ -145,10 +145,10 @@ export function ProfileEditor({
         </div>
 
         <div className="dialog__body pe">
-          <p className="pe__note">
-            <Icon name="globe" className="icon--sm" />
-            ส่วนนี้แสดงในหน้าโปรไฟล์สาธารณะ ใครก็เปิดดูได้ ใส่เฉพาะที่อยากให้คนเห็น
-          </p>
+          <div className="pe__group">
+            <h3 className="pe__group-title">หน้าโปรไฟล์สาธารณะ</h3>
+            <p className="field__help">ใครก็เปิดดูได้ ใส่เฉพาะที่อยากให้คนเห็น</p>
+          </div>
 
           <div className="pe__photo">
             <span className="pe__photo-frame">
@@ -368,10 +368,10 @@ export function ProfileEditor({
             </div>
           </div>
 
-          <p className="pe__note pe__note--lab">
-            <Icon name="users" className="icon--sm" />
-            ส่วนนี้เห็นเฉพาะคนในแล็บ
-          </p>
+          <div className="pe__group pe__group--lab">
+            <h3 className="pe__group-title">ในแล็บ</h3>
+            <p className="field__help">เห็นเฉพาะคนที่ล็อกอิน</p>
+          </div>
 
           <label className="form__row">
             <span className="form__label">สายที่สนใจ</span>

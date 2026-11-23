@@ -8,6 +8,7 @@ import { BASICS, basicsDone, byNick, trackById } from "@/lib/derive";
 import { SKILL_MAPS } from "@/lib/roadmaps";
 import { getRoster } from "@/lib/roster";
 import { getMember } from "@/lib/auth";
+import { getEvidence } from "@/lib/evidence";
 import { getNotes, groupByTarget } from "@/lib/notes";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,11 +36,13 @@ export default async function TrackPage({ params }: Props) {
   }
   const info = TRACK_SKILLS[track.id];
   const map = SKILL_MAPS[track.id];
-  const [{ members, me }, member, notes] = await Promise.all([
+  const [{ members, me, meId }, member, notes, evidence] = await Promise.all([
     getRoster(),
     getMember(),
     getNotes(`track:${track.id}:`),
+    getEvidence({ prefix: `track:${track.id}:` }),
   ]);
+  const mine = meId ? evidence.items.filter((e) => e.person === meId) : [];
   const people = members.filter((m) => m.track === track.id).sort(byNick);
 
   return (
@@ -72,6 +75,8 @@ export default async function TrackPage({ params }: Props) {
               basicsTotal={BASICS.length}
               track={track.id}
               notes={groupByTarget(notes)}
+              mine={mine}
+              canSubmit={Boolean(meId)}
               viewer={{
                 userId: member?.userId ?? "",
                 committee: member?.role === "committee",

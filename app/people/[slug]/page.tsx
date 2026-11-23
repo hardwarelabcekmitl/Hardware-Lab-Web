@@ -82,7 +82,7 @@ export default async function PersonPage({ params }: Props) {
             )}
           </div>
         </div>
-        <ProfileBody profile={profile} />
+        <ProfileBody profile={profile} level={2} />
       </article>
     </PubShell>
   );

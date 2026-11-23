@@ -11,7 +11,9 @@ export async function createSupabaseServer() {
       getAll: () => store.getAll(),
       setAll: (list) => {
         try {
-          list.forEach(({ name, value, options }) => store.set(name, value, options));
+          list.forEach(({ name, value, options }) =>
+            store.set(name, value, options),
+          );
         } catch {
           // server component ตั้งคุกกี้ไม่ได้ ไม่เป็นไร proxy.ts ต่ออายุคุกกี้ให้ทุกคำขออยู่แล้ว
         }

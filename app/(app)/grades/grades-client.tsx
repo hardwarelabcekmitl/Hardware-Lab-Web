@@ -111,6 +111,10 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
               นำเข้าเกรดจาก transcript เพื่อให้กรรมการรู้ว่าใครถนัดวิชาไหน
               ใช้จับคู่คนสอนกับคนอยากเรียน
             </p>
+            <p className="grades-note">
+              เว็บอ่านไฟล์ในเครื่องของคุณ ไฟล์ไม่ถูกส่งขึ้นไปไหน เก็บแค่รหัสวิชา ชื่อวิชา และเกรด
+              คนที่เห็นมีแค่คุณกับกรรมการแล็บ และลบเองได้ทุกเมื่อ
+            </p>
           </div>
         </div>
         <button
@@ -133,23 +137,11 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
         />
       </section>
 
-      <section className="card">
-        <ul className="privacy-points">
-          <li>
-            <Icon name="check" className="icon--sm" />
-            ไฟล์ถูกอ่านในเครื่องของคุณ ไม่ถูกส่งขึ้นเว็บ
-          </li>
-          <li>
-            <Icon name="check" className="icon--sm" />
-            เก็บแค่รหัสวิชา ชื่อวิชา และเกรด ไม่เก็บเกรดเฉลี่ยหรือข้อมูลอื่น
-          </li>
-          <li>
-            <Icon name="check" className="icon--sm" />
-            เห็นได้เฉพาะคุณกับกรรมการแล็บ ลบเองได้ทุกเมื่อ
-          </li>
-        </ul>
-        <StatusLine status={top} />
-      </section>
+      {top ? (
+        <section className="card">
+          <StatusLine status={top} />
+        </section>
+      ) : null}
 
       {rows ? (
         <section className="card" aria-labelledby="check-title">

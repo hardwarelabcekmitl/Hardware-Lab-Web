@@ -7,7 +7,8 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 // ไม่ผ่านข้อไหนจะถูกออกจากระบบทันที แล้วกลับไปหน้า /login พร้อมเหตุผล
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
-  const back = (reason: "failed" | "domain" | "member") => NextResponse.redirect(`${origin}/login?error=${reason}`);
+  const back = (reason: "failed" | "domain" | "member") =>
+    NextResponse.redirect(`${origin}/login?error=${reason}`);
 
   const code = searchParams.get("code");
   if (!code || !hasSupabase) return back("failed");
@@ -24,7 +25,11 @@ export async function GET(request: NextRequest) {
     await supabase.auth.signOut();
     return back("domain");
   }
-  const { data: member } = await supabase.from("members").select("student_id").eq("email", email).maybeSingle();
+  const { data: member } = await supabase
+    .from("members")
+    .select("student_id")
+    .eq("email", email)
+    .maybeSingle();
   if (!member) {
     await supabase.auth.signOut();
     return back("member");

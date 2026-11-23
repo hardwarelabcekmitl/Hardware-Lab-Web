@@ -3,12 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  LEVELS,
-  type Level,
-  type Member,
-  type Skill,
-} from "@/lib/data";
+import { LEVELS, type Level, type Member, type Skill } from "@/lib/data";
 import { initial, trackName, type GapRow } from "@/lib/derive";
 import { Icon } from "./icons";
 

@@ -14,7 +14,10 @@ export function SignInButton() {
     setFailed(false);
     const { error } = await createSupabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { hd: "kmitl.ac.th", prompt: "select_account" } },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { hd: "kmitl.ac.th", prompt: "select_account" },
+      },
     });
     if (error) {
       setBusy(false);
@@ -24,7 +27,13 @@ export function SignInButton() {
 
   return (
     <>
-      <button type="button" className="btn btn--primary btn--block" onClick={signIn} disabled={busy} data-state={busy ? "loading" : undefined}>
+      <button
+        type="button"
+        className="btn btn--primary btn--block"
+        onClick={signIn}
+        disabled={busy}
+        data-state={busy ? "loading" : undefined}
+      >
         เข้าสู่ระบบด้วยบัญชี KMITL
       </button>
       {failed ? (

@@ -135,15 +135,20 @@ export function CoursesClient({
                       <span className="course-row__th">{courseName(c)}</span>
                       <span className="course-row__en">{c.th}</span>
                     </span>
-                    <span className="chips course-row__meta">
-                      <span className="chip">
-                        {at.year ? `ปี ${at.year} เทอม ${at.term}` : "เลือก"}
+                    {/* ข้อมูลประกอบเป็นตัวอักษรธรรมดา เก็บป้ายไว้ให้เกรดอย่างเดียว ไม่ให้ทุกแถวเต็มไปด้วยป้าย */}
+                    <span className="course-row__meta">
+                      <span>
+                        {at.year ? `ปี ${at.year} เทอม ${at.term}` : "วิชาเลือก"}
                       </span>
-                      <span className="chip">{c.credits} หน่วยกิต</span>
+                      <span>{c.credits} หน่วยกิต</span>
                       {counts[c.code] ? (
-                        <span className="chip chip--teach">
+                        <span className="course-row__chat">
                           <Icon name="chat" className="icon--sm" />
                           {counts[c.code]}
+                          <span className="visually-hidden">
+                            {" "}
+                            ข้อความในห้องคุย
+                          </span>
                         </span>
                       ) : null}
                       {grades[c.code] ? (
