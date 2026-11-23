@@ -195,6 +195,8 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 
 ขั้นตอนเต็มและงานที่เป็นของ Pentor อยู่ใน `docs/go-live.md` สรุปคือ
 
+สถานะ 23 พ.ย. 2569: repo อยู่ที่ `hardwarelabcekmitl/Hardware-Lab-Web` (private) deploy บน Vercel แล้ว โปรเจกต์ Supabase สร้างแล้วใต้บัญชีแล็บ ค่าอยู่ใน `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) หน้าสาธารณะอ่านกิจกรรมและสมาชิกผ่าน `lib/public-data.ts` ซึ่งใช้ Supabase เมื่อตารางมีข้อมูล ไม่อย่างนั้นใช้ `lib/landing.ts` ตารางอยู่ใน `supabase/migrations/0001_public_pages.sql` ส่วน `supabase/schema.sql` ยังเป็นร่างของระบบหลังบ้าน ยังไม่ได้รัน
+
 1. Pentor สร้างโปรเจกต์ Supabase เอง แล้วใส่ URL กับ anon key ใน `.env.local`
 2. เพิ่มตารางสำหรับหน้าสาธารณะใน `supabase/schema.sql`: กิจกรรม (slug, title, tag, date, detail, cover, gallery), ช่อง slug, รูป และ `is_public` ในโปรไฟล์ พร้อม RLS ให้คนนอกอ่านได้เฉพาะแถวที่เปิดเผย
 3. ย้าย `WORKS` และ `PEOPLE` จาก `lib/landing.ts` ไปอ่านฐานข้อมูล รูปย้ายไป Supabase Storage

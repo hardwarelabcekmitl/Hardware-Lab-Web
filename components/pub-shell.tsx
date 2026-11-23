@@ -7,9 +7,10 @@ import "@/app/styles/landing.css";
 
 // โครงของหน้าสาธารณะทุกหน้า (หน้าแล็บ หน้ารายละเอียดกิจกรรม หน้าโปรไฟล์) พื้นเข้ม แถบบน และท้ายหน้า
 // หน้าหลังล็อกอินใช้ components/shell.tsx ซึ่งเป็นพื้นสว่าง
-export function PubShell({ children }: { children: ReactNode }) {
+// source บอกว่าหน้านี้อ่านกิจกรรมและสมาชิกจากฐานข้อมูล ("db") หรือจากไฟล์ ("file") ไว้ตรวจตอนพัฒนา
+export function PubShell({ children, source }: { children: ReactNode; source?: "db" | "file" }) {
   return (
-    <div className="pub">
+    <div className="pub" data-source={source}>
       <a className="skip" href="#main">
         ข้ามไปเนื้อหา
       </a>

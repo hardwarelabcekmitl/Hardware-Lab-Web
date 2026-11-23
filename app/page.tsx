@@ -6,10 +6,11 @@ import { JumpPills, Photo, PhotoCard, Scroller } from "@/components/landing";
 import { PubShell } from "@/components/pub-shell";
 import { Thai } from "@/components/thai";
 import { Stub } from "@/components/ui";
-import { AWARDS, CONTACT, HERO, PARTNERS, PEOPLE, PEOPLE_LEDE, SERVICES, SHOW_SAMPLE_FRAMES, STATS, WORKS, YEARS, sortPeople, yearLabel, type Award, type Partner, type Service, type Work } from "@/lib/landing";
+import { getPublicData } from "@/lib/public-data";
+import { AWARDS, CONTACT, HERO, PARTNERS, PEOPLE_LEDE, SERVICES, SHOW_SAMPLE_FRAMES, STATS, YEARS, sortPeople, yearLabel, type Award, type Partner, type Service, type Work } from "@/lib/landing";
 
 // หน้าของแล็บสำหรับคนนอก เปิดดูได้โดยไม่ต้องล็อกอิน ไม่ใช่หน้าอธิบายระบบสมาชิก
-// เนื้อหาและรูปทั้งหมดแก้ที่ lib/landing.ts หน้าตาอยู่ที่ app/styles/landing.css (พื้นเข้ม ใช้เฉพาะหน้าสาธารณะ)
+// กิจกรรมและสมาชิกอ่านจาก Supabase ผ่าน lib/public-data.ts (ถ้ายังไม่ได้ต่อจะใช้ lib/landing.ts) ข้อความอื่นแก้ที่ lib/landing.ts หน้าตาอยู่ที่ app/styles/landing.css (พื้นเข้ม ใช้เฉพาะหน้าสาธารณะ)
 // ส่วนไหนยังไม่มีข้อมูลจะถูกซ่อน เปิด SHOW_SAMPLE_FRAMES ใน lib/landing.ts เพื่อดูกรอบตัวอย่างของทุกส่วน
 
 // กรอบตัวอย่างที่แสดงเมื่อเปิด SHOW_SAMPLE_FRAMES และยังไม่มีข้อมูลจริง
@@ -27,9 +28,13 @@ export const metadata: Metadata = {
   description: "Hardware Laboratory วิศวกรรมคอมพิวเตอร์ สจล. ผลงาน กิจกรรม และสมาชิก",
 };
 
-export default function LandingPage() {
+// สร้างหน้าใหม่จากฐานข้อมูลอย่างมากทุก 5 นาที
+export const revalidate = 300;
+
+export default async function LandingPage() {
+  const { works: allWorks, people: allPeople, source } = await getPublicData();
   const sample = SHOW_SAMPLE_FRAMES;
-  const works = WORKS.length ? WORKS : sample ? WORK_SLOTS : [];
+  const works = allWorks.length ? allWorks : sample ? WORK_SLOTS : [];
   const services = SERVICES.length ? SERVICES : sample ? SERVICE_SLOTS : [];
   const partners = PARTNERS.length ? PARTNERS : sample ? PARTNER_SLOTS : [];
   const awards = AWARDS.length ? AWARDS : sample ? AWARD_SLOTS : [];
@@ -40,7 +45,7 @@ export default function LandingPage() {
   const fewWorks = works.length <= 3;
 
   return (
-    <PubShell>
+    <PubShell source={source}>
       <section className="pub-wrap pub-hero">
         <h1>
           <span className="pub-accent">{HERO.titleAccent}</span> <Thai>{HERO.title}</Thai>
@@ -115,7 +120,7 @@ export default function LandingPage() {
             {works.map((w) => (
               <li key={w.slug}>
                 <PhotoCard
-                  href={WORKS.length ? `/activities/${w.slug}` : undefined}
+                  href={allWorks.length ? `/activities/${w.slug}` : undefined}
                   tag={w.tag}
                   title={w.title}
                   sub={w.client}
@@ -127,7 +132,7 @@ export default function LandingPage() {
               </li>
             ))}
           </Scroller>
-          {WORKS.length === 0 && <Note>ยังไม่มีผลงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ผลงานและชื่อหน่วยงานที่ทำให้ได้ที่ lib/landing.ts</Note>}
+          {allWorks.length === 0 && <Note>ยังไม่มีผลงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ผลงานและชื่อหน่วยงานที่ทำให้ได้ที่ lib/landing.ts</Note>}
         </section>
       ) : null}
 
@@ -168,7 +173,7 @@ export default function LandingPage() {
         </section>
       ) : null}
 
-      {PEOPLE.length ? (
+      {allPeople.length ? (
         <section className="pub-wrap pub-sec" id="people" aria-labelledby="people-h">
           <Scroller
             title={<h2 id="people-h">สมาชิก</h2>}
@@ -180,12 +185,12 @@ export default function LandingPage() {
                 <p className="pub-lede">
                   <Thai>{PEOPLE_LEDE}</Thai>
                 </p>
-                <JumpPills rowId="people-row" items={YEARS.filter((y) => PEOPLE.some((m) => m.year === y)).map((y) => ({ key: String(y), label: yearLabel(y) }))} />
+                <JumpPills rowId="people-row" items={YEARS.filter((y) => allPeople.some((m) => m.year === y)).map((y) => ({ key: String(y), label: yearLabel(y) }))} />
               </div>
             }
           >
             {YEARS.flatMap((y) =>
-              sortPeople(PEOPLE.filter((m) => m.year === y)).map((m, i) => (
+              sortPeople(allPeople.filter((m) => m.year === y)).map((m, i) => (
                 <li key={m.slug} data-jump={i === 0 ? String(y) : undefined}>
                   <PhotoCard href={`/people/${m.slug}`} tag={yearLabel(m.year)} title={m.nick} src={m.image} hint="รูปรายคน 3:4" shape="tall" sizes="15rem" />
                 </li>
