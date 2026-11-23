@@ -21,10 +21,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user ? response : toLogin();
+  // getClaims ต่ออายุ token เมื่อหมดอายุ และตรวจลายเซ็นในเครื่อง จึงไม่มีการเรียกเครือข่ายในกรณีปกติ
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims ? response : toLogin();
 }
 
 // หน้าสาธารณะ ( / , /activities , /people , /login ) ไม่ผ่านไฟล์นี้ จึงยังเร็วเท่าเดิม

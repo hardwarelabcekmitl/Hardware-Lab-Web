@@ -22,19 +22,19 @@ export const getMember = cache(async (): Promise<Member | null> => {
   if (skipAuth) return DEV_MEMBER;
   if (!hasSupabase) return null;
   const supabase = await createSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const email = user?.email?.toLowerCase();
+  // getClaims ตรวจลายเซ็นของ token ในเครื่อง ไม่ต้องถาม Supabase ทุกหน้า (getUser ต้องถามทุกครั้ง จึงช้ากว่า)
+  const { data } = await supabase.auth.getClaims();
+  const claim = data?.claims?.email;
+  const email = typeof claim === "string" ? claim.toLowerCase() : undefined;
   if (!email || !email.endsWith(MEMBER_EMAIL_DOMAIN)) return null;
-  const { data } = await supabase.from("members").select("student_id, email, nickname, year, person_slug, role").eq("email", email).maybeSingle();
-  if (!data) return null;
+  const { data: row } = await supabase.from("members").select("student_id, email, nickname, year, person_slug, role").eq("email", email).maybeSingle();
+  if (!row) return null;
   return {
-    studentId: data.student_id,
-    email: data.email,
-    nickname: data.nickname,
-    year: data.year,
-    personSlug: data.person_slug,
-    role: data.role === "committee" ? "committee" : "member",
+    studentId: row.student_id,
+    email: row.email,
+    nickname: row.nickname,
+    year: row.year,
+    personSlug: row.person_slug,
+    role: row.role === "committee" ? "committee" : "member",
   };
 });
