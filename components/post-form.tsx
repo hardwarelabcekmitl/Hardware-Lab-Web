@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
-import { savePost, type SaveState } from "@/app/(app)/admin/posts/actions";
+import { useActionState, useRef, useState, useTransition } from "react";
+import {
+  deletePost,
+  savePost,
+  type SaveState,
+} from "@/app/(app)/admin/posts/actions";
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
 import { KIND_LABEL, type PostKind } from "@/lib/landing";
@@ -388,9 +392,65 @@ export function PostForm({
           </button>
         </div>
         <p className="field__help">
-          ไม่อยากให้โพสต์ขึ้นเว็บแล้ว ให้ติ๊ก แสดงบนหน้าเว็บ ออกแทนการลบ
+          ไม่อยากให้โพสต์ขึ้นเว็บชั่วคราว ให้ติ๊ก แสดงบนหน้าเว็บ ออก โพสต์ยังอยู่และเปิดกลับได้
         </p>
+        {initial ? <DeleteBox slug={initial.slug} /> : null}
       </section>
     </form>
+  );
+}
+
+// ลบโพสต์ถาวร กดสองจังหวะ: ลบโพสต์ แล้วยืนยัน ลบโพสต์และรูปทั้งหมด
+function DeleteBox({ slug }: { slug: string }) {
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+  const confirm = () =>
+    start(async () => {
+      const res = await deletePost(slug);
+      if (res?.error) setError(res.error);
+    });
+  return (
+    <div className="danger">
+      {asking ? (
+        <>
+          <p>
+            <strong>ลบโพสต์นี้ถาวร?</strong> รูปทั้งหมดของโพสต์จะถูกลบด้วย กู้คืนไม่ได้
+          </p>
+          <div className="danger__act">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setAsking(false)}
+              disabled={pending}
+            >
+              ยกเลิก
+            </button>
+            <button
+              type="button"
+              className="btn btn--danger"
+              onClick={confirm}
+              disabled={pending}
+              data-state={pending ? "loading" : undefined}
+            >
+              ลบโพสต์และรูปทั้งหมด
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="btn btn--danger-quiet"
+          onClick={() => setAsking(true)}
+        >
+          ลบโพสต์
+        </button>
+      )}
+      {error ? (
+        <p className="form__error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

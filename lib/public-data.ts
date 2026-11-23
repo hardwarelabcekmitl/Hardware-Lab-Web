@@ -22,6 +22,9 @@ import { SUPABASE_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/env";
 // โพสต์ทุกชนิดอยู่ในตาราง activities แยกด้วยช่อง kind: activity (กิจกรรม), work (ผลงาน), award (รางวัล ขึ้น Hall of Fame)
 // หน้าที่เรียกไฟล์นี้ตั้ง revalidate ไว้ และหน้าโพสต์ของกรรมการสั่งสร้างหน้าใหม่ทันทีหลังบันทึก
 
+// ป้ายของข้อมูลหน้าสาธารณะใน cache ของ Next.js
+export const PUBLIC_DATA_TAG = "public-data";
+
 export type PublicData = {
   posts: Work[]; // ทุกชนิด ใช้หาหน้ารายละเอียด
   works: Work[]; // กิจกรรมและผลงาน
@@ -78,7 +81,18 @@ const toKind = (k?: string | null): PostKind =>
 export const getPublicData = cache(async (): Promise<PublicData> => {
   if (!url || !key) return fromFile();
   try {
-    const db = createClient(url, key, { auth: { persistSession: false } });
+    // ทุกการเรียกฐานข้อมูลติดป้าย PUBLIC_DATA_TAG ไว้ หน้าโพสต์ของกรรมการล้างป้ายนี้หลังบันทึกหรือลบ เว็บจึงเปลี่ยนทันที
+    // ถ้าไม่ติดป้าย Vercel จะเก็บคำตอบเดิมไว้ได้นานถึง 5 นาทีแม้สร้างหน้าใหม่แล้ว
+    const db = createClient(url, key, {
+      auth: { persistSession: false },
+      global: {
+        fetch: (input, init) =>
+          fetch(input, {
+            ...init,
+            next: { revalidate: 300, tags: [PUBLIC_DATA_TAG] },
+          }),
+      },
+    });
     const [posts, people] = await Promise.all([
       // select("*") เพื่อให้ใช้ได้ทั้งก่อนและหลังเพิ่มช่อง kind
       db

@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMember } from "@/lib/auth";
 import type { PostKind } from "@/lib/landing";
-import { isAllowedImage } from "@/lib/media";
+import { MEDIA_BUCKET, MEDIA_PUBLIC_PREFIX, isAllowedImage } from "@/lib/media";
+import { PUBLIC_DATA_TAG } from "@/lib/public-data";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // บันทึกโพสต์จากฟอร์มของกรรมการ (components/post-form.tsx)
@@ -78,11 +79,22 @@ export async function savePost(
   const existing = text(form, "slug", 80);
   let slug = existing;
   if (existing) {
+    // รูปที่ถูกเอาออกจากโพสต์ จะลบออกจาก Storage หลังบันทึกสำเร็จ
+    const { data: before } = await supabase
+      .from("activities")
+      .select("cover, gallery")
+      .eq("slug", existing)
+      .maybeSingle();
     const { error } = await supabase
       .from("activities")
       .update(row)
       .eq("slug", existing);
     if (error) return { error: `บันทึกไม่สำเร็จ: ${error.message}` };
+    const keep = new Set([row.cover, ...row.gallery]);
+    await removeImages(
+      supabase,
+      imagesOf(before).filter((u) => !keep.has(u)),
+    );
   } else {
     slug = makeSlug(title);
     const { error } = await supabase
@@ -91,8 +103,62 @@ export async function savePost(
     if (error) return { error: `บันทึกไม่สำเร็จ: ${error.message}` };
   }
 
-  // สร้างหน้าสาธารณะใหม่ทันที ไม่ต้องรอ 5 นาที
-  revalidatePath("/");
-  revalidatePath(`/activities/${slug}`);
+  refreshPublicPages();
   redirect(`/admin/posts?saved=${slug}`);
+}
+
+// สร้างหน้าสาธารณะทุกหน้าใหม่ทันที (หน้าแรก แถบบน หน้ารายละเอียด) ไม่ต้องรอ 5 นาที
+function refreshPublicPages() {
+  updateTag(PUBLIC_DATA_TAG);
+  revalidatePath("/", "layout");
+}
+
+type Db = Awaited<ReturnType<typeof createSupabaseServer>>;
+
+// ที่อยู่รูปทั้งหมดของโพสต์
+const imagesOf = (
+  r: { cover: string | null; gallery: string[] | null } | null,
+) =>
+  r
+    ? [r.cover, ...(r.gallery ?? [])].filter((u): u is string => Boolean(u))
+    : [];
+
+// ลบรูปที่อยู่ใน bucket media ของแล็บ รูปเดิมในโค้ด (/landing/...) ไม่ถูกแตะ
+// ลบไม่สำเร็จไม่ทำให้การบันทึกล้ม เหลือแค่ไฟล์ค้าง ลบเองได้ที่หน้า Storage ของ Supabase
+async function removeImages(supabase: Db, urls: string[]) {
+  const prefix = MEDIA_PUBLIC_PREFIX;
+  if (!prefix) return;
+  const paths = urls
+    .filter((u) => u.startsWith(prefix))
+    .map((u) => u.slice(prefix.length));
+  if (!paths.length) return;
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).remove(paths);
+  if (error) console.warn("[posts] ลบรูปไม่สำเร็จ:", error.message);
+}
+
+// ลบโพสต์และรูปของโพสต์ กู้คืนไม่ได้ ปุ่มในฟอร์มถามยืนยันก่อน
+export async function deletePost(slug: string): Promise<SaveState> {
+  const member = await getMember();
+  if (member?.role !== "committee")
+    return { error: "เฉพาะกรรมการแล็บเท่านั้นที่ลบโพสต์ได้" };
+  const supabase = await createSupabaseServer();
+  const { data: before } = await supabase
+    .from("activities")
+    .select("cover, gallery")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!before) return { error: "ไม่พบโพสต์นี้ หรือถูกลบไปแล้ว" };
+  const { data: gone, error } = await supabase
+    .from("activities")
+    .delete()
+    .eq("slug", slug)
+    .select("slug");
+  if (error) return { error: `ลบไม่สำเร็จ: ${error.message}` };
+  if (!gone?.length)
+    return {
+      error: "ลบไม่สำเร็จ ยังไม่มีสิทธิ์ลบ (รัน 0006_delete_posts.sql แล้วหรือยัง)",
+    };
+  await removeImages(supabase, imagesOf(before));
+  refreshPublicPages();
+  redirect("/admin/posts?deleted=1");
 }

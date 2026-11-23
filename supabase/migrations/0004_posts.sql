@@ -10,7 +10,7 @@ alter table public.activities add column if not exists created_by text;         
 alter table public.activities add column if not exists updated_at timestamptz not null default now();
 
 -- 2. สิทธิ์ของกรรมการ: อ่านทุกโพสต์ (รวมที่ซ่อนอยู่) เพิ่ม และแก้ได้
--- ไม่มีสิทธิ์ลบผ่านเว็บ โพสต์ที่ไม่ต้องการให้ซ่อนแทน (is_public = false) ลบจริงได้ที่ Table Editor
+-- สิทธิ์ลบเพิ่มทีหลังใน 0006_delete_posts.sql
 drop policy if exists "committee reads all activities" on public.activities;
 create policy "committee reads all activities" on public.activities
   for select to authenticated using (public.is_committee());

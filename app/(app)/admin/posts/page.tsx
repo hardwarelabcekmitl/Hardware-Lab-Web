@@ -22,11 +22,11 @@ type Row = {
 export default async function PostsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string }>;
 }) {
   const member = await getMember();
   if (member?.role !== "committee") return <CommitteeOnly />;
-  const { saved } = await searchParams;
+  const { saved, deleted } = await searchParams;
 
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
@@ -55,6 +55,11 @@ export default async function PostsPage({
         {saved ? (
           <p className="form__ok" role="status">
             บันทึกแล้ว <Link href={`/activities/${saved}`}>เปิดดูหน้าโพสต์</Link>
+          </p>
+        ) : null}
+        {deleted ? (
+          <p className="form__ok" role="status">
+            ลบโพสต์แล้ว
           </p>
         ) : null}
         {error ? (

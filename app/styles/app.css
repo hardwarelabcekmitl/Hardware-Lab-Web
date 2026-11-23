@@ -536,6 +536,16 @@ a.gap { text-decoration: none; color: inherit; }
 .upload--add:disabled { opacity: 0.55; cursor: not-allowed; }
 .upload--add:focus-visible { border-radius: var(--radius-inner); }
 
+/* Delete a post: two steps, the second one red */
+.danger { display: grid; gap: var(--space-sm); justify-items: start; margin-block-start: var(--space-md); padding-block-start: var(--space-md); border-block-start: var(--rule-hair) solid var(--color-rule); }
+.danger p { max-width: 52ch; line-height: var(--leading-body); }
+.danger__act { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.btn--danger { background: var(--color-error); border-color: var(--color-error); color: var(--color-accent-ink); }
+@media (hover: hover) { .btn--danger:hover { background: var(--color-want-soft-ink); } }
+.btn--danger:active { background: var(--color-want-soft-ink); color: var(--color-accent-ink); }
+.btn--danger-quiet { border-color: var(--color-error); color: var(--color-error); }
+@media (hover: hover) { .btn--danger-quiet:hover { background: var(--color-want-soft); } }
+
 .post-list { display: grid; gap: var(--space-2xs); }
 .post-row {
   display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm);

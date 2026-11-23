@@ -201,7 +201,7 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - กลุ่ม 6D+ คือนักศึกษา ป.โท ใช้ค่า `grad` (เดิมเข้าใจผิดเป็นศิษย์เก่า)
 - แต่ละคนมี `labs`: `hardware`, `smc` (Smart City Research Center KMITL ชื่อเดิม SML ให้เขียนว่า SMC) การ์ดแสดงป้าย "SMC" หรือ "HW, SMC" คนที่อยู่ Hardware อย่างเดียวไม่มีป้าย (`0003_labs_and_placeholders.sql`)
 - สมาชิกที่ยังไม่มีรูปแสดงเป็นการ์ดตัวอักษรแรกของชื่อเล่น (`photo` ว่าง) กัตจัง ปี 3 มีการ์ดแต่ไม่อยู่ในฟอร์มสมาชิก จึงยังล็อกอินไม่ได้
-- โพสต์: ตาราง `activities` เก็บทุกชนิด (`kind` = activity, work, award) กรรมการจัดการที่ `/admin/posts` (`components/post-form.tsx`, `app/(app)/admin/posts/actions.ts`) รางวัลขึ้น Hall of Fame รูปเก็บที่ Supabase Storage bucket `media` (`lib/media.ts`, `0005_media_storage.sql`) อัปโหลดจากเบราว์เซอร์ด้วยบัญชีกรรมการ ไม่ใช้ R2 เพราะต้องใช้บัตร (ดู `docs/go-live.md` ข้อ 5)
+- โพสต์: ตาราง `activities` เก็บทุกชนิด (`kind` = activity, work, award) กรรมการจัดการที่ `/admin/posts` (สร้าง แก้ ซ่อน และลบถาวรพร้อมรูป) (`components/post-form.tsx`, `app/(app)/admin/posts/actions.ts`) รางวัลขึ้น Hall of Fame รูปเก็บที่ Supabase Storage bucket `media` (`lib/media.ts`, `0005_media_storage.sql`) อัปโหลดจากเบราว์เซอร์ด้วยบัญชีกรรมการ ไม่ใช้ R2 เพราะต้องใช้บัตร (ดู `docs/go-live.md` ข้อ 5)
 - หน้าของกรรมการเช็ก `member.role === "committee"` ทุกหน้า และกฎของตาราง (`is_committee()`) เช็กซ้ำอีกชั้น
 - `/privacy` คือนโยบายความเป็นส่วนตัว Google บังคับให้มีลิงก์นี้ก่อนเปิดล็อกอินให้ทุกคน ถ้าเพิ่มชนิดข้อมูลที่เก็บ ต้องแก้หน้านี้ให้ตรง
 - เนื้อหาหลังล็อกอินยังมาจาก `lib/data.ts` (ข้อมูลตัวอย่าง) งานถัดไปคือต่อโปรไฟล์และทักษะเข้ากับฐานข้อมูล
