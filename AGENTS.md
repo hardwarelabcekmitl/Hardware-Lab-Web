@@ -191,6 +191,13 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - คำอธิบายบนหน้าเขียนจากจุดขายที่ Pentor บอก: สมาชิกถนัดฮาร์ดแวร์ ทุกคนมีพื้นฐาน ถามแล้วตอบได้ ไม่จำเป็นต้องเชี่ยวชาญ ด้านอื่นมีคนที่สนใจสายนั้น ห้ามเติมคำโฆษณาที่เขาไม่ได้พูด
 - ช่องทางติดต่อ: Instagram และอีเมลของแล็บ
 
+### กฎการ commit ของ repo นี้
+
+- Vercel แผนฟรี deploy จาก repo private ได้เฉพาะ commit ที่เจ้าของบัญชี Vercel เป็นคนเขียน บัญชี Vercel เป็นของแล็บ repo นี้จึงตั้งค่าเฉพาะที่ (`git config user.email`) ให้ commit ด้วยอีเมลของบัญชีแล็บ `hardwarelab.ce.kmitl@gmail.com` ห้ามเปลี่ยนกลับ ไม่งั้น deploy จะถูกบล็อก
+- ทุก commit ต้องลงท้ายด้วยบรรทัด `Co-authored-by: Pentor Henglee <pentorp7989@gmail.com>` เพื่อให้ชื่อ Pentor อยู่ในประวัติ
+- ไม่ใส่ชื่อ AI เป็นผู้ร่วมเขียน และ commit หรือ push เมื่อ Pentor สั่งเท่านั้น
+- push ขึ้น `main` แล้ว Vercel deploy เอง เว็บจริงคือ https://hardware-lab-web.vercel.app
+
 ### งานถัดไปที่ Pentor สั่งไว้: deploy แล้วทำให้เป็นเว็บจริงด้วย Supabase
 
 ขั้นตอนเต็มและงานที่เป็นของ Pentor อยู่ใน `docs/go-live.md` สรุปคือ
