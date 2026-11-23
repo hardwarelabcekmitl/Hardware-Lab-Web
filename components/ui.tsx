@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LEVELS, type Level, type Member, type Session, type Skill } from "@/lib/data";
-import { initial, memberById, trackName, type GapRow } from "@/lib/derive";
+import { initial, trackName, type GapRow } from "@/lib/derive";
 import { Icon } from "./icons";
 
 // ระดับทักษะแต่ละขั้นมีไอคอนและสีของตัวเอง
@@ -171,15 +171,15 @@ export function GapList({ rows, onPick }: { rows: GapRow[]; onPick?: (skillId: s
   );
 }
 
-export function SessionRow({ session }: { session: Session }) {
-  const teacher = memberById(session.teacher);
+// teacher = ชื่อเล่นของคนสอน (หน้าที่เรียกหาเองจากรายชื่อสมาชิก)
+export function SessionRow({ session, teacher }: { session: Session; teacher?: string }) {
   return (
     <li className="skill skill--tall">
       <span>
         <span className="skill__title">{session.title}</span>
         <span className="skill__note">
           {session.when} ที่ {session.place}
-          {teacher ? ` สอนโดย ${teacher.nick}` : ""}
+          {teacher ? ` สอนโดย ${teacher}` : ""}
         </span>
       </span>
       <span className="skill__end">

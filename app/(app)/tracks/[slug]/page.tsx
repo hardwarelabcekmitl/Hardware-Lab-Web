@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead, PersonRow, Stub } from "@/components/ui";
-import { MEMBERS, TRACK_SKILLS } from "@/lib/data";
+import { TRACK_SKILLS } from "@/lib/data";
 import { byNick, trackById } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,7 +30,8 @@ export default async function TrackPage({ params }: Props) {
     );
   }
   const info = TRACK_SKILLS[track.id];
-  const people = MEMBERS.filter((m) => m.track === track.id).sort(byNick);
+  const { members } = await getRoster();
+  const people = members.filter((m) => m.track === track.id).sort(byNick);
 
   return (
     <>
@@ -50,7 +52,9 @@ export default async function TrackPage({ params }: Props) {
         </section>
 
         <section className="card">
-          <CardHead title="ทักษะของสายนี้">{info && <span className="count">{info.skills.length}</span>}</CardHead>
+          <CardHead title="ทักษะของสายนี้">
+            {info && <span className="count">{info.skills.length}</span>}
+          </CardHead>
           {info ? (
             <>
               <ul className="skills">

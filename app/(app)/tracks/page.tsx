@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
-import { MEMBERS, TRACK_GROUPS, TRACK_SKILLS } from "@/lib/data";
-import { me, trackName } from "@/lib/derive";
+import { TRACK_GROUPS, TRACK_SKILLS } from "@/lib/data";
+import { trackName } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 
 export const metadata: Metadata = { title: "สาย" };
 
 // สาย = ขาของตัว T: สายอาชีพที่สมาชิกเลือกต่อยอดหลังมีพื้นฐาน
-export default function TracksPage() {
-  const user = me();
+export default async function TracksPage() {
+  const { members, me: user } = await getRoster();
 
   return (
     <div className="stack stack--full">
@@ -30,12 +31,18 @@ export default function TracksPage() {
           </CardHead>
           <div className="tiles">
             {g.tracks.map((t) => {
-              const people = MEMBERS.filter((m) => m.track === t.id).length;
+              const people = members.filter((m) => m.track === t.id).length;
               const n = TRACK_SKILLS[t.id]?.skills.length ?? 0;
               return (
-                <Link key={t.id} className="tile tile--track" href={`/tracks/${t.id}`}>
+                <Link
+                  key={t.id}
+                  className="tile tile--track"
+                  href={`/tracks/${t.id}`}
+                >
                   <span className="tile__name">{t.name}</span>
-                  <span className="tile__meta">{n ? `${n} ทักษะ` : "ยังไม่ได้ใส่ทักษะ"}</span>
+                  <span className="tile__meta">
+                    {n ? `${n} ทักษะ` : "ยังไม่ได้ใส่ทักษะ"}
+                  </span>
                   <span className="tile__meta">
                     <Icon name="users" className="icon--sm" />
                     {people} คนสนใจ

@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { Avatar, CardHead, GapLegend, GapList, LevelPill, MoreLink, Ring, SessionRow } from "@/components/ui";
+import {
+  Avatar,
+  CardHead,
+  GapLegend,
+  GapList,
+  LevelPill,
+  MoreLink,
+  Ring,
+  SessionRow,
+} from "@/components/ui";
 import { SESSIONS } from "@/lib/data";
-import { BASICS, basicsDone, gapRows, level, me, trackName } from "@/lib/derive";
+import { BASICS, basicsDone, gapRows, level, trackName } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 import { NAV } from "@/lib/nav";
 
 export const metadata: Metadata = { title: "หน้าแรก" };
 
-export default function HomePage() {
-  const user = me();
+export default async function HomePage() {
+  const { members, me: user } = await getRoster();
   const missing = BASICS.filter((s) => level(user, s.id) < 2);
   const upcoming = SESSIONS.slice(0, 3);
 
@@ -22,16 +32,21 @@ export default function HomePage() {
             <div>
               <h1>สวัสดี {user.nick}</h1>
               <div className="chips">
-                <span className="chip">{user.year}</span>
+                {user.year ? <span className="chip">{user.year}</span> : null}
                 <span className="chip">{trackName(user.track)}</span>
               </div>
             </div>
           </div>
           <Ring n={basicsDone(user)} total={BASICS.length} label="พื้นฐาน" />
-          <Link className="btn btn--primary" href={`/members/${user.id}?edit=1`}>
-            <Icon name="pencil" />
-            แก้ไขทักษะ
-          </Link>
+          {user.id ? (
+            <Link
+              className="btn btn--primary"
+              href={`/members/${user.id}?edit=1`}
+            >
+              <Icon name="pencil" />
+              แก้ไขทักษะ
+            </Link>
+          ) : null}
         </section>
 
         <div className="duo">
@@ -87,7 +102,7 @@ export default function HomePage() {
         <CardHead title="เรื่องที่คนอยากเรียน" id="gap-title">
           <GapLegend />
         </CardHead>
-        <GapList rows={gapRows().slice(0, 5)} />
+        <GapList rows={gapRows(members).slice(0, 5)} />
       </aside>
     </>
   );

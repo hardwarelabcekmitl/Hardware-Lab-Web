@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { Photo } from "@/components/landing";
+import { Gallery } from "@/components/gallery";
 import { PubShell } from "@/components/pub-shell";
 import { Thai } from "@/components/thai";
 import { getPublicData } from "@/lib/public-data";
@@ -30,6 +30,10 @@ export default async function ActivityPage({ params }: Props) {
   const work = posts.find((w) => w.slug === slug);
   if (!work) notFound();
   const isAward = work.kind === "award";
+  // รูปปกเป็นรูปแรก ตามด้วยรูปเพิ่ม
+  const images = [work.image, ...(work.gallery ?? [])].filter(
+    (u): u is string => Boolean(u),
+  );
   // ย่อหน้าตามบรรทัดว่างที่กรรมการเว้นไว้
   const paragraphs = (work.detail ?? "")
     .split(/\n\s*\n/)
@@ -54,14 +58,7 @@ export default async function ActivityPage({ params }: Props) {
           </p>
           <h1>{work.title}</h1>
         </header>
-        <Photo
-          src={work.image}
-          alt={`ภาพจาก ${work.title}`}
-          hint="รูปปก 16:9"
-          shape="wide"
-          sizes="(min-width: 80rem) 75rem, 100vw"
-          priority
-        />
+        <Gallery images={images} title={work.title} />
         {paragraphs.length ? (
           <div className="pub-text">
             {paragraphs.map((t, i) => (
@@ -70,23 +67,6 @@ export default async function ActivityPage({ params }: Props) {
               </p>
             ))}
           </div>
-        ) : (
-          <p className="pub-note">ยังไม่มีรายละเอียด</p>
-        )}
-        {work.gallery?.length ? (
-          <ul className="pub-gallery">
-            {work.gallery.map((src) => (
-              <li key={src}>
-                <Photo
-                  src={src}
-                  alt={`ภาพจาก ${work.title}`}
-                  hint="รูป 16:10"
-                  shape="land"
-                  sizes="(min-width: 48rem) 24rem, 100vw"
-                />
-              </li>
-            ))}
-          </ul>
         ) : null}
       </article>
     </PubShell>

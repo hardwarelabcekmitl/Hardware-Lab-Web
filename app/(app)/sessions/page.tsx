@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
-import { CardHead, GapLegend, GapList, SessionRow, Stub } from "@/components/ui";
+import {
+  CardHead,
+  GapLegend,
+  GapList,
+  SessionRow,
+  Stub,
+} from "@/components/ui";
 import { SESSIONS } from "@/lib/data";
 import { gapRows } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 
 export const metadata: Metadata = { title: "รอบสอน" };
 
-export default function SessionsPage() {
+export default async function SessionsPage() {
+  const { members } = await getRoster();
   // เรื่องที่ควรเปิดรอบ = มีคนอยากเรียน และมีคนในแล็บสอนได้อย่างน้อยหนึ่งคน
-  const ready = gapRows().filter((r) => r.teach > 0);
+  const ready = gapRows(members).filter((r) => r.teach > 0);
 
   return (
     <>
@@ -39,7 +47,7 @@ export default function SessionsPage() {
           ) : (
             <p className="dash">ยังไม่มีรอบสอน</p>
           )}
-          <Stub>รอบสอนเป็นข้อมูลตัวอย่าง ปุ่มเปิดรอบสอนและการจองที่นั่งยังไม่ได้ทำ</Stub>
+          <Stub>ปุ่มเปิดรอบสอนและการจองที่นั่งยังไม่ได้ทำ</Stub>
         </section>
       </div>
 

@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead, LevelPill, Ring, Stub } from "@/components/ui";
-import { MEMBERS } from "@/lib/data";
-import { BASICS, basicsDone, level, me } from "@/lib/derive";
+import { BASICS, basicsDone, level } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 
 export const metadata: Metadata = { title: "พื้นฐาน" };
 
 // พื้นฐาน = ขีดบนของตัว T: เรื่องที่ทุกคนในแล็บควรทำได้เอง
-export default function BasicsPage() {
-  const user = me();
-  const total = MEMBERS.length;
+export default async function BasicsPage() {
+  const { members, me: user } = await getRoster();
+  const total = Math.max(members.length, 1);
 
   return (
     <>
@@ -23,10 +23,15 @@ export default function BasicsPage() {
             </div>
           </div>
           <Ring n={basicsDone(user)} total={BASICS.length} label="ของฉัน" />
-          <Link className="btn btn--primary" href={`/members/${user.id}?edit=1`}>
-            <Icon name="pencil" />
-            แก้ไขทักษะ
-          </Link>
+          {user.id ? (
+            <Link
+              className="btn btn--primary"
+              href={`/members/${user.id}?edit=1`}
+            >
+              <Icon name="pencil" />
+              แก้ไขทักษะ
+            </Link>
+          ) : null}
         </section>
 
         <section className="card">
@@ -35,15 +40,23 @@ export default function BasicsPage() {
           </CardHead>
           <ul className="skills">
             {BASICS.map((s) => {
-              const teachers = MEMBERS.filter((m) => level(m, s.id) === 3).length;
+              const teachers = members.filter(
+                (m) => level(m, s.id) === 3,
+              ).length;
               return (
                 <li key={s.id} className="skill skill--tall">
                   <span>
                     <span className="skill__title">{s.name}</span>
-                    <span className="skill__note">{s.verify ? `วิธีตรวจ: ${s.verify}` : "ยังไม่ได้เขียนวิธีตรวจ"}</span>
+                    <span className="skill__note">
+                      {s.verify ? `วิธีตรวจ: ${s.verify}` : "ยังไม่ได้เขียนวิธีตรวจ"}
+                    </span>
                   </span>
                   <span className="skill__end">
-                    <Link className="chip chip--teach chip--link" href={`/members?skill=${s.id}&rel=teach`} aria-label={`สอนได้ ${teachers} คน ดูรายชื่อ`}>
+                    <Link
+                      className="chip chip--teach chip--link"
+                      href={`/members?skill=${s.id}&rel=teach`}
+                      aria-label={`สอนได้ ${teachers} คน ดูรายชื่อ`}
+                    >
                       <Icon name="cap" className="icon--sm" />
                       {teachers}
                     </Link>
@@ -61,7 +74,7 @@ export default function BasicsPage() {
         <CardHead title="ทั้งแล็บทำได้เองกี่คน" id="lab-title" />
         <ul className="gap-list">
           {BASICS.map((s) => {
-            const n = MEMBERS.filter((m) => level(m, s.id) >= 2).length;
+            const n = members.filter((m) => level(m, s.id) >= 2).length;
             return (
               <li key={s.id}>
                 <div className="gap gap--static">
@@ -69,7 +82,9 @@ export default function BasicsPage() {
                   <span className="gap__row">
                     <Icon name="check" className="icon--sm ico-teach" />
                     <span className="gap__bar gap__bar--teach">
-                      <i style={{ width: `${Math.round((100 * n) / total)}%` }} />
+                      <i
+                        style={{ width: `${Math.round((100 * n) / total)}%` }}
+                      />
                     </span>
                     <span className="gap__n">{n}</span>
                   </span>

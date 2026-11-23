@@ -64,6 +64,7 @@
   --color-glass-3:          oklch(100% 0 0 / 0.18);    /* pressed */
   --color-glass-rim:        oklch(100% 0 0 / 0.16);    /* card outline */
   --color-glass-rim-2:      oklch(100% 0 0 / 0.5);     /* control outline, 3:1 on night */
+  --color-lightbox:         oklch(10% 0.03 257 / 0.96); /* behind a photo opened full screen */
   --color-scrim:            oklch(21% 0.055 257 / 0.72); /* caption box over a photo */
   --color-on-night:         oklch(98% 0.005 257);
   --color-on-night-2:       oklch(87% 0.025 257);      /* running text */

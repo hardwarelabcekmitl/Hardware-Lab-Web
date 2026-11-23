@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead, Stub } from "@/components/ui";
-import { MEMBERS } from "@/lib/data";
 import { ALL_TRACKS, BASICS } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 
 export const metadata: Metadata = { title: "จัดการแล็บ" };
 
@@ -31,7 +31,8 @@ const BLOCKS = [
   },
 ];
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  const { members } = await getRoster();
   return (
     <div className="stack stack--full">
       <section className="card hero">
@@ -43,7 +44,7 @@ export default function AdminPage() {
         </div>
         <span className="chip">
           <Icon name="users" className="icon--sm" />
-          สมาชิก {MEMBERS.length} คน
+          สมาชิก {members.length} คน
         </span>
       </section>
 

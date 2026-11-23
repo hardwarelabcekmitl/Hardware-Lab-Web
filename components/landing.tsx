@@ -121,10 +121,10 @@ export function Scroller({ title, label, few, rowClass, rowId, lead, children }:
         {title}
         <div className="pub-arrows" hidden={few}>
           <button type="button" className="pub-arrow" aria-label="เลื่อนกลับ" onClick={() => move(-1)}>
-            <Icon name="arrow" className="icon--flip" />
+            <Icon name="chevron-left" />
           </button>
           <button type="button" className="pub-arrow" aria-label="เลื่อนต่อ" onClick={() => move(1)}>
-            <Icon name="arrow" />
+            <Icon name="chevron-right" />
           </button>
         </div>
       </div>

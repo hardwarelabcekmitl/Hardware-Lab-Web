@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ME_ID } from "@/lib/data";
 import { memberById } from "@/lib/derive";
+import { getRoster } from "@/lib/roster";
 import { MemberProfile } from "./member-profile";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return { title: memberById(id)?.nick ?? "ไม่เจอสมาชิก" };
+  const { members } = await getRoster();
+  return { title: memberById(members, id)?.nick ?? "ไม่เจอสมาชิก" };
 }
 
 export default async function MemberPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const member = memberById(id);
+  const { members, meId } = await getRoster();
+  const member = memberById(members, id);
   if (!member) {
     return (
       <section className="card stack--full">
@@ -27,7 +32,14 @@ export default async function MemberPage({ params, searchParams }: Props) {
       </section>
     );
   }
-  const mine = member.id === ME_ID;
-  // /members/m01?edit=1 เปิดหน้าต่างแก้ไขทักษะทันที
-  return <MemberProfile key={member.id} member={member} mine={mine} autoEdit={mine && (await searchParams).edit === "1"} />;
+  const mine = member.id === meId;
+  // /members/<id>?edit=1 เปิดหน้าต่างแก้ไขทักษะทันที
+  return (
+    <MemberProfile
+      key={member.id}
+      member={member}
+      mine={mine}
+      autoEdit={mine && (await searchParams).edit === "1"}
+    />
+  );
 }
