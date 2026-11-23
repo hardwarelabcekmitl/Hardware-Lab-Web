@@ -202,6 +202,11 @@ a.work:active .work__go { transform: translateY(1px); }
 .fame { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); overflow: hidden; }
 .fame .shot { border-radius: 0; }
 .fame .shot--empty { border: 0; border-inline-end: var(--rule-hair) dashed var(--color-glass-rim-2); }
+/* A Hall of Fame card that opens its post */
+.pub a.fame { color: var(--color-on-night); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
+@media (hover: hover) { .pub a.fame:hover { background: var(--color-glass-2); } }
+.pub a.fame:active { background: var(--color-glass-3); }
+a.fame:focus-visible { border-radius: var(--radius-card); }
 .fame__body { display: grid; align-content: center; gap: var(--space-2xs); min-width: 0; padding: var(--space-md); }
 .fame__event { font-size: var(--text-xs); font-weight: 500; color: var(--color-spark-blue); }
 .fame__body h3 { font-size: var(--text-lg); }
@@ -238,7 +243,7 @@ a.work:active .work__go { transform: translateY(1px); }
 .pub-back:focus-visible { border-radius: var(--radius-pill); }
 .pub-meta { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-block-end: var(--space-sm); }
 .pub-pill { padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: var(--color-glass-2); font-size: var(--text-xs); font-weight: 500; line-height: 1.75rem; white-space: nowrap; }
-.pub-text { max-width: 65ch; color: var(--color-on-night-2); }
+.pub-text { display: grid; gap: var(--space-sm); max-width: 65ch; color: var(--color-on-night-2); }
 .pub-note { color: var(--color-on-night-2); }
 .pub-profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
 .pub-profile .pub-note { margin-block-start: var(--space-md); }

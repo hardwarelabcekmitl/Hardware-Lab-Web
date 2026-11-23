@@ -13,10 +13,15 @@
 // false = ซ่อนส่วนที่ยังว่าง หน้าเว็บแสดงเฉพาะของจริง (ค่าที่ใช้เวลาเอาไปโชว์คนอื่น)
 export const SHOW_SAMPLE_FRAMES = false;
 
+// ชนิดของโพสต์: activity กิจกรรม, work ผลงาน, award รางวัล (ขึ้น Hall of Fame)
+export type PostKind = "activity" | "work" | "award";
+export const KIND_LABEL: Record<PostKind, string> = { activity: "กิจกรรม", work: "ผลงาน", award: "รางวัล" };
 export type Work = {
   slug: string; // ใช้เป็นทางของหน้ารายละเอียด /activities/<slug>
+  kind?: PostKind; // ไม่ใส่ = กิจกรรม
   title: string;
   tag: string;
+  event?: string; // รางวัล: ชื่อรายการแข่งขัน
   client?: string; // ทำให้ใครหรือร่วมกับใคร
   date?: string;
   detail?: string; // คำอธิบายในหน้ารายละเอียด
@@ -34,7 +39,7 @@ export type Person = {
 };
 export type Service = { title: string; detail: string; icon?: string };
 export type Partner = { name: string; logo?: string };
-export type Award = { title: string; event: string; detail: string; image?: string };
+export type Award = { slug?: string; title: string; event: string; detail: string; image?: string };
 export type Stat = { value: string; label: string };
 export type ContactLink = { label: string; href: string; icon: string };
 
@@ -192,12 +197,14 @@ export const CONTACT = {
 };
 
 // ลิงก์บนแถบบนของหน้าสาธารณะ แสดงเฉพาะส่วนที่มีข้อมูล (หรือทุกส่วนเมื่อเปิดกรอบตัวอย่าง)
+// จำนวนผลงาน รางวัล และสมาชิกมาจากฐานข้อมูล ส่งมาจาก components/pub-shell.tsx
 const has = (n: number) => n > 0 || SHOW_SAMPLE_FRAMES;
-export const PUB_NAV = [
-  has(PARTNERS.length) ? { href: "/#partners", label: "เคยร่วมงานกับ" } : null,
-  has(WORKS.length) ? { href: "/#work", label: "ผลงาน" } : null,
-  has(SERVICES.length) ? { href: "/#services", label: "งานที่รับ" } : null,
-  has(AWARDS.length) ? { href: "/#fame", label: "Hall of Fame" } : null,
-  has(PEOPLE.length) ? { href: "/#people", label: "สมาชิก" } : null,
-  { href: "/#contact", label: "ติดต่อ" },
-].filter((l): l is { href: string; label: string } => l !== null);
+export const pubNav = (n: { works: number; awards: number; people: number }) =>
+  [
+    has(PARTNERS.length) ? { href: "/#partners", label: "เคยร่วมงานกับ" } : null,
+    has(n.works) ? { href: "/#work", label: "ผลงาน" } : null,
+    has(SERVICES.length) ? { href: "/#services", label: "งานที่รับ" } : null,
+    has(n.awards) ? { href: "/#fame", label: "Hall of Fame" } : null,
+    has(n.people) ? { href: "/#people", label: "สมาชิก" } : null,
+    { href: "/#contact", label: "ติดต่อ" },
+  ].filter((l): l is { href: string; label: string } => l !== null);

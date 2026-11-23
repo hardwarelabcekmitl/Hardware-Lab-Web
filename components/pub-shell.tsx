@@ -2,13 +2,26 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { PUB_NAV } from "@/lib/landing";
+import { pubNav } from "@/lib/landing";
+import { getPublicData } from "@/lib/public-data";
 import "@/app/styles/landing.css";
 
 // โครงของหน้าสาธารณะทุกหน้า (หน้าแล็บ หน้ารายละเอียดกิจกรรม หน้าโปรไฟล์) พื้นเข้ม แถบบน และท้ายหน้า
 // หน้าหลังล็อกอินใช้ components/shell.tsx ซึ่งเป็นพื้นสว่าง
 // source บอกว่าหน้านี้อ่านกิจกรรมและสมาชิกจากฐานข้อมูล ("db") หรือจากไฟล์ ("file") ไว้ตรวจตอนพัฒนา
-export function PubShell({ children, source }: { children: ReactNode; source?: "db" | "file" }) {
+export async function PubShell({
+  children,
+  source,
+}: {
+  children: ReactNode;
+  source?: "db" | "file";
+}) {
+  const data = await getPublicData();
+  const nav = pubNav({
+    works: data.works.length,
+    awards: data.awards.length,
+    people: data.people.length,
+  });
   return (
     <div className="pub" data-source={source}>
       <a className="skip" href="#main">
@@ -19,7 +32,7 @@ export function PubShell({ children, source }: { children: ReactNode; source?: "
           <Image src="/hwlab-logo.png" alt="" width={38} height={38} priority />
         </Link>
         <nav className="pub-nav" aria-label="ส่วนของหน้า">
-          {PUB_NAV.map((l) => (
+          {nav.map((l) => (
             <Link key={l.href} href={l.href}>
               {l.label}
             </Link>
@@ -37,7 +50,7 @@ export function PubShell({ children, source }: { children: ReactNode; source?: "
         <div className="pub-foot__in">
           <p>Hardware Laboratory, KMITL</p>
           <nav aria-label="ลิงก์ท้ายหน้า">
-            {PUB_NAV.map((l) => (
+            {nav.map((l) => (
               <Link key={l.href} href={l.href}>
                 {l.label}
               </Link>

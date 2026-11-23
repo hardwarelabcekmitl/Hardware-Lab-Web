@@ -1,0 +1,98 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getMember } from "@/lib/auth";
+import type { PostKind } from "@/lib/landing";
+import { isAllowedImage } from "@/lib/media";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+// บันทึกโพสต์จากฟอร์มของกรรมการ (components/post-form.tsx)
+// ตรวจสิทธิ์สองชั้น: ที่นี่ และกฎของตาราง activities ใน Supabase (0004_posts.sql)
+export type SaveState = { error?: string };
+
+const KINDS: PostKind[] = ["activity", "work", "award"];
+const text = (f: FormData, k: string, max: number) =>
+  String(f.get(k) ?? "")
+    .trim()
+    .slice(0, max);
+const opt = (v: string) => (v ? v : null);
+
+// slug จากชื่อโพสต์ภาษาอังกฤษ ชื่อไทยล้วนจะได้ slug สุ่ม
+function makeSlug(title: string) {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  const tail = crypto.randomUUID().slice(0, 6);
+  return base.length >= 3 ? `${base}-${tail}` : `post-${tail}`;
+}
+
+export async function savePost(
+  _prev: SaveState,
+  form: FormData,
+): Promise<SaveState> {
+  const member = await getMember();
+  if (member?.role !== "committee")
+    return { error: "เฉพาะกรรมการแล็บเท่านั้นที่สร้างหรือแก้โพสต์ได้" };
+
+  const kind = text(form, "kind", 16) as PostKind;
+  if (!KINDS.includes(kind)) return { error: "เลือกชนิดของโพสต์" };
+  const title = text(form, "title", 120);
+  if (!title) return { error: "ใส่ชื่อโพสต์" };
+  const tag = text(form, "tag", 40) || "โพสต์";
+
+  let cover: string | null = text(form, "cover", 500) || null;
+  let gallery: string[] = [];
+  try {
+    gallery = JSON.parse(String(form.get("gallery") ?? "[]"));
+  } catch {
+    return { error: "รายการรูปเสียหาย ลองโหลดหน้าใหม่" };
+  }
+  if (!Array.isArray(gallery) || gallery.length > 30)
+    return { error: "ใส่รูปเพิ่มได้ไม่เกิน 30 รูป" };
+  if (
+    (cover && !isAllowedImage(cover)) ||
+    gallery.some((g) => typeof g !== "string" || !isAllowedImage(g))
+  ) {
+    return { error: "มีรูปที่ไม่ได้อัปโหลดผ่านเว็บนี้ อัปโหลดใหม่อีกครั้ง" };
+  }
+  if (!cover && gallery.length) cover = gallery.shift() ?? null;
+
+  const row = {
+    kind,
+    title,
+    tag,
+    event: kind === "award" ? opt(text(form, "event", 120)) : null,
+    client: opt(text(form, "client", 120)),
+    date_text: opt(text(form, "date", 60)),
+    detail: opt(text(form, "detail", 6000)),
+    cover,
+    gallery,
+    is_public: form.get("is_public") === "on",
+    updated_at: new Date().toISOString(),
+  };
+
+  const supabase = await createSupabaseServer();
+  const existing = text(form, "slug", 80);
+  let slug = existing;
+  if (existing) {
+    const { error } = await supabase
+      .from("activities")
+      .update(row)
+      .eq("slug", existing);
+    if (error) return { error: `บันทึกไม่สำเร็จ: ${error.message}` };
+  } else {
+    slug = makeSlug(title);
+    const { error } = await supabase
+      .from("activities")
+      .insert({ ...row, slug, created_by: member.email });
+    if (error) return { error: `บันทึกไม่สำเร็จ: ${error.message}` };
+  }
+
+  // สร้างหน้าสาธารณะใหม่ทันที ไม่ต้องรอ 5 นาที
+  revalidatePath("/");
+  revalidatePath(`/activities/${slug}`);
+  redirect(`/admin/posts?saved=${slug}`);
+}

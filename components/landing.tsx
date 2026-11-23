@@ -13,7 +13,8 @@ export function Photo({ src, alt, hint, shape, sizes, priority }: { src?: string
   if (src) {
     return (
       <div className={`shot shot--${shape}`}>
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} />
+        {/* รูปจาก Supabase Storage ย่อมาตั้งแต่ตอนอัปโหลดแล้ว จึงไม่ผ่านตัวย่อรูปของ Vercel (แผนฟรีย่อได้ 5,000 ครั้งต่อเดือน) */}
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={src.startsWith("http")} />
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { JumpPills, Photo, PhotoCard, Scroller } from "@/components/landing";
@@ -8,17 +9,47 @@ import { Thai } from "@/components/thai";
 import { Stub } from "@/components/ui";
 import { initial } from "@/lib/derive";
 import { getPublicData } from "@/lib/public-data";
-import { AWARDS, CONTACT, HERO, PARTNERS, PEOPLE_LEDE, SERVICES, SHOW_SAMPLE_FRAMES, STATS, YEARS, labTag, sortPeople, yearLabel, type Award, type Partner, type Service, type Work } from "@/lib/landing";
+import {
+  CONTACT,
+  HERO,
+  PARTNERS,
+  PEOPLE_LEDE,
+  SERVICES,
+  SHOW_SAMPLE_FRAMES,
+  STATS,
+  YEARS,
+  labTag,
+  sortPeople,
+  yearLabel,
+  type Award,
+  type Partner,
+  type Service,
+  type Work,
+} from "@/lib/landing";
 
 // หน้าของแล็บสำหรับคนนอก เปิดดูได้โดยไม่ต้องล็อกอิน ไม่ใช่หน้าอธิบายระบบสมาชิก
 // กิจกรรมและสมาชิกอ่านจาก Supabase ผ่าน lib/public-data.ts (ถ้ายังไม่ได้ต่อจะใช้ lib/landing.ts) ข้อความอื่นแก้ที่ lib/landing.ts หน้าตาอยู่ที่ app/styles/landing.css (พื้นเข้ม ใช้เฉพาะหน้าสาธารณะ)
 // ส่วนไหนยังไม่มีข้อมูลจะถูกซ่อน เปิด SHOW_SAMPLE_FRAMES ใน lib/landing.ts เพื่อดูกรอบตัวอย่างของทุกส่วน
 
 // กรอบตัวอย่างที่แสดงเมื่อเปิด SHOW_SAMPLE_FRAMES และยังไม่มีข้อมูลจริง
-const WORK_SLOTS: Work[] = Array.from({ length: 5 }, (_, i) => ({ slug: `sample-${i}`, title: "ชื่อผลงาน", tag: "ประเภท ปี", client: "ทำให้ใคร" }));
-const SERVICE_SLOTS: Service[] = Array.from({ length: 4 }, () => ({ title: "งานที่รับทำ", detail: "อธิบายหนึ่งถึงสองบรรทัดว่าแล็บทำอะไรให้ได้" }));
-const PARTNER_SLOTS: Partner[] = Array.from({ length: 6 }, () => ({ name: "" }));
-const AWARD_SLOTS: Award[] = Array.from({ length: 4 }, () => ({ title: "ชื่อรางวัล", event: "รายการแข่งขัน ปี", detail: "ชื่อทีมและชื่อผลงาน" }));
+const WORK_SLOTS: Work[] = Array.from({ length: 5 }, (_, i) => ({
+  slug: `sample-${i}`,
+  title: "ชื่อผลงาน",
+  tag: "ประเภท ปี",
+  client: "ทำให้ใคร",
+}));
+const SERVICE_SLOTS: Service[] = Array.from({ length: 4 }, () => ({
+  title: "งานที่รับทำ",
+  detail: "อธิบายหนึ่งถึงสองบรรทัดว่าแล็บทำอะไรให้ได้",
+}));
+const PARTNER_SLOTS: Partner[] = Array.from({ length: 6 }, () => ({
+  name: "",
+}));
+const AWARD_SLOTS: Award[] = Array.from({ length: 4 }, () => ({
+  title: "ชื่อรางวัล",
+  event: "รายการแข่งขัน ปี",
+  detail: "ชื่อทีมและชื่อผลงาน",
+}));
 
 // หมายเหตุสำหรับคนทำเว็บ แสดงเฉพาะตอนเปิดกรอบตัวอย่าง
 function Note({ children }: { children: ReactNode }) {
@@ -26,19 +57,25 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 export const metadata: Metadata = {
-  description: "Hardware Laboratory วิศวกรรมคอมพิวเตอร์ สจล. ผลงาน กิจกรรม และสมาชิก",
+  description:
+    "Hardware Laboratory วิศวกรรมคอมพิวเตอร์ สจล. ผลงาน กิจกรรม และสมาชิก",
 };
 
 // สร้างหน้าใหม่จากฐานข้อมูลอย่างมากทุก 5 นาที
 export const revalidate = 300;
 
 export default async function LandingPage() {
-  const { works: allWorks, people: allPeople, source } = await getPublicData();
+  const {
+    works: allWorks,
+    awards: allAwards,
+    people: allPeople,
+    source,
+  } = await getPublicData();
   const sample = SHOW_SAMPLE_FRAMES;
   const works = allWorks.length ? allWorks : sample ? WORK_SLOTS : [];
   const services = SERVICES.length ? SERVICES : sample ? SERVICE_SLOTS : [];
   const partners = PARTNERS.length ? PARTNERS : sample ? PARTNER_SLOTS : [];
-  const awards = AWARDS.length ? AWARDS : sample ? AWARD_SLOTS : [];
+  const awards = allAwards.length ? allAwards : sample ? AWARD_SLOTS : [];
   // ตัวเลขแสดงเมื่อเป็นของจริงครบ 3 ช่องขึ้นไป แถวที่มีขีดปนอยู่ดูไม่เสร็จ
   const stats = sample ? STATS : STATS.filter((s) => s.value !== "—");
   const showStats = sample || stats.length >= 3;
@@ -49,7 +86,8 @@ export default async function LandingPage() {
     <PubShell source={source}>
       <section className="pub-wrap pub-hero">
         <h1>
-          <span className="pub-accent">{HERO.titleAccent}</span> <Thai>{HERO.title}</Thai>
+          <span className="pub-accent">{HERO.titleAccent}</span>{" "}
+          <Thai>{HERO.title}</Thai>
         </h1>
         <div>
           <p className="pub-lede">
@@ -61,7 +99,10 @@ export default async function LandingPage() {
                 ดูผลงาน
               </a>
             ) : null}
-            <a className={works.length ? "btn" : "btn btn--primary"} href="#contact">
+            <a
+              className={works.length ? "btn" : "btn btn--primary"}
+              href="#contact"
+            >
               ติดต่อแล็บ
             </a>
           </div>
@@ -70,9 +111,23 @@ export default async function LandingPage() {
 
       <div className="pub-wrap">
         <div className="pub-stage">
-          <Photo src={HERO.image} alt="ห้องแล็บระหว่างกิจกรรม Hardware Training" hint="รูปแล็บหรือรูปรวม 16:9" shape="wide" sizes="(min-width: 60rem) 52rem, 100vw" priority />
+          <Photo
+            src={HERO.image}
+            alt="ห้องแล็บระหว่างกิจกรรม Hardware Training"
+            hint="รูปแล็บหรือรูปรวม 16:9"
+            shape="wide"
+            sizes="(min-width: 60rem) 52rem, 100vw"
+            priority
+          />
           <div className="pub-stage__side">
-            <Photo src={HERO.sideImage} alt="เครื่องมือบัดกรีบนโต๊ะในแล็บ" hint="รูปแนวตั้ง 3:4" shape="fill" sizes="22rem" priority />
+            <Photo
+              src={HERO.sideImage}
+              alt="เครื่องมือบัดกรีบนโต๊ะในแล็บ"
+              hint="รูปแนวตั้ง 3:4"
+              shape="fill"
+              sizes="22rem"
+              priority
+            />
           </div>
         </div>
         {showStats ? (
@@ -89,7 +144,11 @@ export default async function LandingPage() {
       </div>
 
       {partners.length ? (
-        <section className="pub-wrap pub-sec pub-sec--center" id="partners" aria-labelledby="partners-h">
+        <section
+          className="pub-wrap pub-sec pub-sec--center"
+          id="partners"
+          aria-labelledby="partners-h"
+        >
           <h2 id="partners-h">เคยร่วมงานกับ</h2>
           <ul className="partners">
             {partners.map((p, i) =>
@@ -104,20 +163,38 @@ export default async function LandingPage() {
                   {p.name}
                 </li>
               ) : (
-                <li key={i} className="partner partner--empty" role="img" aria-label="ยังไม่มีโลโก้">
+                <li
+                  key={i}
+                  className="partner partner--empty"
+                  role="img"
+                  aria-label="ยังไม่มีโลโก้"
+                >
                   <Icon name="image" />
                   <span>โลโก้หน่วยงาน</span>
                 </li>
               ),
             )}
           </ul>
-          {PARTNERS.length === 0 && <Note>ยังไม่มีรายชื่อหน่วยงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ได้ที่ lib/landing.ts เมื่อได้รับอนุญาตให้ใช้ชื่อและโลโก้</Note>}
+          {PARTNERS.length === 0 && (
+            <Note>
+              ยังไม่มีรายชื่อหน่วยงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ได้ที่ lib/landing.ts
+              เมื่อได้รับอนุญาตให้ใช้ชื่อและโลโก้
+            </Note>
+          )}
         </section>
       ) : null}
 
       {works.length ? (
-        <section className="pub-wrap pub-sec" id="work" aria-labelledby="work-h">
-          <Scroller title={<h2 id="work-h">ผลงานและกิจกรรม</h2>} label="ผลงานและกิจกรรมของแล็บ" few={fewWorks}>
+        <section
+          className="pub-wrap pub-sec"
+          id="work"
+          aria-labelledby="work-h"
+        >
+          <Scroller
+            title={<h2 id="work-h">ผลงานและกิจกรรม</h2>}
+            label="ผลงานและกิจกรรมของแล็บ"
+            few={fewWorks}
+          >
             {works.map((w) => (
               <li key={w.slug}>
                 <PhotoCard
@@ -133,12 +210,21 @@ export default async function LandingPage() {
               </li>
             ))}
           </Scroller>
-          {allWorks.length === 0 && <Note>ยังไม่มีผลงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ผลงานและชื่อหน่วยงานที่ทำให้ได้ที่ lib/landing.ts</Note>}
+          {allWorks.length === 0 && (
+            <Note>
+              ยังไม่มีผลงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ผลงานและชื่อหน่วยงานที่ทำให้ได้ที่
+              lib/landing.ts
+            </Note>
+          )}
         </section>
       ) : null}
 
       {services.length ? (
-        <section className="pub-wrap pub-sec pub-sec--center" id="services" aria-labelledby="services-h">
+        <section
+          className="pub-wrap pub-sec pub-sec--center"
+          id="services"
+          aria-labelledby="services-h"
+        >
           <h2 id="services-h">รับทำงานอะไรได้บ้าง</h2>
           <ul className="pub-cols">
             {services.map((s, i) => (
@@ -151,31 +237,71 @@ export default async function LandingPage() {
               </li>
             ))}
           </ul>
-          {SERVICES.length === 0 && <Note>ยังไม่มีรายการงานที่รับจริง กรอบด้านบนเป็นตัวอย่าง รอ Pentor และกรรมการแล็บกำหนด แล้วใส่ที่ lib/landing.ts</Note>}
+          {SERVICES.length === 0 && (
+            <Note>
+              ยังไม่มีรายการงานที่รับจริง กรอบด้านบนเป็นตัวอย่าง รอ Pentor
+              และกรรมการแล็บกำหนด แล้วใส่ที่ lib/landing.ts
+            </Note>
+          )}
         </section>
       ) : null}
 
       {awards.length ? (
-        <section className="pub-wrap pub-sec" id="fame" aria-labelledby="fame-h">
+        <section
+          className="pub-wrap pub-sec"
+          id="fame"
+          aria-labelledby="fame-h"
+        >
           <h2 id="fame-h">Hall of Fame</h2>
           <ul className="fame-list">
-            {awards.map((a, i) => (
-              <li key={i} className="glass fame">
-                <Photo src={a.image} alt={a.title} hint="รูป 1:1" shape="fill" sizes="11rem" />
-                <div className="fame__body">
-                  <p className="fame__event">{a.event}</p>
-                  <h3>{a.title}</h3>
-                  <p className="fame__detail">{a.detail}</p>
-                </div>
-              </li>
-            ))}
+            {awards.map((a, i) => {
+              const body = (
+                <>
+                  <Photo
+                    src={a.image}
+                    alt={a.title}
+                    hint="รูป 1:1"
+                    shape="fill"
+                    sizes="11rem"
+                  />
+                  <div className="fame__body">
+                    <p className="fame__event">{a.event}</p>
+                    <h3>{a.title}</h3>
+                    <p className="fame__detail">{a.detail}</p>
+                  </div>
+                </>
+              );
+              return (
+                <li key={a.slug ?? i}>
+                  {a.slug ? (
+                    <Link
+                      className="glass fame fame--link"
+                      href={`/activities/${a.slug}`}
+                    >
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className="glass fame">{body}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-          {AWARDS.length === 0 && <Note>ยังไม่มีรางวัลจริง กรอบด้านบนเป็นตัวอย่าง ใส่ได้ที่ lib/landing.ts</Note>}
+          {allAwards.length === 0 && (
+            <Note>
+              ยังไม่มีรางวัลจริง กรอบด้านบนเป็นตัวอย่าง กรรมการเพิ่มได้ที่หน้าจัดการแล็บ
+              โพสต์ชนิดรางวัล
+            </Note>
+          )}
         </section>
       ) : null}
 
       {allPeople.length ? (
-        <section className="pub-wrap pub-sec" id="people" aria-labelledby="people-h">
+        <section
+          className="pub-wrap pub-sec"
+          id="people"
+          aria-labelledby="people-h"
+        >
           <Scroller
             title={<h2 id="people-h">สมาชิก</h2>}
             label="สมาชิก"
@@ -186,14 +312,30 @@ export default async function LandingPage() {
                 <p className="pub-lede">
                   <Thai>{PEOPLE_LEDE}</Thai>
                 </p>
-                <JumpPills rowId="people-row" items={YEARS.filter((y) => allPeople.some((m) => m.year === y)).map((y) => ({ key: String(y), label: yearLabel(y) }))} />
+                <JumpPills
+                  rowId="people-row"
+                  items={YEARS.filter((y) =>
+                    allPeople.some((m) => m.year === y),
+                  ).map((y) => ({ key: String(y), label: yearLabel(y) }))}
+                />
               </div>
             }
           >
             {YEARS.flatMap((y) =>
               sortPeople(allPeople.filter((m) => m.year === y)).map((m, i) => (
                 <li key={m.slug} data-jump={i === 0 ? String(y) : undefined}>
-                  <PhotoCard href={`/people/${m.slug}`} tags={[yearLabel(m.year), labTag(m.labs)].filter((t): t is string => t !== null)} title={m.nick} src={m.image} initial={initial(m.nick)} hint="รูปรายคน 3:4" shape="tall" sizes="15rem" />
+                  <PhotoCard
+                    href={`/people/${m.slug}`}
+                    tags={[yearLabel(m.year), labTag(m.labs)].filter(
+                      (t): t is string => t !== null,
+                    )}
+                    title={m.nick}
+                    src={m.image}
+                    initial={initial(m.nick)}
+                    hint="รูปรายคน 3:4"
+                    shape="tall"
+                    sizes="15rem"
+                  />
                 </li>
               )),
             )}
@@ -201,10 +343,19 @@ export default async function LandingPage() {
         </section>
       ) : null}
 
-      <section className="pub-wrap pub-sec" id="contact" aria-labelledby="contact-h">
+      <section
+        className="pub-wrap pub-sec"
+        id="contact"
+        aria-labelledby="contact-h"
+      >
         <div className="glass pub-join">
           <div className="pub-join__logo">
-            <Image src="/hwlab-logo.png" alt="โลโก้ HW LAB" width={100} height={100} />
+            <Image
+              src="/hwlab-logo.png"
+              alt="โลโก้ HW LAB"
+              width={100}
+              height={100}
+            />
           </div>
           <div className="pub-join__body">
             <h2 id="contact-h" className="pub-accent">
@@ -217,7 +368,20 @@ export default async function LandingPage() {
             ) : null}
             <div className="pub-actions">
               {CONTACT.links.map((l) => (
-                <a key={l.href} className="btn" href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" aria-label={l.icon === "instagram" ? `Instagram ${l.label}` : l.icon === "mail" ? `อีเมล ${l.label}` : undefined}>
+                <a
+                  key={l.href}
+                  className="btn"
+                  href={l.href}
+                  target={l.href.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  aria-label={
+                    l.icon === "instagram"
+                      ? `Instagram ${l.label}`
+                      : l.icon === "mail"
+                        ? `อีเมล ${l.label}`
+                        : undefined
+                  }
+                >
                   <Icon name={l.icon} />
                   {l.label}
                 </a>
