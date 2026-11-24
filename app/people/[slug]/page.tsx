@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoZoom } from "@/components/photo-zoom";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
@@ -60,14 +61,16 @@ export default async function PersonPage({ params }: Props) {
         </Link>
         <div className="pub-profile">
           {person.image ? (
-            <Photo
-              src={person.image}
-              alt={`รูปของ ${person.nick}`}
-              hint="รูปรายคน 3:4"
-              shape="tall"
-              sizes="(min-width: 48rem) 22rem, 100vw"
-              priority
-            />
+            <PhotoZoom src={person.image} label={`รูปของ${person.nick}`} block>
+              <Photo
+                src={person.image}
+                alt={`รูปของ ${person.nick}`}
+                hint="รูปรายคน 3:4"
+                shape="tall"
+                sizes="(min-width: 48rem) 22rem, 100vw"
+                priority
+              />
+            </PhotoZoom>
           ) : (
             <div className="shot shot--tall shot--initial" aria-hidden="true">
               {initial(person.nick)}

@@ -82,7 +82,8 @@ export function Gallery({
 }
 
 // ดูรูปเต็มจอ ใช้ <dialog> จึงกด Esc ปิดได้ และโฟกัสอยู่ในหน้าต่างนี้ระหว่างเปิด
-function Lightbox({
+// ใช้กับรูปเดียวได้ด้วย (components/photo-zoom.tsx) สไตล์อยู่ใน app/styles/app.css
+export function Lightbox({
   images,
   title,
   start,
@@ -133,7 +134,7 @@ function Lightbox({
     >
       <div className="lightbox__top">
         <p className="lightbox__count" aria-live="polite">
-          {i + 1} / {n}
+          {n > 1 ? `${i + 1} / ${n}` : title}
         </p>
         <button
           type="button"
@@ -145,14 +146,20 @@ function Lightbox({
         </button>
       </div>
 
-      <div className="lightbox__stage">
+      {/* กดพื้นที่ว่างรอบรูปเพื่อปิด */}
+      <div
+        className="lightbox__stage"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
         {/* รูปขนาดเต็มที่อัปโหลดไว้ (ย่อมาแล้วไม่เกิน 1920 px) ไม่ผ่านตัวย่อของ Vercel */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={images[i]}
           className="lightbox__img"
           src={images[i]}
-          alt={`รูปที่ ${i + 1} จาก ${title}`}
+          alt={n > 1 ? `รูปที่ ${i + 1} จาก ${title}` : title}
         />
         {n > 1 ? (
           <>

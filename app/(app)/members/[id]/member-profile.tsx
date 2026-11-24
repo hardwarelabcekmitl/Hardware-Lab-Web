@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { useRoster } from "@/components/roster";
+import { PhotoZoom } from "@/components/photo-zoom";
 import { LEVELS, type Level, type Member, type Skill } from "@/lib/data";
 import { adminSetSkill, saveSkills } from "../actions";
 import { ProfileEditor } from "@/components/profile-editor";
@@ -236,7 +237,9 @@ export function MemberProfile({
       <div className="stack">
         <section className="card hero">
           <div className="hero__id">
-            <Avatar member={member} large />
+            <PhotoZoom src={member.image} label={`รูปของ${member.nick}`}>
+              <Avatar member={member} large />
+            </PhotoZoom>
             <div>
               <h1>{member.nick}</h1>
               {profile.headline ? (
