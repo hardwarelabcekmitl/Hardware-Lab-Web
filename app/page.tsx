@@ -312,13 +312,15 @@ export default async function LandingPage() {
                 <p className="pub-lede">
                   <Thai>{PEOPLE_LEDE}</Thai>
                 </p>
-                <JumpPills
-                  rowId="people-row"
-                  items={YEARS.filter((y) =>
-                    allPeople.some((m) => m.year === y),
-                  ).map((y) => ({ key: String(y), label: yearLabel(y) }))}
-                />
               </div>
+            }
+            tools={
+              <JumpPills
+                rowId="people-row"
+                items={YEARS.filter((y) =>
+                  allPeople.some((m) => m.year === y),
+                ).map((y) => ({ key: String(y), label: yearLabel(y) }))}
+              />
             }
           >
             {YEARS.flatMap((y) =>
@@ -388,6 +390,14 @@ export default async function LandingPage() {
                 </a>
               ))}
             </div>
+            {CONTACT.address ? (
+              <p className="pub-addr">
+                <Icon name="pin" className="icon--sm" />
+                <span>
+                  <Thai>{CONTACT.address}</Thai>
+                </span>
+              </p>
+            ) : null}
           </div>
         </div>
       </section>

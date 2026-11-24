@@ -45,7 +45,12 @@ export function ProfileEditor({
 
   useEffect(() => {
     const el = dlg.current;
-    if (el && !el.open) el.showModal();
+    if (!el || el.open) return;
+    el.showModal();
+    // showModal โฟกัสปุ่มปิดซึ่งเป็นตัวแรก ย้ายไปช่องกรอกแรกแทน จะได้พิมพ์ต่อได้เลย
+    el.querySelector<HTMLElement>(
+      'input:not([type="file"]):not([type="hidden"]), select, textarea',
+    )?.focus();
   }, []);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) =>
@@ -147,7 +152,9 @@ export function ProfileEditor({
         <div className="dialog__body pe">
           <div className="pe__group">
             <h3 className="pe__group-title">หน้าโปรไฟล์สาธารณะ</h3>
-            <p className="field__help">ใครก็เปิดดูได้ ใส่เฉพาะที่อยากให้คนเห็น</p>
+            <p className="field__help">
+              บุคคลทั่วไปเปิดดูได้ ใส่เฉพาะข้อมูลที่ต้องการเปิดเผย
+            </p>
           </div>
 
           <div className="pe__photo">
@@ -180,7 +187,7 @@ export function ProfileEditor({
                 </button>
               ) : null}
               <span className="field__help">
-                รูปแนวตั้ง เห็นหน้าชัด ระบบย่อให้เองก่อนอัปโหลด
+                รูปแนวตั้ง เห็นหน้าชัด ระบบย่อรูปให้ก่อนอัปโหลด
               </span>
             </div>
             <input
@@ -231,7 +238,7 @@ export function ProfileEditor({
                     <button
                       type="button"
                       className="pe__tag-x"
-                      aria-label={`เอา ${s} ออก`}
+                      aria-label={`นำ ${s} ออก`}
                       onClick={() =>
                         set(
                           "specialties",
@@ -317,7 +324,7 @@ export function ProfileEditor({
                     type="url"
                     inputMode="url"
                     value={w.url}
-                    placeholder="ลิงก์ (ไม่ใส่ก็ได้)"
+                    placeholder="ลิงก์ (ไม่บังคับ)"
                     aria-label={`ลิงก์ของผลงานที่ ${i + 1}`}
                     onChange={(e) => setWork(i, { url: e.target.value })}
                   />
@@ -345,6 +352,15 @@ export function ProfileEditor({
             ) : null}
           </div>
 
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={d.showCertified}
+              onChange={(e) => set("showCertified", e.target.checked)}
+            />
+            แสดงทักษะที่กรรมการรับรองในหน้าสาธารณะ (แสดงเฉพาะชื่อเรื่องกับระดับ)
+          </label>
+
           <div className="form__row">
             <span className="form__label">ช่องทางติดต่อ</span>
             <div className="pe__links">
@@ -370,7 +386,7 @@ export function ProfileEditor({
 
           <div className="pe__group pe__group--lab">
             <h3 className="pe__group-title">ในแล็บ</h3>
-            <p className="field__help">เห็นเฉพาะคนที่ล็อกอิน</p>
+            <p className="field__help">เห็นเฉพาะสมาชิกที่เข้าสู่ระบบ</p>
           </div>
 
           <label className="form__row">

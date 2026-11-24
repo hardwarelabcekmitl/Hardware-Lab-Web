@@ -38,7 +38,7 @@ export function SignInButton() {
       </button>
       {failed ? (
         <p className="signin__error" role="alert">
-          เปิดหน้าล็อกอินของ Google ไม่ได้ ลองใหม่อีกครั้ง
+          เปิดหน้าเข้าสู่ระบบของ Google ไม่ได้ ลองใหม่อีกครั้ง
         </p>
       ) : null}
     </>

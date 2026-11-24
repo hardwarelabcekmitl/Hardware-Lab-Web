@@ -1,0 +1,618 @@
+import { cache } from "react";
+import type { Member as AuthMember } from "@/lib/auth";
+import type { Grade } from "@/lib/courses";
+import type { Level, Member, Skill } from "@/lib/data";
+import { getMember } from "@/lib/auth";
+import { SAMPLE_CERTIFIED, SAMPLE_PROFILE, pickDevMe } from "@/lib/dev-me";
+import type { Person } from "@/lib/landing";
+import { MOCKUP_LEAD_TRACK, mockupView, sampleOn } from "@/lib/sample-mode";
+import { skipAuth } from "@/lib/supabase/env";
+import { type LabEvent } from "@/lib/event-format";
+import type { Evidence } from "@/lib/evidence-format";
+import type { AdminMember } from "@/lib/members-admin";
+import type { Note } from "@/lib/notes";
+import type { Project } from "@/lib/project-format";
+import { getPublicData } from "@/lib/public-data";
+import type { SessionItem } from "@/lib/session-format";
+import type { SkillEvent } from "@/lib/skill-log";
+
+// ข้อมูลสมมติของหน้าหลังล็อกอิน ใช้เมื่อโหมดข้อมูลสมมติเปิด (lib/sample-mode.ts):
+// ในเครื่องด้วย HWLAB_SKIP_AUTH=1 หรือบนเว็บจริงเมื่อสมาชิกเปิด Mockup ที่หน้า /mockup
+//
+// ชื่อเล่นและรูปมาจากหน้าสาธารณะจริง แต่ระดับทักษะ รอบสอน ผลงาน เกรด งาน และปฏิทิน เป็นของสมมติทั้งหมด
+// สร้างจากชื่อด้วยสูตรคงที่ เปิดกี่ครั้งก็ได้ค่าเดิม แถบบนของเว็บบอกไว้ว่าเป็นโหมดตัวอย่าง
+// บันทึกอะไรไม่ได้ในโหมดนี้ ทุก server action ปฏิเสธด้วย mockupBlock()
+//
+// ตั้งค่าเพิ่มได้ใน .env.local (เฉพาะในเครื่อง):
+//   HWLAB_DEV_ROLE=committee (ค่าเริ่มต้น) | member | lead     บทบาทของ "ฉัน" (lead = หัวหน้าสาย Embedded)
+//   HWLAB_DEV_EMPTY=1                                        แล็บที่ยังไม่มีใครกรอกอะไร ใช้ตรวจหน้าจอตอนไม่มีข้อมูล
+//   HWLAB_DEV_SLUG=<slug ของการ์ด>                             ให้ "ฉัน" เป็นการ์ดไหน ไม่ตั้ง = คนแรกเมื่อเรียงชื่อ
+const HOUR = 3600e3;
+const DAY = 24 * HOUR;
+const hash = (t: string) =>
+  [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const iso = (t: number) => new Date(t).toISOString();
+// แล็บว่าง: ทุกอย่างที่สมาชิกต้องกรอกเองยังไม่มี
+export const sampleEmpty = process.env.HWLAB_DEV_EMPTY === "1";
+
+export const sampleWorld = cache(async () => {
+  const { people } = await getPublicData();
+  // ในเครื่อง: การ์ดที่ตั้งไว้หรือคนแรก  Mockup บนเว็บจริง: การ์ดของคนที่ล็อกอินอยู่
+  const member = skipAuth ? null : await getMember();
+  const me = skipAuth ? pickDevMe(people) : (member?.personSlug ?? null);
+  const others = [...people]
+    .sort((a, b) => a.nick.localeCompare(b.nick, "th"))
+    .map((p) => p.slug)
+    .filter((s) => s !== me);
+  return { me, others, userId: member?.userId ?? "dev" };
+});
+
+// โปรไฟล์สมมติของ "ฉัน" ถ้ายังไม่ได้เขียนโปรไฟล์จริง ใช้ในหน้าหลังล็อกอินเท่านั้น
+// (หน้าสาธารณะอ่านจาก cache ที่ใช้ร่วมกันทุกคน จึงไม่ใส่ของสมมติที่นั่น)
+export async function addSampleProfile<T extends Person>(
+  people: T[],
+): Promise<T[]> {
+  if (sampleEmpty || !(await sampleOn())) return people;
+  const { me } = await sampleWorld();
+  return people.map((p) =>
+    p.slug === me && !p.profile
+      ? { ...p, profile: SAMPLE_PROFILE, certified: SAMPLE_CERTIFIED }
+      : p,
+  );
+}
+
+export async function sampleMember(): Promise<AuthMember> {
+  // มุมที่เลือกในหน้า /mockup มาก่อนค่าใน .env.local เพื่อให้ลองสลับมุมในเครื่องได้
+  const role = (await mockupView()) ?? process.env.HWLAB_DEV_ROLE;
+  const { me } = await sampleWorld();
+  return {
+    userId: "dev",
+    studentId: "00000000",
+    email: "dev@kmitl.ac.th",
+    nickname: "ทดสอบ",
+    year: "3",
+    personSlug: me,
+    role: role === "member" || role === "lead" ? "member" : "committee",
+    leadTracks: role === "lead" ? [MOCKUP_LEAD_TRACK] : [],
+  };
+}
+
+// ระดับทักษะ สาย และเรื่องที่อยากเรียนของทุกคน คนราวหนึ่งในห้ายังไม่ได้เริ่ม
+export function applySampleSkills(members: Member[], skills: Skill[]) {
+  if (sampleEmpty) return;
+  const tracks = [
+    "embedded",
+    "pcb",
+    "iot",
+    "frontend",
+    "embedded",
+    "business-analyst",
+    "fpga",
+    "embedded",
+    null,
+    null,
+  ];
+  for (const m of members) {
+    const k = hash(m.id);
+    if (k % 5 === 0) continue;
+    const yr = Number(/\d/.exec(m.year)?.[0] ?? 5);
+    skills.forEach((s, i) => {
+      const r =
+        (hash(m.id + s.id) % 10) +
+        yr * 1.5 -
+        (s.group === "special" ? 5 : 0) -
+        i * 0.3;
+      const lv = r > 11 ? 3 : r > 7.5 ? 2 : r > 5 ? 1 : 0;
+      if (lv) m.skills[s.id] = lv as Level;
+    });
+    if (!Object.keys(m.skills).length && skills[0]) m.skills[skills[0].id] = 1;
+    m.track = tracks[k % tracks.length];
+    m.want = skills.filter((_, i) => (k + i) % 6 === 0).map((s) => s.id);
+    if (k % 3 === 0) m.consult = "ตัวอย่าง: ถามเรื่องบัดกรีและการอ่าน datasheet ได้";
+  }
+}
+
+export async function sampleSessions(now: number): Promise<SessionItem[]> {
+  if (sampleEmpty) return [];
+  const { me, others } = await sampleWorld();
+  const [a = "x", b = "x", c = "x"] = others;
+  // เวลา 13:00 ตามเวลาไทย ของวันที่ห่างจากวันนี้ตามจำนวนวันที่ระบุ
+  const at = (days: number) =>
+    iso(Math.floor((now + 7 * HOUR) / DAY) * DAY + days * DAY + 6 * HOUR);
+  return [
+    {
+      id: 1,
+      title: "บัดกรี header ให้สวยใน 1 ชั่วโมง (ตัวอย่าง)",
+      topic: "skill:solder",
+      detail: "เอาบอร์ดมาเอง แล็บมีหัวแร้งให้",
+      startsAt: at(-2),
+      minutes: 120,
+      place: "ห้องแล็บ",
+      seats: 6,
+      host: me ?? a,
+      status: "open",
+      people: [
+        { slug: a, attended: true },
+        { slug: b, attended: false },
+      ],
+    },
+    {
+      id: 2,
+      title: "เริ่ม STM32 ด้วย CubeIDE (ตัวอย่าง)",
+      topic: "skill:stm32",
+      detail: "ลงโปรแกรมมาก่อน",
+      startsAt: at(2),
+      minutes: 180,
+      place: "ออนไลน์",
+      seats: 10,
+      host: a,
+      status: "open",
+      people: me
+        ? [
+            { slug: me, attended: false },
+            { slug: c, attended: false },
+          ]
+        : [],
+    },
+    {
+      id: 3,
+      title: "อ่าน datasheet แบบเร็ว (ตัวอย่าง)",
+      topic: "skill:datasheet",
+      detail: "",
+      startsAt: at(5),
+      minutes: 90,
+      place: "ห้องแล็บ",
+      seats: 2,
+      host: b,
+      status: "open",
+      people: [
+        { slug: a, attended: false },
+        { slug: c, attended: false },
+      ],
+    },
+    {
+      id: 4,
+      title: "รอบที่ยกเลิก (ตัวอย่าง)",
+      topic: null,
+      detail: "",
+      startsAt: at(8),
+      minutes: 60,
+      place: "",
+      seats: 5,
+      host: a,
+      status: "cancelled",
+      people: [],
+    },
+  ];
+}
+
+export async function sampleEvidence(opts: {
+  prefix?: string;
+  person?: string;
+  status?: Evidence["status"];
+}): Promise<Evidence[]> {
+  if (sampleEmpty) return [];
+  const { me, others } = await sampleWorld();
+  const [a = "x", b = "x"] = others;
+  const t = iso(Date.now() - 2 * DAY);
+  const mine = me ?? a;
+  const all: Evidence[] = [
+    {
+      id: 1,
+      person: mine,
+      target: "track:embedded:c",
+      level: 2,
+      url: "https://github.com/example/c-lab",
+      note: "",
+      status: "approved",
+      reviewNote: "โค้ดอ่านง่าย",
+      reviewer: a,
+      createdAt: t,
+      reviewedAt: t,
+    },
+    {
+      id: 2,
+      person: mine,
+      target: "track:embedded:gpio",
+      level: 2,
+      url: "https://example.com/video",
+      note: "ไฟกระพริบตามปุ่ม",
+      status: "pending",
+      reviewNote: "",
+      reviewer: null,
+      createdAt: t,
+      reviewedAt: null,
+    },
+    {
+      id: 3,
+      person: mine,
+      target: "skill:solder",
+      level: 2,
+      url: "https://example.com/photo",
+      note: "",
+      status: "rejected",
+      reviewNote: "รอยบัดกรีขา 3 กับ 4 ติดกัน ลองใหม่",
+      reviewer: a,
+      createdAt: t,
+      reviewedAt: t,
+    },
+    {
+      id: 4,
+      person: a,
+      target: "skill:mcu",
+      level: 3,
+      url: "https://github.com/example/mcu",
+      note: "สอนน้องปี 2 มาแล้ว",
+      status: "pending",
+      reviewNote: "",
+      reviewer: null,
+      createdAt: t,
+      reviewedAt: null,
+    },
+    {
+      id: 5,
+      person: b,
+      target: "track:embedded:timer",
+      level: 2,
+      url: "https://github.com/example/pwm",
+      note: "",
+      status: "pending",
+      reviewNote: "",
+      reviewer: null,
+      createdAt: t,
+      reviewedAt: null,
+    },
+    {
+      id: 6,
+      person: b,
+      target: "track:pcb:sch",
+      level: 2,
+      url: "https://example.com/sch",
+      note: "",
+      status: "approved",
+      reviewNote: "",
+      reviewer: a,
+      createdAt: t,
+      reviewedAt: t,
+    },
+  ];
+  return all.filter(
+    (e) =>
+      (!opts.prefix || e.target.startsWith(opts.prefix)) &&
+      (!opts.person || e.person === opts.person) &&
+      (!opts.status || e.status === opts.status),
+  );
+}
+
+export async function sampleNotes(prefix: string): Promise<Note[]> {
+  if (sampleEmpty) return [];
+  const { me, others, userId } = await sampleWorld();
+  const [a = "x"] = others;
+  const { people } = await getPublicData();
+  const nick = (slug: string | null) =>
+    people.find((p) => p.slug === slug)?.nick ?? "สมาชิก";
+  const n = (
+    id: number,
+    target: string,
+    parent: number | null,
+    slug: string | null,
+    body: string,
+    minutesAgo: number,
+  ): Note => ({
+    id,
+    target,
+    parent_id: parent,
+    body,
+    author: slug === me ? userId : `sample-${slug}`,
+    author_slug: slug,
+    author_nick: nick(slug),
+    created_at: iso(Date.now() - minutesAgo * 60000),
+  });
+  const all = [
+    n(
+      1,
+      "lab:announce",
+      null,
+      a,
+      "เสาร์นี้ทำความสะอาดแล็บ 9 โมง ใครว่างมาช่วยกัน (ตัวอย่าง)",
+      3000,
+    ),
+    n(2, "lab:announce", 1, me, "ไปครับ", 2900),
+    n(
+      3,
+      "lab:announce",
+      null,
+      a,
+      "เปิดรับรายการอุปกรณ์ที่อยากให้แล็บซื้อ ส่งได้ที่ https://example.com ภายในสิ้นเดือน (ตัวอย่าง)",
+      200,
+    ),
+    n(
+      4,
+      "course:01076049",
+      null,
+      a,
+      "lab สำคัญมาก ลองดูคลิปนี้ก่อนเข้าเรียน https://example.com/watch (ตัวอย่าง)",
+      5000,
+    ),
+    n(
+      5,
+      "course:01076049",
+      null,
+      me,
+      "สอบกลางภาคเน้น timer กับ interrupt\nทำ lab 3 กับ 4 ให้เข้าใจ",
+      90,
+    ),
+    n(6, "course:01076049", 5, a, "สรุปของปีที่แล้ว https://example.com/notes", 60),
+    n(
+      7,
+      "basic:solder",
+      null,
+      a,
+      "คลิปสอนบัดกรีที่ดูแล้วเข้าใจ https://example.com/solder (ตัวอย่าง)",
+      400,
+    ),
+    n(
+      8,
+      "track:embedded:gpio",
+      null,
+      a,
+      "เริ่มจากไฟกระพริบก่อน แล้วค่อยต่อปุ่ม (ตัวอย่าง)",
+      300,
+    ),
+    n(9, "project:1", null, me, "นัดคุยขอบเขตงานวันพุธ (ตัวอย่าง)", 500),
+  ];
+  return all.filter((x) => x.target.startsWith(prefix));
+}
+
+const GRADE_POOL: Grade[] = [
+  "A",
+  "B+",
+  "B",
+  "B",
+  "C+",
+  "C",
+  "C",
+  "D+",
+  "F",
+  "A",
+];
+export const sampleMyGrades = (): Record<string, Grade> =>
+  sampleEmpty
+    ? {}
+    : {
+        "01076107": "C",
+        "01076108": "B",
+        "01076101": "C",
+        "01076112": "B",
+        "01076113": "B",
+        "01076103": "B+",
+      };
+export async function sampleAllGrades(): Promise<
+  Record<string, Record<string, Grade>>
+> {
+  if (sampleEmpty) return {};
+  const { others } = await sampleWorld();
+  const out: Record<string, Record<string, Grade>> = {};
+  others.slice(0, 24).forEach((slug, i) => {
+    out[slug] = {
+      "01076107": GRADE_POOL[i % 10],
+      "01076108": GRADE_POOL[(i * 3) % 10],
+      "01076112": GRADE_POOL[(i * 7) % 10],
+    };
+  });
+  return out;
+}
+
+export async function sampleAdminMembers(): Promise<AdminMember[]> {
+  const { people } = await getPublicData();
+  const { me } = await sampleWorld();
+  const list: AdminMember[] = [...people]
+    .sort((a, b) => a.nick.localeCompare(b.nick, "th"))
+    .slice(0, 12)
+    .map((p, i) => ({
+      studentId: String(10000000 + i).replace(/^1/, "0"),
+      email: `${String(10000000 + i).replace(/^1/, "0")}@kmitl.ac.th`,
+      nickname: p.nick,
+      year: String(p.year),
+      role: p.slug === me || i === 3 ? "committee" : "member",
+      slug: p.slug,
+      labs: p.labs,
+      isPublic: i !== 5,
+      leadTracks: i === 4 ? ["embedded", "iot"] : [],
+    }));
+  list.push({
+    studentId: "00000099",
+    email: "00000099@kmitl.ac.th",
+    nickname: "ตัวอย่างไม่มีการ์ด",
+    year: "1",
+    role: "member",
+    slug: null,
+    labs: ["hardware"],
+    isPublic: false,
+    leadTracks: [],
+  });
+  return list;
+}
+
+export async function sampleLeads(): Promise<Record<string, string[]>> {
+  if (sampleEmpty) return {};
+  const { me, others } = await sampleWorld();
+  const out: Record<string, string[]> = {
+    iot: others.slice(1, 2),
+    pcb: others.slice(2, 3),
+  };
+  out.embedded =
+    process.env.HWLAB_DEV_ROLE === "lead" && me ? [me] : others.slice(0, 1);
+  return out;
+}
+
+export function sampleSkillLog(now: number): SkillEvent[] {
+  if (sampleEmpty) return [];
+  const out: SkillEvent[] = [];
+  for (let w = 0; w < 12; w++) {
+    const n = [0, 2, 5, 3, 0, 8, 12, 6, 4, 9, 14, 7][w];
+    for (let i = 0; i < n; i++) {
+      const k = hash(`${w}-${i}`);
+      out.push({
+        level: (k % 3) + 1,
+        prev: k % 3,
+        source: k % 5 === 0 ? "review" : k % 3 === 0 ? "session" : "self",
+        at: iso(now - (11 - w) * 7 * DAY - (k % 5) * HOUR),
+      });
+    }
+  }
+  return out;
+}
+
+export function sampleEvents(from: number, to: number): LabEvent[] {
+  if (sampleEmpty) return [];
+  const now = Date.now();
+  const day = (d: number, h = 9) =>
+    iso(Math.floor((now + d * DAY) / DAY) * DAY + (h - 7) * HOUR);
+  const all: LabEvent[] = [
+    {
+      id: 1,
+      title: "ประชุมกรรมการแล็บ (ตัวอย่าง)",
+      kind: "meeting",
+      startsAt: day(2, 17),
+      endsAt: day(2, 18),
+      allDay: false,
+      place: "ห้องแล็บ",
+      detail: "วาระ: แผนเทอมหน้า",
+    },
+    {
+      id: 2,
+      title: "ปิดแล็บช่วงสอบ (ตัวอย่าง)",
+      kind: "closed",
+      startsAt: day(6, 7),
+      endsAt: day(9, 7),
+      allDay: true,
+      place: "",
+      detail: "",
+    },
+    {
+      id: 3,
+      title: "วันสุดท้ายส่งชื่อทีมแข่ง (ตัวอย่าง)",
+      kind: "deadline",
+      startsAt: day(4, 23),
+      endsAt: null,
+      allDay: false,
+      place: "",
+      detail: "ส่งชื่อทีมและหัวข้อ",
+    },
+    {
+      id: 4,
+      title: "ทำความสะอาดแล็บ (ตัวอย่าง)",
+      kind: "activity",
+      startsAt: day(-3, 9),
+      endsAt: day(-3, 12),
+      allDay: false,
+      place: "ห้องแล็บ",
+      detail: "",
+    },
+    {
+      id: 5,
+      title: "Hardware Training (ตัวอย่าง)",
+      kind: "activity",
+      startsAt: day(15, 9),
+      endsAt: day(16, 16),
+      allDay: false,
+      place: "ห้องแล็บ",
+      detail: "",
+    },
+  ];
+  return all
+    .filter(
+      (e) =>
+        new Date(e.startsAt).getTime() < to &&
+        new Date(e.endsAt ?? e.startsAt).getTime() >= from,
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
+export async function sampleProjects(): Promise<Project[]> {
+  if (sampleEmpty) return [];
+  const { me, others } = await sampleWorld();
+  const [a = "x", b = "x", c = "x", d = "x"] = others;
+  const t = iso(Date.now() - DAY);
+  const due = (days: number) => iso(Date.now() + days * DAY).slice(0, 10);
+  return [
+    {
+      id: 1,
+      title: "บอร์ดวัดคุณภาพอากาศให้ห้องเรียน (ตัวอย่าง)",
+      kind: "client",
+      status: "doing",
+      summary: "ออกแบบบอร์ดเซนเซอร์ PM2.5 พร้อมจอแสดงผล 5 ชุด",
+      detail: "ขอบเขต: วงจร PCB และ firmware ส่งมอบพร้อมคู่มือ",
+      partner: "ภาควิชา (ตัวอย่าง)",
+      lead: me ?? a,
+      due: due(20),
+      links: [{ label: "ไฟล์ออกแบบ", url: "https://example.com/files" }],
+      people: [
+        { slug: a, role: "PCB" },
+        { slug: b, role: "Firmware" },
+      ],
+      updatedAt: t,
+    },
+    {
+      id: 2,
+      title: "ทีมแข่งหุ่นยนต์เดินตามเส้น (ตัวอย่าง)",
+      kind: "competition",
+      status: "idea",
+      summary: "รวมทีม 3 ถึง 4 คน ลงแข่งรายการต้นปีหน้า",
+      detail: "",
+      partner: "",
+      lead: a,
+      due: null,
+      links: [],
+      people: [{ slug: c, role: "" }],
+      updatedAt: t,
+    },
+    {
+      id: 3,
+      title: "จัดระเบียบตู้อุปกรณ์และทำรายการ (ตัวอย่าง)",
+      kind: "internal",
+      status: "idea",
+      summary: "นับของทั้งแล็บ ติดป้าย และทำรายการในเว็บ",
+      detail: "",
+      partner: "",
+      lead: b,
+      due: due(40),
+      links: [],
+      people: [],
+      updatedAt: t,
+    },
+    {
+      id: 4,
+      title: "Hardware Training 2026 (ตัวอย่าง)",
+      kind: "activity",
+      status: "done",
+      summary: "สอนพื้นฐานให้สมาชิกใหม่ 2 วัน",
+      detail: "",
+      partner: "",
+      lead: c,
+      due: null,
+      links: [],
+      people: [
+        { slug: a, role: "วิทยากร" },
+        { slug: d, role: "วิทยากร" },
+        ...(me ? [{ slug: me, role: "ประสานงาน" }] : []),
+      ],
+      updatedAt: t,
+    },
+    {
+      id: 5,
+      title: "ระบบจองเครื่องพิมพ์สามมิติ (ตัวอย่าง)",
+      kind: "internal",
+      status: "dropped",
+      summary: "พักไว้ รอเครื่องใหม่",
+      detail: "",
+      partner: "",
+      lead: d,
+      due: null,
+      links: [],
+      people: [],
+      updatedAt: t,
+    },
+  ];
+}

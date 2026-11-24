@@ -30,6 +30,7 @@ export function SkillMapView({
   viewer,
   mine = [],
   canSubmit = false,
+  preview = false,
 }: {
   map: SkillMap;
   basicsDone: number;
@@ -39,6 +40,7 @@ export function SkillMapView({
   viewer: Viewer;
   mine?: Evidence[]; // ผลงานของฉันในสายนี้ (ตาราง skill_evidence)
   canSubmit?: boolean;
+  preview?: boolean; // ตัวอย่างในหน้าแก้แผนที่: ไม่แสดงส่วนส่งผลงานและห้องคุย
 }) {
   // หัวข้อที่กรรมการรับรองแล้ว และหัวข้อที่ส่งแล้วรอตรวจ
   const mark = (id: string) => {
@@ -307,7 +309,7 @@ export function SkillMapView({
                 <p className="smap__note">เป็นปลายทางของสายนี้</p>
               )}
             </div>
-            {node.id !== ROOT_ID ? (
+            {node.id !== ROOT_ID && !preview ? (
               <div className="smap__block smap__block--notes">
                 <h4 className="smap__h">ผลงานของฉัน</h4>
                 <EvidenceBox
@@ -320,7 +322,7 @@ export function SkillMapView({
                 />
               </div>
             ) : null}
-            {node.id !== ROOT_ID ? (
+            {node.id !== ROOT_ID && !preview ? (
               <div className="smap__block smap__block--notes">
                 <h4 className="smap__h">ห้องคุย</h4>
                 <NotesThread
@@ -346,7 +348,7 @@ export function SkillMapView({
           <>
             <h3 className="smap__title">ควรเรียนอะไรก่อน</h3>
             <p className="smap__note">
-              กดหัวข้อในแผนที่ เพื่อดูว่าต้องรู้อะไรก่อน และต่อยอดไปเรื่องไหนได้
+              เลือกหัวข้อในแผนที่ เพื่อดูว่าต้องรู้อะไรก่อน และต่อยอดไปเรื่องใดได้
             </p>
             <ul className="smap__legend">
               <li>
@@ -361,14 +363,18 @@ export function SkillMapView({
                 <span className="smap__key smap__key--after" />
                 ต่อยอดไปได้
               </li>
-              <li>
-                <span className="smap__key smap__key--done" />
-                กรรมการรับรองแล้ว
-              </li>
-              <li>
-                <span className="smap__key smap__key--wait" />
-                ส่งผลงานแล้ว รอตรวจ
-              </li>
+              {preview ? null : (
+                <>
+                  <li>
+                    <span className="smap__key smap__key--done" />
+                    กรรมการรับรองแล้ว
+                  </li>
+                  <li>
+                    <span className="smap__key smap__key--wait" />
+                    ส่งผลงานแล้ว รอตรวจ
+                  </li>
+                </>
+              )}
             </ul>
           </>
         )}

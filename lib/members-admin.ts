@@ -1,0 +1,57 @@
+import type { Lab } from "@/lib/landing";
+import { sampleOn } from "@/lib/sample-mode";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { hasSupabase } from "@/lib/supabase/env";
+import { sampleAdminMembers } from "@/lib/dev-sample";
+
+// รายชื่อสมาชิกทั้งหมดสำหรับหน้าจัดการของกรรมการ ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
+// มีรหัสนักศึกษาและอีเมล กฎของตาราง members ให้อ่านทุกแถวได้เฉพาะกรรมการ ห้ามส่งข้อมูลนี้ไปหน้าของสมาชิกทั่วไป
+export type AdminMember = {
+  studentId: string;
+  email: string;
+  nickname: string;
+  year: string; // '1' ถึง '4' หรือ 'grad'
+  role: "member" | "committee";
+  slug: string | null; // การ์ดของคนนี้ ไม่มี = ล็อกอินได้แต่ยังไม่มีโปรไฟล์
+  labs: Lab[];
+  isPublic: boolean;
+  leadTracks: string[]; // สายที่เป็นหัวหน้าสาย
+};
+
+export async function getAdminMembers(): Promise<{
+  items: AdminMember[];
+  error?: string;
+}> {
+  if (await sampleOn()) return { items: await sampleAdminMembers() };
+  if (!hasSupabase) return { items: [] };
+  const supabase = await createSupabaseServer();
+  const [m, p] = await Promise.all([
+    supabase.from("members").select("*").order("year").order("nickname"),
+    // left_at มาจาก 0011 ถ้ายังไม่ได้รันจะ error
+    supabase.from("people").select("slug, labs, is_public, left_at"),
+  ]);
+  const error = m.error ?? p.error;
+  if (error) {
+    console.warn("[members-admin] อ่านไม่ได้ (รัน 0011 แล้วหรือยัง):", error.message);
+    return { items: [], error: error.message };
+  }
+  const cards = new Map((p.data ?? []).map((r) => [r.slug as string, r]));
+  return {
+    items: (m.data ?? []).map((r) => {
+      const card = r.person_slug ? cards.get(r.person_slug) : undefined;
+      return {
+        studentId: r.student_id,
+        email: r.email,
+        nickname: r.nickname,
+        year: r.year,
+        role: r.role === "committee" ? "committee" : "member",
+        slug: r.person_slug,
+        labs: ((card?.labs as string[] | undefined) ?? ["hardware"]).filter(
+          (l): l is Lab => l === "hardware" || l === "smc",
+        ),
+        isPublic: card ? Boolean(card.is_public) : false,
+        leadTracks: Array.isArray(r.lead_tracks) ? r.lead_tracks : [],
+      };
+    }),
+  };
+}

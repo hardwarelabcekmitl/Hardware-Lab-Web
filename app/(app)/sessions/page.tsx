@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCatalog } from "@/lib/catalog-server";
 import { getMember } from "@/lib/auth";
 import { gapRows } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
@@ -15,7 +16,7 @@ export default async function SessionsPage() {
     getSessions(),
   ]);
   // เรื่องที่ควรเปิดรอบ = มีคนอยากเรียน และมีคนในแล็บสอนได้อย่างน้อยหนึ่งคน
-  const ready = gapRows(members)
+  const ready = gapRows((await getCatalog()).skills, members)
     .filter((r) => r.teach > 0)
     .slice(0, 6);
   return (

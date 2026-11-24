@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { reviewEvidence } from "@/app/(app)/evidence-actions";
+import { useCatalog } from "@/components/catalog";
 import { useRoster } from "@/components/roster";
 import { Avatar, CardHead } from "@/components/ui";
 import {
@@ -34,7 +35,7 @@ export function ReviewsClient({
           <div>
             <h1>ตรวจผลงาน</h1>
             <p className="lede">
-              เปิดลิงก์ดูผลงาน เทียบกับวิธีตรวจของทักษะนั้น แล้วให้ผ่านหรือบอกว่าต้องทำอะไรเพิ่ม
+              เปิดลิงก์ดูผลงาน เทียบกับวิธีตรวจของทักษะนั้น แล้วให้ผ่านหรือแจ้งว่าต้องทำอะไรเพิ่ม
             </p>
           </div>
         </div>
@@ -77,6 +78,7 @@ export function ReviewsClient({
 function ReviewRow({ e, own }: { e: Evidence; own: boolean }) {
   const router = useRouter();
   const { members } = useRoster();
+  const catalog = useCatalog();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -103,7 +105,9 @@ function ReviewRow({ e, own }: { e: Evidence; own: boolean }) {
       </div>
       <div className="rv__main">
         <p className="rv__target">
-          <Link href={targetHref(e.target)}>{targetLabel(e.target)}</Link>
+          <Link href={targetHref(e.target)}>
+            {targetLabel(catalog, e.target)}
+          </Link>
           <span className="rv__level">ขอระดับ{EVIDENCE_LEVEL[e.level]}</span>
           {e.status !== "pending" ? (
             <span className={`ev__status ev__status--${e.status}`}>
@@ -122,7 +126,7 @@ function ReviewRow({ e, own }: { e: Evidence; own: boolean }) {
         {e.note ? <p className="rv__note">{e.note}</p> : null}
         {e.status === "pending" ? (
           own ? (
-            <p className="hint">ผลงานของคุณเอง ให้กรรมการคนอื่นตรวจ</p>
+            <p className="hint">ผลงานของคุณเอง ต้องให้กรรมการคนอื่นตรวจ</p>
           ) : (
             <div className="rv__decide">
               <textarea
@@ -130,8 +134,8 @@ function ReviewRow({ e, own }: { e: Evidence; own: boolean }) {
                 rows={2}
                 maxLength={600}
                 value={note}
-                placeholder="ความเห็นถึงเจ้าของ (ถ้าไม่ผ่านต้องเขียน)"
-                aria-label="ความเห็นถึงเจ้าของ"
+                placeholder="ความเห็นถึงเจ้าของผลงาน (ต้องเขียนถ้าไม่ผ่าน)"
+                aria-label="ความเห็นถึงเจ้าของผลงาน"
                 onChange={(x) => setNote(x.target.value)}
               />
               {error ? (

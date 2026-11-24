@@ -156,7 +156,7 @@ export function EvidenceBox({
             rows={2}
             maxLength={600}
             value={note}
-            placeholder="ทำอะไร ใช้อะไร อยากให้กรรมการดูตรงไหน"
+            placeholder="ทำอะไร ใช้อะไร ต้องการให้กรรมการดูส่วนใด"
             aria-label="อธิบายผลงาน"
             onChange={(e) => setNote(e.target.value)}
           />

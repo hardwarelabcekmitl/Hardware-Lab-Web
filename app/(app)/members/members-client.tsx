@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useCatalog } from "@/components/catalog";
 import { Icon } from "@/components/icons";
 import {
   Avatar,
@@ -12,16 +13,10 @@ import {
   SkillChips,
 } from "@/components/ui";
 import { useRoster } from "@/components/roster";
+import { TRACK_GROUPS, TRACK_UNSURE, YEARS, type Member } from "@/lib/data";
 import {
-  SKILLS,
-  TRACK_GROUPS,
-  TRACK_UNSURE,
-  YEARS,
-  type Member,
-} from "@/lib/data";
-import {
-  BASICS,
-  SPECIALS,
+  basicsOf,
+  specialsOf,
   basicsDone,
   byNick,
   gapRows,
@@ -58,6 +53,9 @@ const matchesRel = (m: Member, skill: string, rel: Rel) =>
 
 export function MembersClient({ initial }: { initial: Filters }) {
   const { members, meId } = useRoster();
+  const { skills } = useCatalog();
+  const BASICS = basicsOf(skills);
+  const SPECIALS = specialsOf(skills);
   const [f, setF] = useState<Filters>(initial);
   const set = (patch: Partial<Filters>) =>
     setF((prev) => ({ ...prev, ...patch }));
@@ -77,9 +75,9 @@ export function MembersClient({ initial }: { initial: Filters }) {
         const hay = [
           m.nick,
           trackName(m.track),
-          ...SKILLS.filter(
-            (s) => level(m, s.id) >= 2 || m.want.includes(s.id),
-          ).map((s) => s.name),
+          ...skills
+            .filter((s) => level(m, s.id) >= 2 || m.want.includes(s.id))
+            .map((s) => s.name),
         ]
           .join(" ")
           .toLowerCase();
@@ -250,7 +248,7 @@ export function MembersClient({ initial }: { initial: Filters }) {
                       <span className="visually-hidden">สอนได้</span>
                     </span>
                     <SkillChips
-                      list={teaches(m)}
+                      list={teaches(skills, m)}
                       kind="teach"
                       first={f.skill}
                       member={m}
@@ -262,14 +260,14 @@ export function MembersClient({ initial }: { initial: Filters }) {
                       <span className="visually-hidden">อยากเรียน</span>
                     </span>
                     <SkillChips
-                      list={wants(m)}
+                      list={wants(skills, m)}
                       kind="want"
                       first={f.skill}
                       member={m}
                     />
                   </td>
                   <td className="cell-basics">
-                    <Ring n={basicsDone(m)} total={BASICS.length} />
+                    <Ring n={basicsDone(skills, m)} total={BASICS.length} />
                   </td>
                 </tr>
               ))}
@@ -277,8 +275,8 @@ export function MembersClient({ initial }: { initial: Filters }) {
           </table>
         ) : (
           <div className="empty">
-            <h3>ไม่เจอใครตรงกับที่กรองไว้</h3>
-            <p>ลองเอาตัวกรองออกบางตัว</p>
+            <h3>ไม่พบสมาชิกที่ตรงกับตัวกรอง</h3>
+            <p>ลองนำตัวกรองบางตัวออก</p>
             <button className="btn" type="button" onClick={() => setF(EMPTY)}>
               ล้างตัวกรอง
             </button>
@@ -291,11 +289,11 @@ export function MembersClient({ initial }: { initial: Filters }) {
       </section>
 
       <aside className="card side" aria-labelledby="gap-title">
-        <CardHead title="เรื่องที่คนอยากเรียน" id="gap-title">
+        <CardHead title="เรื่องที่สมาชิกอยากเรียน" id="gap-title">
           <GapLegend />
         </CardHead>
         <GapList
-          rows={gapRows(members)}
+          rows={gapRows(skills, members)}
           onPick={(skill) => set({ skill, rel: "want" })}
         />
       </aside>

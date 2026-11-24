@@ -1,5 +1,4 @@
 import {
-  SKILLS,
   TRACK_GROUPS,
   TRACK_UNSURE,
   type Level,
@@ -7,13 +6,17 @@ import {
   type Skill,
 } from "./data";
 
-export const BASICS = SKILLS.filter((s) => s.group === "basic");
-export const SPECIALS = SKILLS.filter((s) => s.group === "special");
+// ทุกฟังก์ชันที่ใช้รายการทักษะ รับ skills จาก catalog เป็นตัวแรก (รายการแก้จากหน้าเว็บได้ จึงไม่มีค่าคงที่ในไฟล์นี้)
+export const basicsOf = (skills: Skill[]) =>
+  skills.filter((s) => s.group === "basic");
+export const specialsOf = (skills: Skill[]) =>
+  skills.filter((s) => s.group === "special");
 export const ALL_TRACKS = TRACK_GROUPS.flatMap((g) =>
   g.tracks.map((t) => ({ ...t, group: g.name })),
 );
 
-export const skillById = (id: string) => SKILLS.find((s) => s.id === id);
+export const skillById = (skills: Skill[], id: string) =>
+  skills.find((s) => s.id === id);
 export const memberById = (members: Member[], id: string) =>
   members.find((m) => m.id === id);
 export const trackById = (id: string | null) =>
@@ -22,12 +25,14 @@ export const trackName = (id: string | null) =>
   trackById(id)?.name ?? TRACK_UNSURE;
 
 export const level = (m: Member, id: string): Level => m.skills[id] ?? 0;
-export const teaches = (m: Member) =>
-  SKILLS.filter((s) => level(m, s.id) === 3);
-export const wants = (m: Member) =>
-  m.want.map(skillById).filter((s): s is Skill => Boolean(s));
-export const basicsDone = (m: Member) =>
-  BASICS.filter((s) => level(m, s.id) >= 2).length;
+export const teaches = (skills: Skill[], m: Member) =>
+  skills.filter((s) => level(m, s.id) === 3);
+export const wants = (skills: Skill[], m: Member) =>
+  m.want
+    .map((id) => skillById(skills, id))
+    .filter((s): s is Skill => Boolean(s));
+export const basicsDone = (skills: Skill[], m: Member) =>
+  basicsOf(skills).filter((s) => level(m, s.id) >= 2).length;
 export const byNick = (a: Member, b: Member) =>
   a.nick.localeCompare(b.nick, "th");
 
@@ -37,11 +42,12 @@ export const initial = (nick: string) =>
 
 export type GapRow = { skill: Skill; want: number; teach: number };
 // คนอยากเรียนเทียบกับคนสอนได้ ต่อทักษะ เรียงจากเรื่องที่ขาดคนสอนมากสุด
-export const gapRows = (members: Member[]): GapRow[] =>
-  SKILLS.map((skill) => ({
-    skill,
-    want: members.filter((m) => m.want.includes(skill.id)).length,
-    teach: members.filter((m) => level(m, skill.id) === 3).length,
-  }))
+export const gapRows = (skills: Skill[], members: Member[]): GapRow[] =>
+  skills
+    .map((skill) => ({
+      skill,
+      want: members.filter((m) => m.want.includes(skill.id)).length,
+      teach: members.filter((m) => level(m, skill.id) === 3).length,
+    }))
     .filter((r) => r.want > 0)
     .sort((a, b) => b.want - b.teach - (a.want - a.teach) || b.want - a.want);

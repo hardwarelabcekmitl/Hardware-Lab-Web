@@ -179,12 +179,16 @@ export function NotesThread({
   viewer,
   channel,
   compact,
+  canPost = true,
+  intro = "วางลิงก์แหล่งเรียนรู้ เล่าประสบการณ์ หรือถามรุ่นพี่ได้ สมาชิกทุกคนเห็นข้อความและชื่อผู้ส่ง",
 }: {
   target: string;
   notes: Note[];
   viewer: Viewer;
   channel: string;
   compact?: boolean;
+  canPost?: boolean; // false = ตั้งโพสต์ใหม่ไม่ได้ แต่ยังตอบในเธรดได้ (ใช้กับประกาศ ซึ่งตั้งได้เฉพาะกรรมการ)
+  intro?: string;
 }) {
   const router = useRouter();
   const { members, meId } = useRoster();
@@ -283,7 +287,7 @@ export function NotesThread({
               onClick={() => remove(n.id)}
               disabled={pending}
             >
-              ลบเลย
+              ยืนยันลบ
             </button>
           ) : (
             <button
@@ -304,10 +308,7 @@ export function NotesThread({
     <div className={compact ? "chat chat--compact" : "chat"}>
       <ol className="chat__feed" ref={feed}>
         <li className="chat__start">
-          <p className="chat__start-title">{channel}</p>
-          <p className="chat__start-text">
-            แปะลิงก์แหล่งเรียนรู้ เล่าประสบการณ์ หรือถามรุ่นพี่ได้ ทุกคนในแล็บเห็นข้อความและชื่อคนส่ง
-          </p>
+          <p className="chat__start-text">{intro}</p>
         </li>
         {posts.map((n, i) => {
           const prev = posts[i - 1];
@@ -415,14 +416,18 @@ export function NotesThread({
           {error}
         </p>
       ) : null}
-      <Composer
-        placeholder={`ส่งข้อความใน ${channel}`}
-        onSend={(t) => send(t, null)}
-        pending={pending}
-      />
-      <p className="chat__hint">
-        Enter เพื่อส่ง Shift+Enter ขึ้นบรรทัดใหม่ แปะลิงก์ในข้อความได้เลย
-      </p>
+      {canPost ? (
+        <>
+          <Composer
+            placeholder={`ส่งข้อความใน ${channel}`}
+            onSend={(t) => send(t, null)}
+            pending={pending}
+          />
+          <p className="chat__hint">
+            Enter เพื่อส่ง Shift+Enter ขึ้นบรรทัดใหม่ วางลิงก์ในข้อความได้
+          </p>
+        </>
+      ) : null}
     </div>
   );
 }

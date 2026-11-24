@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { getCatalog } from "@/lib/catalog-server";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead, LevelPill, Ring, Stub } from "@/components/ui";
-import { BASICS, basicsDone, level } from "@/lib/derive";
+import { basicsOf, basicsDone, level } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 import { courseName } from "@/lib/courses";
 import { NotesThread } from "@/components/notes-thread";
@@ -25,6 +26,8 @@ export default async function BasicsPage() {
       getMyGrades(),
       getEvidence({ prefix: "skill:" }),
     ]);
+  const { skills } = await getCatalog();
+  const BASICS = basicsOf(skills);
   const mine = meId ? evidence.items.filter((e) => e.person === meId) : [];
   const notes = groupByTarget(allNotes);
   const viewer = {
@@ -40,10 +43,16 @@ export default async function BasicsPage() {
           <div className="hero__id">
             <div>
               <h1>พื้นฐาน</h1>
-              <p className="lede">เรื่องที่ทุกคนในแล็บควรทำได้เอง ก่อนไปต่อสายที่สนใจ</p>
+              <p className="lede">
+                เรื่องที่สมาชิกทุกคนควรทำได้เอง ก่อนเรียนต่อในสายที่สนใจ
+              </p>
             </div>
           </div>
-          <Ring n={basicsDone(user)} total={BASICS.length} label="ของฉัน" />
+          <Ring
+            n={basicsDone(skills, user)}
+            total={BASICS.length}
+            label="ของฉัน"
+          />
           {user.id ? (
             <Link
               className="btn btn--primary"

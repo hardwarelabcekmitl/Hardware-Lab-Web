@@ -19,7 +19,7 @@ type Props = { params: Promise<{ code: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const c = courseByCode(code);
-  return { title: c ? courseName(c) : "ไม่เจอวิชา" };
+  return { title: c ? courseName(c) : "ไม่พบวิชา" };
 }
 
 // วิชาหนึ่งวิชา: อยู่หลักสูตรไหน ปีไหน ลิงก์แหล่งเรียนรู้และความเห็นของรุ่นพี่ และ (กรรมการ) ใครได้เกรดเท่าไร
@@ -30,7 +30,7 @@ export default async function CoursePage({ params }: Props) {
     return (
       <section className="card stack--full">
         <div className="empty">
-          <h3>ไม่เจอวิชานี้</h3>
+          <h3>ไม่พบวิชานี้</h3>
           <p>รหัสวิชาอาจไม่อยู่ในหลักสูตรทั้งสามเล่ม</p>
           <Link className="btn" href="/courses">
             กลับไปรายวิชา

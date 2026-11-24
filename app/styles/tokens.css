@@ -56,6 +56,11 @@
   --color-error: oklch(49% 0.183 27);
   --color-success: oklch(45% 0.11 155);
   --color-success-soft: oklch(94.5% 0.035 155); /* พื้นของหัวข้อที่กรรมการรับรองแล้ว */
+  /* Charts: four steps of the brand hue for the skill levels, dark = more able. White text passes 4.5:1 on steps 2 and 3. */
+  --color-lv-0: oklch(91% 0.02 257); /* ยังไม่เคยทำ */
+  --color-lv-1: oklch(80% 0.07 257); /* กำลังเรียน */
+  --color-lv-2: oklch(54% 0.14 257); /* ทำได้เอง */
+  --color-lv-3: oklch(33% 0.12 257); /* สอนได้ */
   --color-focus: oklch(52% 0.2 257);
   --color-backdrop: oklch(25% 0.05 257 / 0.45);
   --shadow-card:

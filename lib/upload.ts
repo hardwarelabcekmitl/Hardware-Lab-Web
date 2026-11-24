@@ -30,6 +30,9 @@ export async function uploadImage(
   folder: string,
   maxSide = 1920,
 ): Promise<string> {
+  // โหมด Mockup (lib/sample-mode.ts) บันทึกอะไรไม่ได้ จึงไม่อัปโหลดรูปขึ้นที่เก็บจริง
+  if (document.cookie.includes("hwlab-mockup=1"))
+    throw new Error("ตอนนี้เป็นโหมด Mockup อัปโหลดรูปไม่ได้");
   const blob = await shrink(file, maxSide);
   const ext = blob.type === "image/webp" ? "webp" : "jpg";
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;

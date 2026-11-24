@@ -55,7 +55,6 @@ export async function PubShell({
                 {l.label}
               </Link>
             ))}
-            <Link href="/privacy">ความเป็นส่วนตัว</Link>
             <Link href="/login">เข้าสู่ระบบ</Link>
           </nav>
         </div>

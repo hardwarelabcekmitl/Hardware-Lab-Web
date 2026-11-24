@@ -1,10 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getMember } from "@/lib/auth";
-import { SKILLS } from "@/lib/data";
+import { mockupBlock } from "@/lib/sample-mode";
+import { revalidatePath, updateTag } from "next/cache";
+import { getMember, isReviewer } from "@/lib/auth";
+import type { Catalog } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-server";
 import { dbMessage } from "@/lib/db-error";
-import { SKILL_MAPS } from "@/lib/roadmaps";
+import { PUBLIC_DATA_TAG } from "@/lib/public-data";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // ส่ง ถอน และตรวจผลงานที่ใช้ประเมินระดับทักษะ (ตาราง skill_evidence ใน 0010)
@@ -23,16 +25,18 @@ const refresh = () => {
   revalidatePath("/basics");
   revalidatePath("/years");
   revalidatePath("/admin/reviews");
+  // ทักษะที่รับรองแล้วแสดงในหน้าโปรไฟล์สาธารณะ
+  updateTag(PUBLIC_DATA_TAG);
 };
 
 // เรื่องที่ส่งได้ต้องมีจริงในรายการทักษะหรือในแผนที่ของสาย
-function validTarget(target: string) {
+function validTarget(catalog: Catalog, target: string) {
   const [kind, a, b] = target.split(":");
   if (kind === "skill")
-    return SKILLS.some((s) => s.id === a) && b === undefined;
+    return catalog.skills.some((s) => s.id === a) && b === undefined;
   if (kind === "track")
     return Boolean(
-      SKILL_MAPS[a]?.nodes.some((n) => n.id === b && n.id !== "basics"),
+      catalog.maps[a]?.nodes.some((n) => n.id === b && n.id !== "basics"),
     );
   return false;
 }
@@ -43,9 +47,12 @@ export async function submitEvidence(input: {
   url: string;
   note: string;
 }): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
-  if (!validTarget(String(input.target))) return { error: "ไม่รู้ว่าส่งให้เรื่องไหน" };
+  if (!validTarget(await getCatalog(), String(input.target)))
+    return { error: "ไม่พบเรื่องที่จะส่งผลงาน" };
   const level = input.level === 3 ? 3 : 2;
   let url: string;
   try {
@@ -71,6 +78,8 @@ export async function submitEvidence(input: {
 }
 
 export async function withdrawEvidence(id: number): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();
@@ -90,10 +99,15 @@ export async function reviewEvidence(
   approve: boolean,
   note: string,
 ): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
-  if (member?.role !== "committee") return { error: "ตรวจได้เฉพาะกรรมการ" };
+  // ฐานข้อมูลตรวจอีกชั้นว่าหัวข้อนี้อยู่ในสายที่คนนี้ดูแลหรือไม่ (review_evidence ใน 0012)
+  if (!isReviewer(member)) return { error: "ตรวจได้เฉพาะกรรมการหรือหัวหน้าสาย" };
   if (!approve && !String(note ?? "").trim())
-    return { error: "ถ้าไม่ผ่าน บอกเหตุผลสั้น ๆ ให้เจ้าของรู้ว่าต้องทำอะไรเพิ่ม" };
+    return {
+      error: "ถ้าไม่ผ่าน ต้องเขียนเหตุผลสั้น ๆ ให้เจ้าของผลงานทราบว่าต้องทำอะไรเพิ่ม",
+    };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("review_evidence", {
     p_id: id,

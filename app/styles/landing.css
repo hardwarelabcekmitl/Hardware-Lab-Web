@@ -337,6 +337,37 @@ body:has(.pub)::before {
   max-width: 60ch;
   font-size: var(--text-base);
 }
+/* Row that sits right on top of a card row: jump pills on the left, scroll arrows on the right */
+.pub-lead:has(+ .pub-tools) {
+  margin-block-end: var(--space-md);
+}
+.pub-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-block-end: var(--space-md);
+}
+/* Pills stay on one line and scroll sideways when they do not fit; on a phone the row is swiped, so the arrows are left out */
+.pub-tools .pub-jump {
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding: var(--space-3xs);
+  margin: calc(-1 * var(--space-3xs));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pub-tools .pub-jump__btn {
+  flex: none;
+}
+.pub-tools .pub-arrows {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .pub-tools .pub-arrows:not([hidden]) {
+    display: flex;
+  }
+}
 .pub-jump {
   display: flex;
   flex-wrap: wrap;
@@ -613,6 +644,19 @@ a.fame:focus-visible {
   padding-inline: var(--space-md);
   font-size: var(--text-xs);
 }
+.pub-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  max-width: 60ch;
+  margin-block-start: var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-on-night-2);
+}
+.pub-addr .icon {
+  flex: none;
+  height: 1lh;
+}
 
 /* ── Detail pages: one activity, one person ──────────── */
 .pub-detail {
@@ -715,6 +759,16 @@ a.fame:focus-visible {
 }
 .pub .cv {
   max-width: 56rem;
+}
+.pub .cv--certified {
+  margin-block-start: var(--space-lg);
+}
+.pub .cv__cert > .icon {
+  color: var(--color-spark-blue);
+}
+.pub .cv__cert-level,
+.pub .cv__fine {
+  color: var(--color-on-night-2);
 }
 .pub .cv__h {
   color: var(--color-on-night-2);

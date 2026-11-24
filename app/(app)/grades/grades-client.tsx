@@ -69,7 +69,7 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
       if (!found.length)
         setTop({
           kind: "error",
-          text: "อ่านไม่เจอรหัสวิชาในไฟล์นี้ ไฟล์อาจเป็นภาพสแกน ลองใส่เกรดเองด้านล่าง",
+          text: "ไม่พบรหัสวิชาในไฟล์นี้ ไฟล์อาจเป็นภาพสแกน ใส่เกรดเองได้ด้านล่าง",
         });
       setRows(found.length ? found.map((r) => ({ ...r, keep: true })) : null);
     } catch {
@@ -108,12 +108,13 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
           <div>
             <h1>เกรดของฉัน</h1>
             <p className="lede">
-              นำเข้าเกรดจาก transcript เพื่อให้กรรมการรู้ว่าใครถนัดวิชาไหน
-              ใช้จับคู่คนสอนกับคนอยากเรียน
+              นำเข้าเกรดจาก transcript เพื่อให้กรรมการทราบว่าสมาชิกถนัดวิชาใด
+              ใช้จับคู่ผู้สอนกับผู้ที่อยากเรียน
             </p>
             <p className="grades-note">
-              เว็บอ่านไฟล์ในเครื่องของคุณ ไฟล์ไม่ถูกส่งขึ้นไปไหน เก็บแค่รหัสวิชา ชื่อวิชา และเกรด
-              คนที่เห็นมีแค่คุณกับกรรมการแล็บ และลบเองได้ทุกเมื่อ
+              เว็บอ่านไฟล์ในเครื่องของคุณ ไฟล์ไม่ถูกส่งออกจากเครื่อง เก็บเฉพาะรหัสวิชา ชื่อวิชา
+              และเกรด ผู้ที่เห็นมีเฉพาะคุณกับกรรมการแล็บ และคุณลบได้ทุกเมื่อ{" "}
+              <Link href="/privacy">อ่านเรื่องความเป็นส่วนตัว</Link>
             </p>
           </div>
         </div>
@@ -150,7 +151,7 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
           </CardHead>
           <p className="hint">
             เว็บอ่านได้ {rows.length} วิชา ตรวจว่าเกรดตรงกับ transcript แก้ได้ในตาราง
-            เอาติ๊กออกถ้าไม่อยากบันทึกวิชานั้น
+            นำเครื่องหมายถูกออก ถ้าไม่ต้องการบันทึกวิชานั้น
           </p>
           <ul className="grade-rows">
             {rows.map((r, i) => (
@@ -220,7 +221,7 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
                 <span className="chip chip--grade">{g.grade}</span>
                 <button
                   type="button"
-                  className="note__del"
+                  className="ibtn ibtn--plain"
                   aria-label={`ลบเกรดวิชา ${g.code}`}
                   disabled={pending}
                   onClick={() =>

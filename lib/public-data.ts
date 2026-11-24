@@ -94,7 +94,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
           }),
       },
     });
-    const [posts, people, profiles] = await Promise.all([
+    const [posts, people, profiles, certified] = await Promise.all([
       // select("*") เพื่อให้ใช้ได้ทั้งก่อนและหลังเพิ่มช่อง kind
       db
         .from("activities")
@@ -108,7 +108,20 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         .eq("is_public", true),
       // ตาราง profiles มาใน 0009 ถ้ายังไม่ได้รัน จะได้ error แล้วข้ามไป หน้ายังใช้ได้ตามเดิม
       db.from("profiles").select("*"),
+      // ฟังก์ชันนี้มาใน 0012 คืนเฉพาะชื่อเรื่องกับระดับของคนที่การ์ดเป็นสาธารณะและไม่ได้ปิดการแสดง
+      // get: true = เรียกแบบ GET เพื่อให้ Next.js เก็บคำตอบใน cache ได้เหมือนคำถามอื่นในหน้านี้
+      db.rpc("certified_skills", {}, { get: true }),
     ]);
+    const certifiedOf = new Map<string, { target: string; level: 2 | 3 }[]>();
+    for (const r of ((certified.error ? [] : certified.data) ?? []) as {
+      person_slug: string;
+      target: string;
+      level: number;
+    }[]) {
+      const list = certifiedOf.get(r.person_slug) ?? [];
+      list.push({ target: r.target, level: r.level === 3 ? 3 : 2 });
+      certifiedOf.set(r.person_slug, list);
+    }
     const profileOf = new Map(
       ((profiles.error ? [] : profiles.data) ?? []).map((r) => [
         fixSlug(r.person_slug as string),
@@ -137,7 +150,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
       image: r.cover ?? undefined,
       gallery: r.gallery ?? undefined,
     }));
-    return {
+    const result: PublicData = {
       source: "db",
       posts: all,
       works: all.filter((w) => w.kind !== "award"),
@@ -154,8 +167,10 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
           profileOf.get(fixSlug(r.slug))?.photo ??
           (r.photo ? fixPhoto(r.photo) : undefined),
         profile: profileOf.get(fixSlug(r.slug)),
+        certified: certifiedOf.get(fixSlug(r.slug)),
       })),
     };
+    return result;
   } catch (e) {
     console.warn("[public-data] เรียก Supabase ไม่ได้ ใช้ข้อมูลในไฟล์แทน:", e);
     return fromFile();

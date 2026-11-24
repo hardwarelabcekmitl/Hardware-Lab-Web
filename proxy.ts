@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { SUPABASE_KEY, SUPABASE_URL, hasSupabase, skipAuth } from "@/lib/supabase/env";
+import {
+  SUPABASE_KEY,
+  SUPABASE_URL,
+  hasSupabase,
+  skipAuth,
+} from "@/lib/supabase/env";
 
 // ทำงานก่อนทุกคำขอไปหน้าหลังล็อกอิน (Next.js 16 เรียกไฟล์นี้ว่า proxy เดิมชื่อ middleware)
 // หน้าที่: ต่ออายุคุกกี้ล็อกอิน และส่งคนที่ยังไม่ล็อกอินไปหน้า /login
@@ -17,7 +22,9 @@ export async function proxy(request: NextRequest) {
       setAll: (list) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        list.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
       },
     },
   });
@@ -28,5 +35,20 @@ export async function proxy(request: NextRequest) {
 
 // หน้าสาธารณะ ( / , /activities , /people , /login ) ไม่ผ่านไฟล์นี้ จึงยังเร็วเท่าเดิม
 export const config = {
-  matcher: ["/home/:path*", "/members/:path*", "/basics/:path*", "/tracks/:path*", "/sessions/:path*", "/courses/:path*", "/grades/:path*", "/years/:path*", "/showcase/:path*", "/admin/:path*"],
+  matcher: [
+    "/home/:path*",
+    "/members/:path*",
+    "/basics/:path*",
+    "/tracks/:path*",
+    "/sessions/:path*",
+    "/courses/:path*",
+    "/grades/:path*",
+    "/years/:path*",
+    "/dashboard/:path*",
+    "/calendar/:path*",
+    "/projects/:path*",
+    "/showcase/:path*",
+    "/admin/:path*",
+    "/mockup/:path*",
+  ],
 };

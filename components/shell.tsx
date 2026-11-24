@@ -1,14 +1,16 @@
 "use client";
 
-// โครงรอบทุกหน้าหลังล็อกอิน: โลโก้ แท็บ รูปโปรไฟล์ และแถบไอคอน
-// แท็บแรกคือหมวดที่อยู่ ถ้าเปิดโปรไฟล์หรือสายอยู่จะมีแท็บที่สองพร้อมปุ่มปิด
+// โครงรอบทุกหน้าหลังล็อกอิน: โลโก้ แท็บ ค้นหา รูปโปรไฟล์ แถบไอคอนของหมวด และแถบหน้าย่อยของหมวดนั้น
+// แท็บแรกคือหน้าที่อยู่ ถ้าเปิดโปรไฟล์หรือสายอยู่จะมีแท็บเพิ่มพร้อมปุ่มปิด
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { memberById, trackById } from "@/lib/derive";
-import { NAV } from "@/lib/nav";
+import { NAV, locate } from "@/lib/nav";
+import { MockupExit } from "@/app/(app)/mockup/mockup-client";
 import { Icon } from "./icons";
+import { Search } from "./search";
 import { Avatar } from "./ui";
 import { useRoster } from "./roster";
 import { tabStore, type OpenTab } from "./tabs-store";
@@ -22,7 +24,14 @@ export function Shell({
   user,
 }: {
   children: ReactNode;
-  user: { nick: string; profileHref: string | null; image?: string };
+  user: {
+    nick: string;
+    profileHref: string | null;
+    image?: string;
+    committee: boolean; // เมนูจัดการแล็บแสดงเฉพาะกรรมการ
+    // ข้อมูลสมมติเปิดอยู่ (lib/sample-mode.ts): dev = ในเครื่อง, mockup = สมาชิกเปิดที่หน้า /mockup
+    sample?: "dev" | "mockup";
+  };
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -34,9 +43,13 @@ export function Shell({
   );
 
   const seg = pathname.split("/").filter(Boolean);
-  // หน้าที่ไม่มีในเมนูแต่เป็นส่วนหนึ่งของหมวดอื่น
-  const section = seg[0] === "grades" ? "courses" : seg[0];
-  const active = NAV.find((n) => n.href === `/${section}`) ?? NAV[0];
+  // item = หมวดในแถบไอคอน, page = หน้าย่อยของหมวดนั้น (ถ้ามี)
+  const { item, page } = locate(pathname);
+  const active = {
+    href: page?.href ?? item.href,
+    label: page?.label ?? item.label,
+    icon: item.icon,
+  };
   const record = seg[1]
     ? seg[0] === "members"
       ? memberById(members, seg[1])?.nick
@@ -110,6 +123,7 @@ export function Shell({
           })}
         </nav>
         <div className="top__end">
+          <Search committee={user.committee} />
           {user.profileHref ? (
             <Link
               className="me"
@@ -122,7 +136,7 @@ export function Shell({
             <span
               className="me"
               role="img"
-              aria-label={`ล็อกอินอยู่: ${user.nick}`}
+              aria-label={`เข้าสู่ระบบในชื่อ ${user.nick}`}
             >
               <Avatar member={user} />
             </span>
@@ -140,10 +154,24 @@ export function Shell({
         </div>
       </header>
 
+      {user.sample ? (
+        <p className="sample-bar" role="status">
+          <span>
+            {user.sample === "mockup" ? "กำลังเปิด Mockup" : "โหมดตัวอย่างในเครื่อง"}{" "}
+            ข้อมูลในหน้านี้เป็นข้อมูลสมมติ และบันทึกไม่ได้
+          </span>
+          {user.sample === "mockup" ? (
+            <MockupExit />
+          ) : (
+            <Link href="/mockup">เปลี่ยนมุมที่ดู</Link>
+          )}
+        </p>
+      ) : null}
+
       <div className="page">
         <nav className="rail" aria-label="เมนูหลัก">
           <ul className="rail__list">
-            {NAV.flatMap((n) => [
+            {NAV.filter((n) => !n.committee || user.committee).flatMap((n) => [
               n.sep ? (
                 <li
                   key={`${n.id}-sep`}
@@ -154,10 +182,16 @@ export function Shell({
               <li key={n.id} className={n.wide ? "rail__wide" : undefined}>
                 <Link
                   className={
-                    n.id === active.id ? "rail__item is-active" : "rail__item"
+                    n.id === item.id ? "rail__item is-active" : "rail__item"
                   }
                   href={n.href}
-                  aria-current={n.id === active.id ? "page" : undefined}
+                  aria-current={
+                    n.id === item.id
+                      ? item.pages
+                        ? "true"
+                        : "page"
+                      : undefined
+                  }
                 >
                   <Icon name={n.icon} />
                   <span className="rail__label">{n.label}</span>
@@ -167,6 +201,22 @@ export function Shell({
           </ul>
         </nav>
         <main id="main" className="board">
+          {item.pages ? (
+            <nav className="subnav" aria-label={`หน้าในหมวด${item.label}`}>
+              {item.pages.map((p) => (
+                <Link
+                  key={p.id}
+                  className={
+                    p.id === page?.id ? "subnav__link is-on" : "subnav__link"
+                  }
+                  href={p.href}
+                  aria-current={p.id === page?.id ? "page" : undefined}
+                >
+                  {p.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
           {children}
         </main>
       </div>

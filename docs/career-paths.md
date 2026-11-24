@@ -111,3 +111,17 @@ awesome-roadmaps (liuchong) มี 84 รายการ ส่วนใหญ�
 - https://www.boi.go.th/upload/content/PR144_2569EN.pdf
 - https://www.nst.com.my/amp/business/economy/2026/08/1503841/thailand-attracts-us268bil-chip-electronics-investment-bids-supply
 - https://www.nationthailand.com/news/policy/40060967
+
+## ทักษะของ 14 สายที่เหลือ (เพิ่ม 24 พ.ย. 2569)
+
+Pentor สั่งให้ใส่ทักษะให้ครบทุกสาย แผนที่อยู่ใน `lib/roadmaps.ts` วิธีทำ:
+
+- เปิดรายการหัวข้อของแต่ละ roadmap จาก repo ของ roadmap.sh (`kamranahmedse/developer-roadmap` โฟลเดอร์ `roadmaps/<ชื่อ>/content` ชื่อไฟล์คือชื่อหัวข้อ) วันที่ 24 พ.ย. 2569
+- roadmap ที่ใช้: frontend, backend, android และ flutter (สาย Mobile), game-developer, data-analyst, data-engineer, machine-learning, network-engineer, devops, cyber-security, ux-design, qa, product-manager (เฉพาะส่วน agile ของสาย Project Manager)
+- แต่ละ roadmap มี 94 ถึง 302 หัวข้อ Claude เลือกมาสายละ 10 ถึง 15 หัวข้อที่เป็นแกน และรวมเครื่องมือที่ทำงานเดียวกันไว้ในหัวข้อเดียว การเลือกและการจัดลำดับเป็นการตัดสินของ Claude ยังไม่ได้ให้ใครตรวจ
+- สาย Business Analyst ไม่มีใน roadmap.sh ใช้ knowledge areas และ techniques ของ BABOK Guide v3 (IIBA)
+- สาย Project Manager ใช้ process groups และ knowledge areas ของ PMBOK Guide (PMI) สองแหล่งนี้ Claude เขียนจากความรู้เดิม ไม่ได้เปิดเล่มเทียบ
+
+ข้อจำกัด: roadmap.sh เป็นมุมมองสากล ไม่ได้บอกว่าตลาดไทยถามหาอะไร และยังไม่ได้เทียบกับประกาศงานในไทยเหมือนที่ทำกับ 6 สายฮาร์ดแวร์
+
+- https://github.com/kamranahmedse/developer-roadmap/tree/master/roadmaps

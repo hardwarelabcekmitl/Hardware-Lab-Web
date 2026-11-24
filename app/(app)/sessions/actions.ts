@@ -1,9 +1,11 @@
 "use server";
 
+import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath } from "next/cache";
 import { getMember } from "@/lib/auth";
 import { courseByCode } from "@/lib/courses";
-import { SKILLS } from "@/lib/data";
+import { getCatalog } from "@/lib/catalog-server";
+import type { Skill } from "@/lib/data";
 import { dbMessage } from "@/lib/db-error";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -37,9 +39,8 @@ export type SessionInput = {
   host?: string; // กรรมการเปิดรอบแทนคนอื่นได้
 };
 
-export async function createSession(input: SessionInput): Promise<Result> {
-  const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+// ตรวจค่าจากฟอร์ม คืนแถวที่พร้อมบันทึก หรือข้อความผิดพลาด ใช้ทั้งตอนเปิดรอบและแก้รอบ
+function toRow(input: SessionInput, skills: Skill[]) {
   const title = String(input.title ?? "")
     .trim()
     .slice(0, 100);
@@ -47,7 +48,7 @@ export async function createSession(input: SessionInput): Promise<Result> {
   const topic = String(input.topic ?? "");
   const [kind, id] = topic.split(":");
   const validTopic =
-    (kind === "skill" && SKILLS.some((s) => s.id === id)) ||
+    (kind === "skill" && skills.some((s) => s.id === id)) ||
     (kind === "course" && Boolean(courseByCode(id)));
   if (topic && !validTopic) return { error: "เลือกเรื่องจากรายการ" };
   if (
@@ -64,30 +65,76 @@ export async function createSession(input: SessionInput): Promise<Result> {
   const seats = Math.round(Number(input.seats));
   if (!(seats >= 1 && seats <= 100))
     return { error: "จำนวนที่นั่งต้องอยู่ระหว่าง 1 ถึง 100" };
+  return {
+    row: {
+      title,
+      topic: topic || null,
+      detail: String(input.detail ?? "")
+        .trim()
+        .slice(0, 1500),
+      starts_at: starts.toISOString(),
+      minutes,
+      place: String(input.place ?? "")
+        .trim()
+        .slice(0, 120),
+      seats,
+    },
+  };
+}
+
+export async function createSession(input: SessionInput): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const member = await getMember();
+  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  const parsed = toRow(input, (await getCatalog()).skills);
+  if ("error" in parsed) return { error: parsed.error };
   const host =
     member.role === "committee" && input.host ? input.host : member.personSlug;
 
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.from("sessions").insert({
-    title,
-    topic: topic || null,
-    detail: String(input.detail ?? "")
-      .trim()
-      .slice(0, 1500),
-    starts_at: starts.toISOString(),
-    minutes,
-    place: String(input.place ?? "")
-      .trim()
-      .slice(0, 120),
-    seats,
-    host_slug: host,
-  });
+  const { error } = await supabase
+    .from("sessions")
+    .insert({ ...parsed.row, host_slug: host });
   if (error) return fail("เปิดรอบไม่สำเร็จ", error);
   done();
   return {};
 }
 
+// แก้รอบที่ยังไม่เริ่ม ทำได้เฉพาะคนสอนหรือกรรมการ (กฎของตาราง) คนที่ลงชื่อไว้ยังอยู่ครบ
+export async function updateSession(
+  id: number,
+  input: SessionInput,
+): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const member = await getMember();
+  if (!member) return { error: "ต้องเข้าสู่ระบบก่อน" };
+  const parsed = toRow(input, (await getCatalog()).skills);
+  if ("error" in parsed) return { error: parsed.error };
+  const supabase = await createSupabaseServer();
+  const { count } = await supabase
+    .from("session_people")
+    .select("person_slug", { count: "exact", head: true })
+    .eq("session_id", id);
+  if ((count ?? 0) > parsed.row.seats)
+    return { error: `มีคนลงชื่อแล้ว ${count} คน ที่นั่งต้องไม่น้อยกว่านี้` };
+  const { data, error } = await supabase
+    .from("sessions")
+    .update(parsed.row)
+    .eq("id", id)
+    .eq("status", "open")
+    .select("id");
+  if (error) return fail("แก้รอบไม่สำเร็จ", error);
+  if (!data?.length)
+    return { error: "แก้ได้เฉพาะผู้สอนหรือกรรมการ และรอบต้องยังไม่ถูกยกเลิก" };
+  done();
+  return {};
+}
+
 export async function cancelSession(id: number): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();
@@ -97,12 +144,14 @@ export async function cancelSession(id: number): Promise<Result> {
     .eq("id", id)
     .select("id");
   if (error) return fail("ยกเลิกไม่สำเร็จ", error);
-  if (!data?.length) return { error: "ยกเลิกได้เฉพาะคนสอนหรือกรรมการ" };
+  if (!data?.length) return { error: "ยกเลิกได้เฉพาะผู้สอนหรือกรรมการ" };
   done();
   return {};
 }
 
 export async function joinSession(id: number): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const supabase = await createSupabaseServer();
@@ -115,6 +164,8 @@ export async function joinSession(id: number): Promise<Result> {
 }
 
 export async function leaveSession(id: number): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member?.personSlug) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();
@@ -133,6 +184,8 @@ export async function markAttendance(
   person: string,
   attended: boolean,
 ): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();

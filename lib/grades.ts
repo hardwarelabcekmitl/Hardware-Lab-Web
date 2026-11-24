@@ -1,7 +1,9 @@
 import { getMember } from "@/lib/auth";
+import { sampleOn } from "@/lib/sample-mode";
 import type { Grade } from "@/lib/courses";
-import { hasSupabase, skipAuth } from "@/lib/supabase/env";
+import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { sampleAllGrades, sampleMyGrades } from "@/lib/dev-sample";
 
 // เกรดรายวิชา (ตาราง member_grades ใน 0008) เห็นได้เฉพาะเจ้าของกับกรรมการ กฎของตารางบังคับอีกชั้น
 export type GradeRow = {
@@ -13,7 +15,8 @@ export type GradeRow = {
 // เกรดของตัวเอง { รหัสวิชา: เกรด }
 export async function getMyGrades(): Promise<Record<string, Grade>> {
   const member = await getMember();
-  if (!member || !hasSupabase || skipAuth) return {};
+  if (await sampleOn()) return sampleMyGrades();
+  if (!member || !hasSupabase) return {};
   const supabase = await createSupabaseServer();
   const { data } = await supabase
     .from("member_grades")
@@ -29,7 +32,13 @@ export async function getMyGradeList(): Promise<
   { code: string; grade: Grade; name: string | null }[]
 > {
   const member = await getMember();
-  if (!member || !hasSupabase || skipAuth) return [];
+  if (await sampleOn())
+    return Object.entries(sampleMyGrades()).map(([code, grade]) => ({
+      code,
+      grade,
+      name: null,
+    }));
+  if (!member || !hasSupabase) return [];
   const supabase = await createSupabaseServer();
   const { data } = await supabase
     .from("member_grades")
@@ -48,7 +57,9 @@ export async function getAllGradesForCommittee(): Promise<
   Record<string, Record<string, Grade>>
 > {
   const member = await getMember();
-  if (member?.role !== "committee" || !hasSupabase || skipAuth) return {};
+  if (member?.role !== "committee") return {};
+  if (await sampleOn()) return sampleAllGrades();
+  if (!hasSupabase) return {};
   const supabase = await createSupabaseServer();
   const [{ data: grades }, { data: people }] = await Promise.all([
     supabase.from("member_grades").select("student_id, course_code, grade"),

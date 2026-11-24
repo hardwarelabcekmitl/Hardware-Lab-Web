@@ -21,6 +21,7 @@ export type Profile = {
   specialties: string[];
   links: Partial<Record<LinkKind, string>>;
   works: ProfileWork[];
+  showCertified: boolean; // แสดงทักษะที่กรรมการรับรองในหน้าสาธารณะ (ช่อง show_certified ใน 0012)
 };
 
 export const EMPTY_PROFILE: Profile = {
@@ -30,6 +31,7 @@ export const EMPTY_PROFILE: Profile = {
   specialties: [],
   links: {},
   works: [],
+  showCertified: true,
 };
 
 // ลำดับในหน้าแก้ไขและหน้าสาธารณะ
@@ -150,6 +152,7 @@ export function toProfile(
       links[k.id] = rawLinks[k.id] as string;
   return {
     photo: typeof row.photo === "string" ? row.photo : null,
+    showCertified: row.show_certified !== false,
     headline: str(row.headline, LIMITS.headline),
     about: str(row.about, LIMITS.about),
     specialties: Array.isArray(row.specialties)

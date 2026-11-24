@@ -8,5 +8,8 @@ export async function POST(request: NextRequest) {
     const supabase = await createSupabaseServer();
     await supabase.auth.signOut();
   }
-  return NextResponse.redirect(new URL("/", request.url), { status: 303 });
+  const res = NextResponse.redirect(new URL("/", request.url), { status: 303 });
+  // ออกจากระบบแล้ว ออกจากโหมด Mockup ด้วย
+  res.cookies.delete("hwlab-mockup");
+  return res;
 }

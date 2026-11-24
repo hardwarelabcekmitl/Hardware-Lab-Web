@@ -6,10 +6,10 @@ import { Icon } from "@/components/icons";
 import { useRoster } from "@/components/roster";
 import { SessionCard } from "@/components/session-card";
 import { CardHead, GapLegend, GapList } from "@/components/ui";
-import { SKILLS } from "@/lib/data";
+import { useCatalog } from "@/components/catalog";
 import type { GapRow } from "@/lib/derive";
 import { isUpcoming, type SessionItem } from "@/lib/session-format";
-import { createSession, type SessionInput } from "./actions";
+import { createSession, updateSession, type SessionInput } from "./actions";
 
 const LENGTHS = [60, 90, 120, 180, 240];
 
@@ -34,14 +34,35 @@ export function SessionsClient({
   canOpen: boolean;
   dbError?: string;
 }) {
+  const { skills } = useCatalog();
+  // editId มีค่า = กำลังแก้รอบนั้น ไม่มี = เปิดรอบใหม่
   const [form, setForm] = useState<SessionInput | null>(null);
+  const [editId, setEditId] = useState<number | null>(null);
   const upcoming = items.filter((s) => isUpcoming(s, now));
   const past = items.filter((s) => !isUpcoming(s, now)).reverse();
 
-  const open = (topic = "") =>
+  // เวลาในฟอร์มเป็นเวลาไทย (บวก 7 ชั่วโมงแล้วอ่านแบบ UTC ไทยไม่มีเวลาออมแสง)
+  const edit = (s: SessionItem) => {
+    const local = new Date(
+      new Date(s.startsAt).getTime() + 7 * 3600e3,
+    ).toISOString();
+    setEditId(s.id);
+    setForm({
+      title: s.title,
+      topic: s.topic ?? "",
+      detail: s.detail,
+      date: local.slice(0, 10),
+      time: local.slice(11, 16),
+      minutes: s.minutes,
+      place: s.place,
+      seats: s.seats,
+    });
+  };
+  const open = (topic = "") => {
+    setEditId(null);
     setForm({
       title: topic
-        ? `สอน${SKILLS.find((s) => `skill:${s.id}` === topic)?.name ?? ""}`
+        ? `สอน${skills.find((s) => `skill:${s.id}` === topic)?.name ?? ""}`
         : "",
       topic,
       detail: "",
@@ -51,6 +72,7 @@ export function SessionsClient({
       place: "",
       seats: 10,
     });
+  };
 
   return (
     <>
@@ -60,8 +82,8 @@ export function SessionsClient({
             <div>
               <h1>รอบสอน</h1>
               <p className="lede">
-                รุ่นพี่เปิดรอบสอนลงมือทำ น้องลงชื่อ หลังรอบคนสอนเช็กชื่อ คนที่มาได้ระดับ
-                &quot;กำลังเรียน&quot; ในเรื่องนั้นให้เอง
+                สมาชิกที่สอนได้เปิดรอบสอนแบบลงมือทำ ผู้สนใจลงชื่อ หลังจบรอบผู้สอนเช็กชื่อ
+                ผู้ที่มาเรียนได้ระดับ &quot;กำลังเรียน&quot; ในเรื่องนั้นอัตโนมัติ
               </p>
             </div>
           </div>
@@ -91,13 +113,19 @@ export function SessionsClient({
           {upcoming.length ? (
             <ul className="sess-list">
               {upcoming.map((s) => (
-                <SessionCard key={s.id} s={s} committee={committee} now={now} />
+                <SessionCard
+                  key={s.id}
+                  s={s}
+                  committee={committee}
+                  now={now}
+                  onEdit={edit}
+                />
               ))}
             </ul>
           ) : (
             <div className="empty">
               <h3>ยังไม่มีรอบสอน</h3>
-              <p>ใครทำเรื่องไหนได้ เปิดรอบสอนน้องได้เลย ดูด้านข้างว่าเรื่องไหนมีคนรอเรียน</p>
+              <p>สมาชิกที่ทำเรื่องใดได้ เปิดรอบสอนได้ ดูด้านข้างว่าเรื่องใดมีผู้รอเรียน</p>
             </div>
           )}
         </section>
@@ -107,10 +135,16 @@ export function SessionsClient({
             <CardHead title="ที่ผ่านมา" id="past-title">
               <span className="count">{past.length}</span>
             </CardHead>
-            <p className="hint">คนสอนเช็กชื่อย้อนหลังได้ภายใน 60 วัน</p>
+            <p className="hint">ผู้สอนเช็กชื่อย้อนหลังได้ภายใน 60 วัน</p>
             <ul className="sess-list">
               {past.map((s) => (
-                <SessionCard key={s.id} s={s} committee={committee} now={now} />
+                <SessionCard
+                  key={s.id}
+                  s={s}
+                  committee={committee}
+                  now={now}
+                  onEdit={edit}
+                />
               ))}
             </ul>
           </section>
@@ -134,13 +168,15 @@ export function SessionsClient({
             ) : null}
           </>
         ) : (
-          <p className="side__none">ยังไม่มีเรื่องที่มีทั้งคนอยากเรียนและคนสอนได้</p>
+          <p className="side__none">ยังไม่มีเรื่องที่มีทั้งผู้ที่อยากเรียนและผู้ที่สอนได้</p>
         )}
       </aside>
 
       {form ? (
         <SessionForm
+          key={editId ?? "new"}
           initial={form}
+          editId={editId}
           committee={committee}
           onClose={() => setForm(null)}
         />
@@ -151,15 +187,18 @@ export function SessionsClient({
 
 function SessionForm({
   initial,
+  editId,
   committee,
   onClose,
 }: {
   initial: SessionInput;
+  editId: number | null;
   committee: boolean;
   onClose: () => void;
 }) {
   const router = useRouter();
   const { members, meId } = useRoster();
+  const { skills } = useCatalog();
   const dlg = useRef<HTMLDialogElement>(null);
   const [f, setF] = useState<SessionInput>({
     ...initial,
@@ -172,15 +211,22 @@ function SessionForm({
 
   useEffect(() => {
     const el = dlg.current;
-    if (el && !el.open) el.showModal();
+    if (!el || el.open) return;
+    el.showModal();
+    // showModal โฟกัสปุ่มปิดซึ่งเป็นตัวแรก ย้ายไปช่องกรอกแรกแทน จะได้พิมพ์ต่อได้เลย
+    el.querySelector<HTMLElement>(
+      'input:not([type="file"]):not([type="hidden"]), select, textarea',
+    )?.focus();
   }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError("");
-    const res = await createSession(f).catch(() => ({
-      error: "เปิดรอบไม่สำเร็จ ลองใหม่อีกครั้ง",
+    const res = await (
+      editId ? updateSession(editId, f) : createSession(f)
+    ).catch(() => ({
+      error: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
     }));
     setSaving(false);
     if (res.error) return setError(res.error);
@@ -200,7 +246,7 @@ function SessionForm({
     >
       <form onSubmit={submit}>
         <div className="dialog__head">
-          <h2 id="sf-title">เปิดรอบสอน</h2>
+          <h2 id="sf-title">{editId ? "แก้รอบสอน" : "เปิดรอบสอน"}</h2>
           <button
             className="ibtn ibtn--plain"
             type="button"
@@ -221,24 +267,28 @@ function SessionForm({
               >
                 <option value="">เรื่องอื่น (ไม่ผูกกับทักษะ)</option>
                 <optgroup label="พื้นฐาน">
-                  {SKILLS.filter((s) => s.group === "basic").map((s) => (
-                    <option key={s.id} value={`skill:${s.id}`}>
-                      {s.name}
-                    </option>
-                  ))}
+                  {skills
+                    .filter((s) => s.group === "basic")
+                    .map((s) => (
+                      <option key={s.id} value={`skill:${s.id}`}>
+                        {s.name}
+                      </option>
+                    ))}
                 </optgroup>
                 <optgroup label="เฉพาะทาง">
-                  {SKILLS.filter((s) => s.group === "special").map((s) => (
-                    <option key={s.id} value={`skill:${s.id}`}>
-                      {s.name}
-                    </option>
-                  ))}
+                  {skills
+                    .filter((s) => s.group === "special")
+                    .map((s) => (
+                      <option key={s.id} value={`skill:${s.id}`}>
+                        {s.name}
+                      </option>
+                    ))}
                 </optgroup>
               </select>
               <Icon name="chevron" />
             </span>
             <span className="field__help">
-              ผูกกับทักษะ แล้วคนที่มาเรียนจริงจะได้ระดับ &quot;กำลังเรียน&quot;
+              เมื่อผูกกับทักษะ ผู้ที่มาเรียนจริงจะได้ระดับ &quot;กำลังเรียน&quot;
               ในทักษะนั้นตอนเช็กชื่อ
             </span>
           </label>
@@ -335,9 +385,9 @@ function SessionForm({
             />
           </label>
 
-          {committee ? (
+          {committee && !editId ? (
             <label className="form__row">
-              <span className="form__label">คนสอน</span>
+              <span className="form__label">ผู้สอน</span>
               <span className="pick">
                 <select
                   className="select"
@@ -352,7 +402,7 @@ function SessionForm({
                 </select>
                 <Icon name="chevron" />
               </span>
-              <span className="field__help">กรรมการเปิดรอบแทนคนสอนได้</span>
+              <span className="field__help">กรรมการเปิดรอบแทนผู้สอนได้</span>
             </label>
           ) : null}
         </div>
@@ -371,7 +421,7 @@ function SessionForm({
             disabled={saving}
             data-state={saving ? "loading" : undefined}
           >
-            {saving ? "กำลังเปิดรอบ" : "เปิดรอบ"}
+            {saving ? "กำลังบันทึก" : editId ? "บันทึก" : "เปิดรอบ"}
           </button>
         </div>
       </form>

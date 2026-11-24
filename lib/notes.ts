@@ -1,9 +1,14 @@
-import { hasSupabase, skipAuth } from "@/lib/supabase/env";
+import { hasSupabase } from "@/lib/supabase/env";
+import { sampleOn } from "@/lib/sample-mode";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { sampleNotes } from "@/lib/dev-sample";
 
 // กระทู้คุยของแต่ละเรื่อง แบบห้องแชต (ตาราง notes ใน 0008_courses_grades_notes.sql)
 // target: 'course:<รหัสวิชา>', 'basic:<รหัสทักษะ>', 'track:<สาย>:<โหนด>'
 // parent_id ว่าง = โพสต์, มีค่า = คำตอบในเธรดของโพสต์นั้น
+// ประกาศของกรรมการบนหน้าแรก ตั้งได้เฉพาะกรรมการ ทุกคนตอบในเธรดได้ (กฎใน 0011)
+export const ANNOUNCE = "lab:announce";
+
 export type Note = {
   id: number;
   target: string;
@@ -17,7 +22,8 @@ export type Note = {
 
 // โหลดทุกความเห็นที่ target ขึ้นต้นด้วย prefix เช่น 'course:' หรือ 'track:embedded:'
 export async function getNotes(prefix: string): Promise<Note[]> {
-  if (!hasSupabase || skipAuth) return [];
+  if (await sampleOn()) return sampleNotes(prefix);
+  if (!hasSupabase) return [];
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("notes")

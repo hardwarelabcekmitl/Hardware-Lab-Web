@@ -1,6 +1,8 @@
-import { hasSupabase, skipAuth } from "@/lib/supabase/env";
+import { hasSupabase } from "@/lib/supabase/env";
+import { sampleOn } from "@/lib/sample-mode";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { SessionItem } from "@/lib/session-format";
+import { sampleSessions } from "@/lib/dev-sample";
 
 // อ่านรอบสอนจากฐานข้อมูล ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 // ชนิดข้อมูลและตัวจัดรูปวันเวลาอยู่ใน lib/session-format.ts
@@ -14,7 +16,8 @@ export async function getSessions(): Promise<{
   error?: string;
 }> {
   const now = Date.now();
-  if (!hasSupabase || skipAuth) return { items: [], now };
+  if (await sampleOn()) return { items: await sampleSessions(now), now };
+  if (!hasSupabase) return { items: [], now };
   const supabase = await createSupabaseServer();
   const since = new Date(now - PAST_DAYS * 864e5).toISOString();
   const { data, error } = await supabase

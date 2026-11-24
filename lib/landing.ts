@@ -42,6 +42,7 @@ export type Person = {
   labs: Lab[];
   image?: string; // ไม่มีรูปจะแสดงตัวอักษรแรกของชื่อเล่นแทน
   profile?: Profile; // โปรไฟล์ที่เจ้าของเขียนเอง (ตาราง profiles) ไม่มีถ้ายังไม่เคยแก้
+  certified?: { target: string; level: 2 | 3 }[]; // ทักษะที่กรรมการรับรอง เฉพาะคนที่ไม่ได้ปิดการแสดง (certified_skills ใน 0012)
 };
 export type Service = { title: string; detail: string; icon?: string };
 export type Partner = { name: string; logo?: string };
@@ -230,6 +231,9 @@ export const PEOPLE_LEDE =
 // ช่องทางติดต่อแล็บ icon เลือกจากชื่อใน components/icons.tsx
 export const CONTACT = {
   lede: "มีเรื่องฮาร์ดแวร์อยากถาม หรืออยากชวนทำงาน ทักมาได้",
+  // ที่ตั้งของแล็บ Pentor ให้ไว้ 25 พ.ย. 2569
+  address:
+    "ห้อง ECC-504 ชั้น 5 อาคารปฏิบัติการรวมวิศวกรรมศาสตร์ 2 (ECC) สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง",
   links: [
     {
       label: "hw_lab_kmitl",

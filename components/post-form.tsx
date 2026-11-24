@@ -119,8 +119,8 @@ export function PostForm({
             </div>
             <p className="field__help">
               {award
-                ? "รางวัลจะขึ้นใน Hall of Fame"
-                : "กิจกรรมและผลงานจะขึ้นในแถวผลงานของหน้าแรก"}
+                ? "รางวัลจะแสดงใน Hall of Fame"
+                : "กิจกรรมและผลงานจะแสดงในแถวผลงานของหน้าแรก"}
             </p>
           </div>
 
@@ -191,7 +191,7 @@ export function PostForm({
 
           <div className="form__row">
             <label className="form__label" htmlFor="f-client">
-              {award ? "ทีมและผลงาน" : "ทำให้ใคร หรือร่วมกับใคร"}
+              {award ? "ทีมและผลงาน" : "ผู้ว่าจ้างหรือผู้ร่วมงาน"}
             </label>
             <input
               className="input"
@@ -238,7 +238,7 @@ export function PostForm({
                   <button
                     type="button"
                     className="ibtn"
-                    aria-label="เอารูปปกออก"
+                    aria-label="นำรูปปกออก"
                     onClick={() => setCover("")}
                   >
                     <Icon name="x" />
@@ -278,7 +278,7 @@ export function PostForm({
                   <button
                     type="button"
                     className="ibtn"
-                    aria-label={`เอารูปที่ ${i + 1} ออก`}
+                    aria-label={`นำรูปที่ ${i + 1} ออก`}
                     onClick={() =>
                       setGallery((list) => list.filter((x) => x !== g))
                     }
@@ -354,7 +354,8 @@ export function PostForm({
           </button>
         </div>
         <p className="field__help">
-          ไม่อยากให้โพสต์ขึ้นเว็บชั่วคราว ให้ติ๊ก แสดงบนหน้าเว็บ ออก โพสต์ยังอยู่และเปิดกลับได้
+          ถ้าต้องการซ่อนโพสต์ชั่วคราว ให้นำเครื่องหมายถูกที่ แสดงบนหน้าเว็บ ออก
+          โพสต์ยังอยู่และเปิดแสดงใหม่ได้
         </p>
         {initial ? <DeleteBox slug={initial.slug} /> : null}
       </section>

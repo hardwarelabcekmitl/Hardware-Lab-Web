@@ -9,6 +9,7 @@ import {
   leaveSession,
   markAttendance,
 } from "@/app/(app)/sessions/actions";
+import { useCatalog } from "@/components/catalog";
 import { Icon } from "@/components/icons";
 import { useRoster } from "@/components/roster";
 import { Avatar } from "@/components/ui";
@@ -30,14 +31,17 @@ export function SessionCard({
   committee,
   compact,
   now,
+  onEdit,
 }: {
   s: SessionItem;
   committee: boolean;
   compact?: boolean;
+  onEdit?: (s: SessionItem) => void; // มีเมื่อหน้านั้นมีฟอร์มแก้รอบ
   now: number; // เวลาตอนเซิร์ฟเวอร์สร้างหน้า ให้สถานะของรอบตรงกันทั้งเซิร์ฟเวอร์และเบราว์เซอร์
 }) {
   const router = useRouter();
   const { members, meId } = useRoster();
+  const { skills } = useCatalog();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -54,7 +58,7 @@ export function SessionCard({
   const upcoming = isUpcoming(s, now);
   const full = s.people.length >= s.seats;
   const d = dateParts(s.startsAt);
-  const topic = topicLabel(s.topic);
+  const topic = topicLabel(skills, s.topic);
   const skillId = s.topic?.startsWith("skill:") ? s.topic.slice(6) : null;
 
   const run = (fn: () => Promise<{ error?: string }>) =>
@@ -176,8 +180,8 @@ export function SessionCard({
         {manage && started && !cancelled && s.people.length && !compact ? (
           <fieldset className="sess__check">
             <legend>
-              เช็กชื่อ คนที่มาได้ระดับ &quot;กำลังเรียน&quot;
-              {topic && skillId ? ` ในเรื่อง${topic}` : ""} ให้เอง
+              เช็กชื่อ ผู้ที่มาเรียนได้ระดับ &quot;กำลังเรียน&quot;
+              {topic && skillId ? ` ในเรื่อง${topic}` : ""} อัตโนมัติ
             </legend>
             {s.people.map((p) => (
               <label key={p.slug} className="check">
@@ -237,6 +241,16 @@ export function SessionCard({
               <Icon name="calendar" className="icon--sm" />
               เพิ่มลงปฏิทิน
             </a>
+          ) : null}
+          {manage && !started && !compact && onEdit ? (
+            <button
+              type="button"
+              className="more-link"
+              onClick={() => onEdit(s)}
+            >
+              <Icon name="pencil" className="icon--sm" />
+              แก้ไข
+            </button>
           ) : null}
           {manage && !started && !compact ? (
             confirmCancel ? (

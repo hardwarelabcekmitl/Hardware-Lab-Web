@@ -1,8 +1,10 @@
 "use server";
 
+import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
 import { getMember } from "@/lib/auth";
-import { SKILLS, TRACK_GROUPS } from "@/lib/data";
+import { getCatalog } from "@/lib/catalog-server";
+import { TRACK_GROUPS } from "@/lib/data";
 import { dbMessage } from "@/lib/db-error";
 import { MEDIA_BUCKET, MEDIA_PUBLIC_PREFIX } from "@/lib/media";
 import {
@@ -20,10 +22,12 @@ export async function saveSkills(input: {
   skills: Record<string, number>;
   want: string[];
 }): Promise<{ error?: string }> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
 
-  const known = new Set(SKILLS.map((s) => s.id));
+  const known = new Set((await getCatalog()).skills.map((s) => s.id));
   const skills: Record<string, number> = {};
   for (const [id, lv] of Object.entries(input.skills ?? {}))
     if (known.has(id) && (lv === 1 || lv === 2 || lv === 3)) skills[id] = lv;
@@ -50,6 +54,8 @@ export type ProfileInput = Profile & { track: string | null; consult: string };
 export async function saveProfile(
   input: ProfileInput,
 ): Promise<{ error?: string }> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const slug = member.personSlug;
@@ -101,17 +107,27 @@ export async function saveProfile(
     .select("photo")
     .eq("person_slug", slug)
     .maybeSingle();
+  const row = {
+    person_slug: slug,
+    photo,
+    headline: text(input.headline, LIMITS.headline),
+    about: text(input.about, LIMITS.about),
+    specialties,
+    links,
+    works,
+    updated_at: new Date().toISOString(),
+  };
+  // ช่อง show_certified มาใน 0012 ถ้ายังไม่ได้รัน (PGRST204 = ไม่มีช่องนี้) บันทึกส่วนที่เหลือไปก่อน
+  const saveProfileRow = async () => {
+    const first = await supabase
+      .from("profiles")
+      .upsert({ ...row, show_certified: input.showCertified !== false });
+    return first.error?.code === "PGRST204"
+      ? supabase.from("profiles").upsert(row)
+      : first;
+  };
   const [p, s] = await Promise.all([
-    supabase.from("profiles").upsert({
-      person_slug: slug,
-      photo,
-      headline: text(input.headline, LIMITS.headline),
-      about: text(input.about, LIMITS.about),
-      specialties,
-      links,
-      works,
-      updated_at: new Date().toISOString(),
-    }),
+    saveProfileRow(),
     supabase.from("member_skills").upsert({
       person_slug: slug,
       track,

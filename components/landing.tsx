@@ -143,7 +143,8 @@ export function JumpPills({
 // แถวการ์ดเลื่อนแนวนอน ลูกศรเลื่อนทีละเกือบเต็มแถว ใช้นิ้วปัดหรือปุ่มลูกศรบนคีย์บอร์ดได้ด้วย
 // few = มีการ์ดไม่กี่ใบ ซ่อนลูกศร และบนจอกว้างจะแบ่งการ์ดเต็มแถวแทนการเลื่อน
 // rowClass = class เพิ่มของแถว เช่น pub-row--people ที่การ์ดแคบกว่า
-// rowId = id ของแถว ใช้คู่กับ JumpPills  lead = เนื้อหาระหว่างหัวข้อกับแถว (คำอธิบาย ปุ่มกระโดด)
+// rowId = id ของแถว ใช้คู่กับ JumpPills  lead = เนื้อหาระหว่างหัวข้อกับแถว (คำอธิบาย)
+// tools = ของที่อยู่บรรทัดเดียวกับลูกศร ติดกับแถวการ์ด (เช่น ปุ่มกระโดดไปชั้นปี) ไม่ใส่ = ลูกศรอยู่บรรทัดเดียวกับหัวข้อ
 export function Scroller({
   title,
   label,
@@ -151,6 +152,7 @@ export function Scroller({
   rowClass,
   rowId,
   lead,
+  tools,
   children,
 }: {
   title: ReactNode;
@@ -159,6 +161,7 @@ export function Scroller({
   rowClass?: string;
   rowId?: string;
   lead?: ReactNode;
+  tools?: ReactNode;
   children: ReactNode;
 }) {
   const row = useRef<HTMLUListElement>(null);
@@ -169,30 +172,39 @@ export function Scroller({
   const cls = ["pub-row", few ? "pub-row--few" : "", rowClass ?? ""]
     .filter(Boolean)
     .join(" ");
+  const arrows = (
+    <div className="pub-arrows" hidden={few}>
+      <button
+        type="button"
+        className="pub-arrow"
+        aria-label="เลื่อนกลับ"
+        onClick={() => move(-1)}
+      >
+        <Icon name="chevron-left" />
+      </button>
+      <button
+        type="button"
+        className="pub-arrow"
+        aria-label="เลื่อนต่อ"
+        onClick={() => move(1)}
+      >
+        <Icon name="chevron-right" />
+      </button>
+    </div>
+  );
   return (
     <>
       <div className="pub-head">
         {title}
-        <div className="pub-arrows" hidden={few}>
-          <button
-            type="button"
-            className="pub-arrow"
-            aria-label="เลื่อนกลับ"
-            onClick={() => move(-1)}
-          >
-            <Icon name="chevron-left" />
-          </button>
-          <button
-            type="button"
-            className="pub-arrow"
-            aria-label="เลื่อนต่อ"
-            onClick={() => move(1)}
-          >
-            <Icon name="chevron-right" />
-          </button>
-        </div>
+        {tools ? null : arrows}
       </div>
       {lead}
+      {tools ? (
+        <div className="pub-tools">
+          {tools}
+          {arrows}
+        </div>
+      ) : null}
       <ul className={cls} ref={row} id={rowId} aria-label={label}>
         {children}
       </ul>

@@ -1,17 +1,28 @@
 import { cache } from "react";
+import { sampleOn } from "@/lib/sample-mode";
 import { getMember } from "@/lib/auth";
-import { SKILLS, type Level, type Member } from "@/lib/data";
-import { yearLabel } from "@/lib/landing";
+import { getCatalog } from "@/lib/catalog-server";
+import type { Level, Member } from "@/lib/data";
+import { yearLabel, type Lab, type Person, type Year } from "@/lib/landing";
+import { toProfile } from "@/lib/profiles";
 import { getPublicData } from "@/lib/public-data";
-import { hasSupabase, skipAuth } from "@/lib/supabase/env";
+import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { applySampleSkills } from "@/lib/dev-sample";
 
 // รายชื่อสมาชิกจริงสำหรับหน้าหลังล็อกอิน ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
 // ชื่อเล่น ชั้นปี และรูป มาจากตาราง people (ชุดเดียวกับหน้าสาธารณะ) id ของสมาชิกคือ slug ของการ์ด
 // ระดับทักษะและเรื่องที่อยากเรียน มาจากตาราง member_skills (supabase/migrations/0007_member_skills.sql)
 // คนที่ยังไม่เคยกรอกจะไม่มีแถวในตารางนั้น จึงได้ทักษะว่าง
-export type Roster = { members: Member[]; me: Member; meId: string | null };
+// การ์ดที่ซ่อนจากหน้าสาธารณะ (is_public = false) ยังเป็นสมาชิก จึงอ่านเพิ่มด้วยบัญชีที่ล็อกอิน (กฎใน 0011)
+// การ์ดของคนที่ออกจากแล็บแล้ว (left_at ไม่ว่าง) ไม่แสดง
+export type Roster = {
+  members: Member[];
+  me: Member;
+  meId: string | null;
+  hidden: Person[]; // การ์ดที่ซ่อนจากหน้าสาธารณะ พร้อมโปรไฟล์ ใช้ในหน้าโปรไฟล์หลังล็อกอิน
+};
 
 type SkillRow = {
   person_slug: string;
@@ -20,29 +31,69 @@ type SkillRow = {
   track: string | null;
   consult: string | null;
 };
-const KNOWN = new Set(SKILLS.map((s) => s.id));
 
 export const getRoster = cache(async (): Promise<Roster> => {
-  const [{ people }, member] = await Promise.all([
+  const [{ people }, member, catalog] = await Promise.all([
     getPublicData(),
     getMember(),
+    getCatalog(),
   ]);
+  const KNOWN = new Set(catalog.skills.map((s) => s.id));
 
   const rows = new Map<string, SkillRow>();
-  if (hasSupabase && !skipAuth) {
+  let hidden: Person[] = [];
+  const sample = await sampleOn();
+  if (hasSupabase && !sample) {
     const supabase = await createSupabaseServer();
-    const { data, error } = await supabase
-      .from("member_skills")
-      .select("person_slug, skills, want, track, consult");
-    if (error)
+    const [skills, hid] = await Promise.all([
+      supabase
+        .from("member_skills")
+        .select("person_slug, skills, want, track, consult"),
+      // ก่อนรัน 0011 ช่อง left_at ยังไม่มี คำถามนี้จะ error แล้วถูกข้ามไป
+      supabase
+        .from("people")
+        .select("slug, nickname, year, photo, labs")
+        .eq("is_public", false)
+        .is("left_at", null),
+    ]);
+    if (skills.error)
       console.warn(
         "[roster] อ่าน member_skills ไม่ได้ (รัน 0007_member_skills.sql แล้วหรือยัง):",
-        error.message,
+        skills.error.message,
       );
-    (data as SkillRow[] | null)?.forEach((r) => rows.set(r.person_slug, r));
+    (skills.data as SkillRow[] | null)?.forEach((r) =>
+      rows.set(r.person_slug, r),
+    );
+    const hiddenRows = hid.error ? [] : (hid.data ?? []);
+    if (hiddenRows.length) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("*")
+        .in(
+          "person_slug",
+          hiddenRows.map((r) => r.slug),
+        );
+      const profileOf = new Map(
+        (profs ?? []).map((r) => [r.person_slug as string, toProfile(r)]),
+      );
+      hidden = hiddenRows.map((r) => ({
+        slug: r.slug,
+        nick: r.nickname,
+        year: (r.year === "grad" ? "grad" : Number(r.year)) as Year,
+        labs: ((r.labs as string[] | null) ?? ["hardware"]).filter(
+          (l): l is Lab => l === "hardware" || l === "smc",
+        ),
+        image: profileOf.get(r.slug)?.photo ?? r.photo ?? undefined,
+        profile: profileOf.get(r.slug),
+      }));
+    }
   }
 
-  const members: Member[] = people
+  // การ์ดที่เพิ่งถูกซ่อนอาจยังอยู่ในข้อมูลสาธารณะที่ cache ไว้ กันชื่อซ้ำ
+  const shown = new Set(people.map((p) => p.slug));
+  hidden = hidden.filter((p) => !shown.has(p.slug));
+
+  const members: Member[] = [...people, ...hidden]
     .map((p) => {
       const r = rows.get(p.slug);
       const skills: Record<string, Level> = {};
@@ -63,6 +114,8 @@ export const getRoster = cache(async (): Promise<Roster> => {
     })
     .sort((a, b) => a.nick.localeCompare(b.nick, "th"));
 
+  if (sample) applySampleSkills(members, catalog.skills);
+
   const meId = member?.personSlug ?? null;
   // สมาชิกที่ล็อกอินได้แต่ยังไม่มีการ์ด จะเห็นหน้าได้ แต่ยังไม่มีโปรไฟล์ให้แก้
   const me = members.find((m) => m.id === meId) ?? {
@@ -74,5 +127,5 @@ export const getRoster = cache(async (): Promise<Roster> => {
     skills: {},
     want: [],
   };
-  return { members, me, meId: me.id ? meId : null };
+  return { members, me, meId: me.id ? meId : null, hidden };
 });

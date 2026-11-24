@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { getCatalog } from "@/lib/catalog-server";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
-import { TRACK_GROUPS, TRACK_SKILLS } from "@/lib/data";
-import { SKILL_MAPS } from "@/lib/roadmaps";
+import { TRACK_GROUPS } from "@/lib/data";
 import { trackName } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "สาย" };
 
 // สาย = ขาของตัว T: สายอาชีพที่สมาชิกเลือกต่อยอดหลังมีพื้นฐาน
 export default async function TracksPage() {
+  const { maps } = await getCatalog();
   const { members, me: user } = await getRoster();
 
   return (
@@ -33,7 +34,8 @@ export default async function TracksPage() {
           <div className="tiles">
             {g.tracks.map((t) => {
               const people = members.filter((m) => m.track === t.id).length;
-              const n = TRACK_SKILLS[t.id]?.skills.length ?? 0;
+              // ไม่นับโหนด "พื้นฐานของแล็บ" ซึ่งเป็นจุดเริ่มของทุกสาย
+              const n = (maps[t.id]?.nodes.length ?? 1) - 1;
               return (
                 <Link
                   key={t.id}
@@ -42,7 +44,7 @@ export default async function TracksPage() {
                 >
                   <span className="tile__name">{t.name}</span>
                   <span className="tile__meta">
-                    {SKILL_MAPS[t.id] ? (
+                    {maps[t.id] ? (
                       <>
                         <Icon name="branch" className="icon--sm" />
                         แผนที่ {n} ทักษะ

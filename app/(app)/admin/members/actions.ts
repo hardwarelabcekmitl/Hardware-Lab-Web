@@ -1,0 +1,147 @@
+"use server";
+
+import { mockupBlock } from "@/lib/sample-mode";
+import { revalidatePath, updateTag } from "next/cache";
+import { getMember } from "@/lib/auth";
+import { ALL_TRACKS } from "@/lib/derive";
+import { dbMessage } from "@/lib/db-error";
+import { PUBLIC_DATA_TAG } from "@/lib/public-data";
+import { MEMBER_EMAIL_DOMAIN } from "@/lib/supabase/env";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+// รับสมาชิกใหม่ แก้ และนำออก ทำผ่านฟังก์ชันในฐานข้อมูล (0011) ซึ่งตรวจสิทธิ์กรรมการอีกชั้น
+const MIGRATION = "0011_member_admin.sql";
+type Result = { error?: string };
+const YEARS = ["1", "2", "3", "4", "grad"];
+const LABS = ["hardware", "smc"];
+
+const fail = (
+  prefix: string,
+  error: { code?: string; message: string },
+): Result => {
+  if (error.code === "P0001") return { error: error.message };
+  if (error.code === "PGRST202")
+    return {
+      error: `ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน ${MIGRATION} ใน Supabase ก่อน`,
+    };
+  return { error: dbMessage(prefix, error, MIGRATION) };
+};
+// รายชื่อเปลี่ยนแล้ว หน้าสาธารณะและรายชื่อในแอปต้องเห็นของใหม่ทันที
+const refresh = () => {
+  updateTag(PUBLIC_DATA_TAG);
+  revalidatePath("/", "layout");
+};
+
+// ตั้งสายที่เป็นหัวหน้าสาย (ฟังก์ชัน admin_set_leads ใน 0012) ก่อนรัน 0012 จะข้ามไปถ้าไม่ได้เลือกสายไหน
+async function setLeads(studentId: string, tracks: string[]): Promise<Result> {
+  const known = new Set(ALL_TRACKS.map((t) => t.id));
+  const clean = [...new Set((tracks ?? []).filter((t) => known.has(t)))];
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("admin_set_leads", {
+    p_student_id: studentId,
+    p_tracks: clean,
+  });
+  if (!error) return {};
+  if (error.code === "PGRST202")
+    return clean.length
+      ? {
+          error:
+            "บันทึกข้อมูลอื่นแล้ว แต่ตั้งหัวหน้าสายยังไม่ได้ ต้องรัน 0012_catalog_roles_calendar_projects.sql ก่อน",
+        }
+      : {};
+  return fail("ตั้งหัวหน้าสายไม่สำเร็จ", error);
+}
+
+export type MemberInput = {
+  studentId: string;
+  email: string;
+  nickname: string;
+  year: string;
+  role: string;
+  labs: string[];
+  handle: string; // ชื่อในลิงก์ของการ์ด ภาษาอังกฤษ ใช้ตอนสร้างการ์ดเท่านั้น
+  isPublic: boolean;
+  leadTracks: string[]; // สายที่ให้เป็นหัวหน้าสาย
+};
+
+function check(input: MemberInput, creating: boolean): string | null {
+  if (!/^\d{8}$/.test(input.studentId)) return "รหัสนักศึกษาต้องเป็นตัวเลข 8 หลัก";
+  if (!input.nickname.trim()) return "ใส่ชื่อเล่น";
+  if (input.nickname.trim().length > 30) return "ชื่อเล่นยาวเกิน 30 ตัวอักษร";
+  if (!YEARS.includes(input.year)) return "เลือกชั้นปี";
+  if (input.role !== "member" && input.role !== "committee") return "เลือกบทบาท";
+  if (!input.labs.length || input.labs.some((l) => !LABS.includes(l)))
+    return "เลือกแล็บอย่างน้อยหนึ่งแล็บ";
+  if (creating) {
+    const email = input.email.trim().toLowerCase();
+    if (!email.endsWith(MEMBER_EMAIL_DOMAIN))
+      return `อีเมลต้องลงท้ายด้วย ${MEMBER_EMAIL_DOMAIN}`;
+    if (!/^[a-z0-9]{2,20}$/.test(input.handle))
+      return "ชื่อในลิงก์ใช้ได้เฉพาะ a ถึง z และตัวเลข 2 ถึง 20 ตัว";
+  } else if (input.handle && !/^[a-z0-9]{2,20}$/.test(input.handle))
+    return "ชื่อในลิงก์ใช้ได้เฉพาะ a ถึง z และตัวเลข 2 ถึง 20 ตัว";
+  return null;
+}
+
+export async function addMember(input: MemberInput): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const me = await getMember();
+  if (me?.role !== "committee") return { error: "ทำได้เฉพาะกรรมการ" };
+  const bad = check(input, true);
+  if (bad) return { error: bad };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("admin_add_member", {
+    p_student_id: input.studentId,
+    p_email: input.email.trim().toLowerCase(),
+    p_nickname: input.nickname.trim(),
+    p_year: input.year,
+    p_handle: input.handle,
+    p_labs: input.labs,
+    p_role: input.role,
+  });
+  if (error) return fail("เพิ่มสมาชิกไม่สำเร็จ", error);
+  const leads = input.leadTracks?.length
+    ? await setLeads(input.studentId, input.leadTracks)
+    : {};
+  refresh();
+  return leads;
+}
+
+export async function updateMember(input: MemberInput): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const me = await getMember();
+  if (me?.role !== "committee") return { error: "ทำได้เฉพาะกรรมการ" };
+  const bad = check(input, false);
+  if (bad) return { error: bad };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("admin_update_member", {
+    p_student_id: input.studentId,
+    p_nickname: input.nickname.trim(),
+    p_year: input.year,
+    p_role: input.role,
+    p_labs: input.labs,
+    p_public: input.isPublic,
+    p_handle: input.handle,
+  });
+  if (error) return fail("บันทึกไม่สำเร็จ", error);
+  const leads = await setLeads(input.studentId, input.leadTracks);
+  refresh();
+  return leads;
+}
+
+export async function removeMember(studentId: string): Promise<Result> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const me = await getMember();
+  if (me?.role !== "committee") return { error: "ทำได้เฉพาะกรรมการ" };
+  if (!/^\d{8}$/.test(studentId)) return { error: "ไม่พบสมาชิกคนนี้" };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("admin_remove_member", {
+    p_student_id: studentId,
+  });
+  if (error) return fail("นำออกไม่สำเร็จ", error);
+  refresh();
+  return {};
+}

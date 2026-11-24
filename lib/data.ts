@@ -1,5 +1,8 @@
 // รายการทักษะ สาย และชนิดข้อมูลของหน้าหลังล็อกอิน
-// รายการทักษะ (SKILLS) เป็นร่างแรกที่ Claude เขียนตามที่ Pentor สั่ง (24 พ.ย. 2569) รอกรรมการแล็บปรับ สมาชิกจริงอ่านจากฐานข้อมูล (lib/roster.ts)
+// ค่าในไฟล์นี้ที่ขึ้นต้นด้วย DEFAULT_ คือ "ค่าตั้งต้น" กรรมการแก้ทับได้จากหน้าเว็บ (/admin/catalog เก็บในตาราง lab_config)
+// หน้าเว็บจึงต้องอ่านผ่าน catalog เสมอ: ฝั่งเซิร์ฟเวอร์ใช้ getCatalog() ใน lib/catalog-server.ts ฝั่งเบราว์เซอร์ใช้ useCatalog() ใน components/catalog.tsx
+// ห้าม import DEFAULT_SKILLS ไปแสดงผลตรง ๆ
+// รายการทักษะ (DEFAULT_SKILLS) เป็นร่างแรกที่ Claude เขียนตามที่ Pentor สั่ง (24 พ.ย. 2569) รอกรรมการแล็บปรับ สมาชิกจริงอ่านจากฐานข้อมูล (lib/roster.ts)
 
 export type Level = 0 | 1 | 2 | 3;
 export type Skill = {
@@ -70,101 +73,12 @@ export const TRACK_GROUPS: TrackGroup[] = [
   },
 ];
 
-// ทักษะรายสาย ดึงมาแล้ว 6 สายจากแหล่งใน docs/career-paths.md สายที่เหลือยังไม่ได้ดึง
-export const TRACK_SKILLS: Record<
-  string,
-  { source: string; skills: string[] }
-> = {
-  embedded: {
-    source: "Embedded Engineering Roadmap (m3y54m) และประกาศงาน firmware ในไทย",
-    skills: [
-      "ภาษา C บนไมโครคอนโทรลเลอร์",
-      "GPIO",
-      "Timer และ PWM",
-      "ADC และ DAC",
-      "Interrupt",
-      "UART, I2C, SPI",
-      "RTOS (FreeRTOS)",
-      "DMA",
-      "Debug ด้วย debugger และ logic analyzer",
-      "Bootloader และการอัปเดต firmware",
-    ],
-  },
-  pcb: {
-    source: "Embedded Engineering Roadmap หมวด Prototyping และบทความของ Altium",
-    skills: [
-      "อ่านและเขียน schematic",
-      "เลือกอุปกรณ์จาก datasheet",
-      "วงจรจ่ายไฟ reset และ clock",
-      "วาง layout และเดินลายด้วย KiCad",
-      "Design rules และ DFM",
-      "Decoupling และ grounding",
-      "บัดกรี SMD และ rework",
-      "สั่งผลิตและตรวจบอร์ด",
-      "EMC เบื้องต้น",
-    ],
-  },
-  fpga: {
-    source: "FPGA / ASIC Engineering Roadmap และบทความอาชีพ FPGA",
-    skills: [
-      "Digital logic และ state machine",
-      "Verilog หรือ VHDL",
-      "Simulation และ testbench",
-      "Synthesis และ place and route (Vivado หรือ Quartus)",
-      "Timing: setup และ hold",
-      "Clock domain crossing",
-      "ใช้ IP core",
-      "Debug บนบอร์ดจริง",
-    ],
-  },
-  iot: {
-    source:
-      "Embedded Engineering Roadmap หมวด Protocols และ IoT และประกาศงาน IoT ในไทย",
-    skills: [
-      "ESP32 กับ Wi-Fi",
-      "Bluetooth LE",
-      "LoRa และ LoRaWAN",
-      "MQTT",
-      "HTTP และ REST",
-      "RS-485 และ Modbus",
-      "ต่อเซนเซอร์และอ่านค่า",
-      "อัปเดต firmware ผ่านอากาศ (OTA)",
-      "ความปลอดภัยของอุปกรณ์",
-    ],
-  },
-  "test-validation": {
-    source: "ประกาศงาน hardware test engineer (ยังไม่มี roadmap)",
-    skills: [
-      "มัลติมิเตอร์และ power supply",
-      "ออสซิลโลสโคป",
-      "Logic analyzer",
-      "Function generator",
-      "สคริปต์ทดสอบด้วย Python",
-      "LabVIEW หรือ TestStand",
-      "บัดกรีและ hot air rework",
-      "Linux command line",
-      "เขียนแผนทดสอบและรายงานผล",
-    ],
-  },
-  "field-application": {
-    source: "ประกาศงาน Field Application Engineer (ยังไม่มี roadmap)",
-    skills: [
-      "อ่าน datasheet และช่วยเลือกอุปกรณ์",
-      "ทดสอบและแก้ปัญหาระดับบอร์ด",
-      "อธิบายเรื่องเทคนิคให้ลูกค้าเข้าใจ",
-      "นำเสนอและสอนการใช้งาน",
-      "เขียนเอกสารเทคนิค",
-      "ภาษาอังกฤษสำหรับงานเทคนิค",
-      "เก็บปัญหาจากลูกค้ากลับมาให้ทีม",
-    ],
-  },
-};
+// ทักษะของแต่ละสาย (หัวข้อ ลำดับ และแหล่งอ้างอิง) อยู่ใน lib/roadmaps.ts
 
-// รายการพื้นฐานเป็นตัวอย่าง 6 ข้อ รอรายการจริงและวิธีตรวจจากกรรมการแล็บ
 // พื้นฐาน = สิ่งที่สมาชิกทุกคนควรทำได้เอง ก่อนแยกไปตามสาย เรียงจากเรื่องที่ควรทำได้ก่อน
 // วิธีตรวจเขียนเป็นงานที่ทำให้ดูได้จริง กรรมการหรือคนที่สอนได้เป็นคนดู
 // รหัสเดิม (solder, breadboard, multimeter, datasheet, digital, mcu) คงไว้ ระดับที่สมาชิกบันทึกไว้แล้วจึงไม่หาย
-export const SKILLS: Skill[] = [
+export const DEFAULT_SKILLS: Skill[] = [
   {
     id: "safety",
     name: "ความปลอดภัยในแล็บและกันไฟฟ้าสถิต",
@@ -270,3 +184,40 @@ export const SKILLS: Skill[] = [
 ];
 
 // สมาชิกจริงอ่านจากฐานข้อมูลผ่าน lib/roster.ts รอบสอนอ่านผ่าน lib/sessions.ts
+
+// แนวทางรายปี (แนวทาง ก ที่ Pentor เลือก 24 พ.ย. 2569): แต่ละปีเรียนวิชาอะไร และแล็บอยากให้ทำอะไรได้เพิ่ม
+// รายการทักษะของแต่ละปีเป็นร่างแรกที่ Claude จัดจากความยากและลำดับวิชาในหลักสูตร รอกรรมการแล็บปรับ
+// ปี 3 และ 4 ผูกกับสายที่สมาชิกเลือกในโปรไฟล์: ทำหัวข้อในแผนที่ของสายให้กรรมการรับรอง
+export type YearGuide = {
+  year: 1 | 2 | 3 | 4;
+  focus: string;
+  skills: string[]; // รหัสทักษะ
+  trackNodes: number; // จำนวนหัวข้อในแผนที่ของสายที่ควรผ่านภายในปีนี้ (นับสะสม)
+};
+
+export const DEFAULT_YEAR_GUIDE: YearGuide[] = [
+  {
+    year: 1,
+    focus: "จับเครื่องมือให้คล่องและปลอดภัย",
+    skills: ["safety", "solder", "breadboard", "multimeter", "psu"],
+    trackNodes: 0,
+  },
+  {
+    year: 2,
+    focus: "อ่านวงจรและเอกสารของชิปเป็น เก็บงานเป็นระบบ",
+    skills: ["datasheet", "schematic", "digital", "git"],
+    trackNodes: 0,
+  },
+  {
+    year: 3,
+    focus: "เขียนโปรแกรมบนบอร์ดได้ แล้วเลือกสายที่จะไปต่อ",
+    skills: ["mcu", "serial"],
+    trackNodes: 2,
+  },
+  {
+    year: 4,
+    focus: "ลงลึกในสายของตัวเอง และมีผลงานที่ให้คนอื่นดูได้",
+    skills: [],
+    trackNodes: 5,
+  },
+];

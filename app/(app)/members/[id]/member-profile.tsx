@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useCatalog } from "@/components/catalog";
 import { Icon } from "@/components/icons";
 import {
   Avatar,
@@ -13,13 +14,7 @@ import {
 } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { useRoster } from "@/components/roster";
-import {
-  LEVELS,
-  SKILLS,
-  type Level,
-  type Member,
-  type Skill,
-} from "@/lib/data";
+import { LEVELS, type Level, type Member, type Skill } from "@/lib/data";
 import { saveSkills } from "../actions";
 import { ProfileEditor } from "@/components/profile-editor";
 import { ProfileBody, ProfileLinks } from "@/components/profile-view";
@@ -31,8 +26,8 @@ import {
   type Evidence,
 } from "@/lib/evidence-format";
 import {
-  BASICS,
-  SPECIALS,
+  basicsOf,
+  specialsOf,
   byNick,
   level,
   skillById,
@@ -50,6 +45,8 @@ export function MemberProfile({
   profile = EMPTY_PROFILE,
   cardPhoto,
   evidence = [],
+  isPublic = true,
+  autoProfile = false,
 }: {
   member: Member;
   mine: boolean;
@@ -57,10 +54,16 @@ export function MemberProfile({
   profile?: Profile;
   cardPhoto?: string; // รูปเดิมของการ์ดในหน้าสาธารณะ ใช้เมื่อเจ้าของยังไม่อัปโหลดรูปเอง
   evidence?: Evidence[]; // ผลงานที่ส่งให้กรรมการ คนอื่นเห็นเฉพาะที่ผ่าน (กฎของตาราง)
+  isPublic?: boolean; // การ์ดแสดงในหน้าสาธารณะไหม กรรมการเป็นคนตั้ง
+  autoProfile?: boolean; // เปิดหน้าต่างแก้โปรไฟล์ทันที (/members/<id>?profile=1)
 }) {
+  const catalog = useCatalog();
+  const { skills: allSkills } = catalog;
+  const BASICS = basicsOf(allSkills);
+  const SPECIALS = specialsOf(allSkills);
   const certified = evidence.filter((e) => e.status === "approved");
   const waitingCount = evidence.filter((e) => e.status === "pending").length;
-  const [editingProfile, setEditingProfile] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(autoProfile);
   const [skills, setSkills] = useState<Record<string, Level>>(member.skills);
   const [want, setWant] = useState<string[]>(member.want);
   const [draft, setDraft] = useState<Draft | null>(() =>
@@ -74,10 +77,12 @@ export function MemberProfile({
   const editBtn = useRef<HTMLButtonElement>(null);
 
   const current: Member = { ...member, skills, want };
-  const wanted = want.map(skillById).filter((s): s is Skill => Boolean(s));
+  const wanted = want
+    .map((id) => skillById(allSkills, id))
+    .filter((s): s is Skill => Boolean(s));
   const done = BASICS.filter((s) => level(current, s.id) >= 2).length;
   const count = (lv: Level) =>
-    SKILLS.filter((s) => level(current, s.id) === lv).length;
+    allSkills.filter((s) => level(current, s.id) === lv).length;
 
   // เปิดและปิด <dialog> ตาม state ปิดได้จากกากบาท ยกเลิก หรือ Esc เท่านั้น คลิกนอกหน้าต่างไม่ปิด กันของที่แก้หาย
   useEffect(() => {
@@ -236,10 +241,14 @@ export function MemberProfile({
         <section className="card" aria-labelledby="cv-title">
           <CardHead title="โปรไฟล์" id="cv-title">
             <span className="cv-head-acts">
-              <Link className="more-link" href={`/people/${member.id}`}>
-                <Icon name="globe" className="icon--sm" />
-                ดูหน้าสาธารณะ
-              </Link>
+              {isPublic ? (
+                <Link className="more-link" href={`/people/${member.id}`}>
+                  <Icon name="globe" className="icon--sm" />
+                  ดูหน้าสาธารณะ
+                </Link>
+              ) : (
+                <span className="hint">ซ่อนจากหน้าสาธารณะ เห็นเฉพาะสมาชิก</span>
+              )}
               {mine ? (
                 <button
                   type="button"
@@ -259,7 +268,7 @@ export function MemberProfile({
               hasProfile(profile)
                 ? undefined
                 : mine
-                  ? "ยังไม่ได้เขียนโปรไฟล์ ใส่ความถนัด ผลงาน และช่องทางติดต่อ เพื่อให้คนนอกแล็บเห็นในหน้าสาธารณะ"
+                  ? "ยังไม่ได้เขียนโปรไฟล์ ใส่ความถนัด ผลงาน และช่องทางติดต่อ เพื่อให้บุคคลภายนอกเห็นในหน้าสาธารณะ"
                   : `${member.nick}ยังไม่ได้เขียนโปรไฟล์`
             }
           />
@@ -275,7 +284,7 @@ export function MemberProfile({
                 <li key={e.id} className="cert">
                   <Icon name="check" className="icon--sm" />
                   <Link href={targetHref(e.target)} className="cert__name">
-                    {targetLabel(e.target)}
+                    {targetLabel(catalog, e.target)}
                   </Link>
                   <span className="cert__level">{EVIDENCE_LEVEL[e.level]}</span>
                   <a
@@ -338,11 +347,11 @@ export function MemberProfile({
       </div>
 
       <aside className="card side" aria-labelledby="match-title">
-        <CardHead title="ใครสอนได้บ้าง" id="match-title" />
+        <CardHead title="สมาชิกที่สอนได้" id="match-title" />
         {wanted.length === 0 && (
           <p className="side__none">
             {mine
-              ? "ยังไม่ได้เลือกเรื่องที่อยากเรียน กดแก้ไขทักษะเพื่อเพิ่ม"
+              ? "ยังไม่ได้เลือกเรื่องที่อยากเรียน เพิ่มได้ที่ปุ่มแก้ไขทักษะ"
               : `${member.nick}ยังไม่ได้เลือกเรื่องที่อยากเรียน`}
           </p>
         )}
@@ -365,7 +374,7 @@ export function MemberProfile({
                   ))}
                 </ul>
               ) : (
-                <p className="side__none">ยังไม่มีใครสอนเรื่องนี้ได้</p>
+                <p className="side__none">ยังไม่มีสมาชิกที่สอนเรื่องนี้ได้</p>
               )}
             </div>
           );

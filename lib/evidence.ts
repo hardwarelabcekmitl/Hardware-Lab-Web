@@ -1,6 +1,8 @@
 import type { Evidence } from "@/lib/evidence-format";
-import { hasSupabase, skipAuth } from "@/lib/supabase/env";
+import { sampleOn } from "@/lib/sample-mode";
+import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { sampleEvidence } from "@/lib/dev-sample";
 
 // อ่านผลงานที่ส่งให้กรรมการประเมิน ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 // กฎของตาราง (0010) เป็นตัวกรอง: เจ้าของเห็นของตัวเอง กรรมการเห็นทุกอัน คนอื่นเห็นเฉพาะที่ผ่าน
@@ -38,7 +40,8 @@ const toEvidence = (r: Row): Evidence => ({
 export async function getEvidence(
   opts: { prefix?: string; person?: string; status?: Evidence["status"] } = {},
 ): Promise<{ items: Evidence[]; error?: string }> {
-  if (!hasSupabase || skipAuth) return { items: [] };
+  if (await sampleOn()) return { items: await sampleEvidence(opts) };
+  if (!hasSupabase) return { items: [] };
   const supabase = await createSupabaseServer();
   let q = supabase
     .from("skill_evidence")

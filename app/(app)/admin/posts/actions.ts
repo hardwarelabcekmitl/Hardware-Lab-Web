@@ -1,5 +1,6 @@
 "use server";
 
+import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMember } from "@/lib/auth";
@@ -34,6 +35,8 @@ export async function savePost(
   _prev: SaveState,
   form: FormData,
 ): Promise<SaveState> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (member?.role !== "committee")
     return { error: "เฉพาะกรรมการแล็บเท่านั้นที่สร้างหรือแก้โพสต์ได้" };
@@ -49,7 +52,7 @@ export async function savePost(
   try {
     gallery = JSON.parse(String(form.get("gallery") ?? "[]"));
   } catch {
-    return { error: "รายการรูปเสียหาย ลองโหลดหน้าใหม่" };
+    return { error: "รายการรูปไม่ถูกต้อง โหลดหน้าใหม่แล้วลองอีกครั้ง" };
   }
   if (!Array.isArray(gallery) || gallery.length > 30)
     return { error: "ใส่รูปเพิ่มได้ไม่เกิน 30 รูป" };
@@ -138,6 +141,8 @@ async function removeImages(supabase: Db, urls: string[]) {
 
 // ลบโพสต์และรูปของโพสต์ กู้คืนไม่ได้ ปุ่มในฟอร์มถามยืนยันก่อน
 export async function deletePost(slug: string): Promise<SaveState> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (member?.role !== "committee")
     return { error: "เฉพาะกรรมการแล็บเท่านั้นที่ลบโพสต์ได้" };

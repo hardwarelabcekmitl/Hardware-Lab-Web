@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
+import { getCatalog } from "@/lib/catalog-server";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead, LevelPill, Ring, Stub } from "@/components/ui";
 import { CURRICULA, courseName, type CurriculumId } from "@/lib/courses";
-import { SKILLS } from "@/lib/data";
 import { level, trackName } from "@/lib/derive";
 import { getEvidence } from "@/lib/evidence";
 import { getMyGrades } from "@/lib/grades";
-import { SKILL_MAPS, ROOT_ID, stagesOf } from "@/lib/roadmaps";
+import { ROOT_ID, stagesOf } from "@/lib/roadmaps";
 import { getRoster } from "@/lib/roster";
 import { coursesForSkill, passed } from "@/lib/skill-courses";
-import { YEAR_GUIDE, coursesOfYear, guessCurriculum } from "@/lib/year-guide";
+import { coursesOfYear, guessCurriculum } from "@/lib/year-guide";
 
 export const metadata: Metadata = { title: "รายปี" };
 
 type Props = { searchParams: Promise<{ y?: string; cur?: string }> };
 
 // แต่ละปีเรียนวิชาอะไร แล็บอยากให้ทำอะไรได้เพิ่ม และตอนนี้ตัวเองอยู่ตรงไหน
-// วิชามาจากเล่มหลักสูตร (เดาหลักสูตรจากเกรดที่นำเข้า เปลี่ยนเองได้) ทักษะมาจาก YEAR_GUIDE ซึ่งยังเป็นร่าง
+// วิชามาจากเล่มหลักสูตร (เดาหลักสูตรจากเกรดที่นำเข้า เปลี่ยนเองได้) ทักษะของแต่ละปีมาจาก catalog (กรรมการแก้ได้ที่ /admin/catalog)
 export default async function YearsPage({ searchParams }: Props) {
   const sp = await searchParams;
+  const { skills, maps, years: YEARS_GUIDE } = await getCatalog();
   const [{ me, meId }, grades, evidence] = await Promise.all([
     getRoster(),
     getMyGrades(),
@@ -32,18 +33,18 @@ export default async function YearsPage({ searchParams }: Props) {
   const cur: CurriculumId = CURRICULA.some((c) => c.id === sp.cur)
     ? (sp.cur as CurriculumId)
     : guessCurriculum(grades);
-  const guide = YEAR_GUIDE.find((g) => g.year === year)!;
+  const guide = YEARS_GUIDE.find((g) => g.year === year)!;
   const courses = coursesOfYear(cur, year);
   const href = (y: number, c: CurriculumId = cur) => `/years?y=${y}&cur=${c}`;
 
   // ทักษะสะสมถึงปีนี้ นับว่าทำได้เมื่อระดับ "ทำได้เอง" ขึ้นไป
-  const upTo = YEAR_GUIDE.filter((g) => g.year <= year).flatMap(
+  const upTo = YEARS_GUIDE.filter((g) => g.year <= year).flatMap(
     (g) => g.skills,
   );
   const doneUpTo = upTo.filter((id) => level(me, id) >= 2).length;
 
   // หัวข้อในสายของฉันที่กรรมการรับรองแล้ว เรียงตามขั้นในแผนที่
-  const map = me.track ? SKILL_MAPS[me.track] : undefined;
+  const map = me.track ? maps[me.track] : undefined;
   const stage = map ? stagesOf(map) : {};
   const nodes = map
     ? map.nodes
@@ -66,8 +67,8 @@ export default async function YearsPage({ searchParams }: Props) {
           <div>
             <h1>แนวทางรายปี</h1>
             <p className="lede">
-              แต่ละปีเรียนวิชาอะไร และแล็บอยากให้ทำอะไรได้เพิ่มจากวิชา
-              ดูว่าตอนนี้ตัวเองอยู่ตรงไหน
+              แต่ละปีเรียนวิชาอะไร และแล็บคาดหวังให้ทำอะไรได้เพิ่มจากวิชา
+              ใช้ดูว่าตอนนี้ตัวเองอยู่ขั้นใด
             </p>
           </div>
         </div>
@@ -80,7 +81,7 @@ export default async function YearsPage({ searchParams }: Props) {
 
       <nav className="card year-nav" aria-label="เลือกปีและหลักสูตร">
         <div className="seg" role="list">
-          {YEAR_GUIDE.map((g) => (
+          {YEARS_GUIDE.map((g) => (
             <Link
               key={g.year}
               role="listitem"
@@ -116,7 +117,7 @@ export default async function YearsPage({ searchParams }: Props) {
           {guide.skills.length ? (
             <ul className="skills">
               {guide.skills.map((id) => {
-                const s = SKILLS.find((x) => x.id === id);
+                const s = skills.find((x) => x.id === id);
                 if (!s) return null;
                 const cs = coursesForSkill(s, grades);
                 return (

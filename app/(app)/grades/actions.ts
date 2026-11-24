@@ -1,5 +1,6 @@
 "use server";
 
+import { mockupBlock } from "@/lib/sample-mode";
 import { getMember } from "@/lib/auth";
 import { GRADES, canonicalCode, type Grade } from "@/lib/courses";
 import { dbMessage } from "@/lib/db-error";
@@ -11,6 +12,8 @@ const MIGRATION = "0008_courses_grades_notes.sql";
 export async function saveGrades(
   rows: { code: string; grade: string; name?: string }[],
 ): Promise<{ error?: string; saved?: number }> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const clean = new Map<string, { grade: Grade; name: string | null }>();
@@ -46,6 +49,8 @@ export async function saveGrades(
 }
 
 export async function deleteGrade(code: string): Promise<{ error?: string }> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
   const member = await getMember();
   if (!member) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();
