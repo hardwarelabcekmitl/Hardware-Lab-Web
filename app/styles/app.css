@@ -1311,12 +1311,15 @@ a.chip--more:focus-visible {
   padding: var(--space-lg) var(--space-sm);
 }
 .signin__card {
-  width: min(24rem, 100%);
+  width: min(22rem, 100%);
   display: grid;
   gap: var(--space-md);
   justify-items: center;
-  padding: var(--space-lg);
   text-align: center;
+}
+/* ลิงก์ท้ายการ์ดสูง 44px เพื่อให้กดง่าย จึงลดขอบล่างของการ์ดให้ช่องว่างบนกับล่างดูเท่ากัน */
+.signin .signin__card {
+  padding: var(--space-lg) var(--space-lg) var(--space-xs);
 }
 .signin__logo {
   display: block;
@@ -1332,18 +1335,24 @@ a.chip--more:focus-visible {
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
-.signin__fine {
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  text-underline-offset: 0.2em;
+/* ลิงก์ต้องดูออกว่ากดได้: สีของลิงก์และขีดเส้นใต้ตลอด ไม่รอให้ชี้ */
+.signin__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  .signin__back:hover {
+    color: var(--color-ink);
+  }
 }
 .signin__card h1 {
   font-size: var(--text-xl);
-}
-.signin__card .lede {
-  margin-block-start: var(--space-2xs);
-  color: var(--color-neutral);
-  line-height: var(--leading-body);
 }
 .signin__act {
   width: 100%;

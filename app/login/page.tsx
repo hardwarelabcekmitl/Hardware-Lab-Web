@@ -28,6 +28,7 @@ export default async function LoginPage({
 
   return (
     <main className="signin">
+      {/* การ์ดนี้มีแค่สิ่งที่ต้องใช้ตอนเข้าสู่ระบบ: โลโก้ ชื่อ ปุ่มเดียว บรรทัดบอกว่าใช้บัญชีไหน และลิงก์กลับหน้าแรก (Pentor ขอให้ตัดข้อความ และไม่ใส่ลิงก์ความเป็นส่วนตัวที่นี่ 25 พ.ย. 2569) */}
       <div className="card signin__card">
         <Image
           className="signin__logo"
@@ -37,14 +38,7 @@ export default async function LoginPage({
           height={112}
           priority
         />
-        <div>
-          <h1>Hardware Laboratory</h1>
-          <p className="lede">
-            <Thai>
-              สำหรับสมาชิกแล็บ ดูทักษะของสมาชิกแต่ละคน และเรื่องที่แต่ละคนอยากเรียน
-            </Thai>
-          </p>
-        </div>
+        <h1>Hardware Laboratory</h1>
         <div className="signin__act">
           {message ? (
             <p className="signin__error" role="alert">
@@ -56,13 +50,10 @@ export default async function LoginPage({
           ) : (
             <p className="signin__error">ยังไม่ได้ตั้งค่าการเข้าสู่ระบบ</p>
           )}
-          <p className="field__help">ใช้อีเมลของสถาบัน รหัสนักศึกษา@kmitl.ac.th</p>
+          <p className="field__help">สำหรับสมาชิกแล็บ ใช้อีเมล @kmitl.ac.th</p>
         </div>
-        <Link className="more-link more-link--center" href="/">
+        <Link className="signin__back" href="/">
           กลับหน้าแรกของแล็บ
-        </Link>
-        <Link className="signin__fine" href="/privacy">
-          ข้อมูลที่เว็บเก็บเมื่อเข้าสู่ระบบ
         </Link>
       </div>
     </main>
