@@ -144,6 +144,7 @@ export function MemberProfile({
             <span className="skill__id">
               <Link className="skill__link" href={`/skills/${s.id}`}>
                 {s.name}
+                <Icon name="arrow" className="icon--sm" />
               </Link>
               {member.notes?.[s.id] ? (
                 <span className="skill__note">{member.notes[s.id]}</span>

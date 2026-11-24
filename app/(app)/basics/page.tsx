@@ -92,6 +92,7 @@ export default async function BasicsPage() {
                       href={`/skills/${s.id}`}
                     >
                       {s.name}
+                      <Icon name="arrow" className="icon--sm" />
                     </Link>
                     <span className="skill__note">
                       {s.verify ? `วิธีตรวจ: ${s.verify}` : "ยังไม่ได้เขียนวิธีตรวจ"}
