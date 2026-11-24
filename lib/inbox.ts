@@ -45,7 +45,7 @@ function threadPlace(
   if (kind === "basic")
     return {
       label: catalog.skills.find((s) => s.id === a)?.name ?? a,
-      href: "/basics",
+      href: `/skills/${a}`,
     };
   if (kind === "track")
     return { label: targetLabel(catalog, target), href: `/tracks/${a}` };
@@ -173,7 +173,8 @@ export async function getInbox(opts: {
   ).length;
   if (waiting)
     out.push({
-      key: "wait",
+      // จำนวนอยู่ใน key เพื่อให้กระดิ่งนับเป็นรายการใหม่เมื่อจำนวนเปลี่ยน
+      key: `wait:${waiting}`,
       icon: "clock",
       text: `ผลงาน ${waiting} ชิ้นรอกรรมการตรวจ`,
       href: meId ? `/members/${meId}` : "/home",
@@ -186,7 +187,7 @@ export async function getInbox(opts: {
   ).length;
   if (todo)
     out.push({
-      key: "review",
+      key: `review:${todo}`,
       icon: "sliders",
       text: `มีผลงาน ${todo} ชิ้นรอคุณตรวจ`,
       href: "/admin/reviews",

@@ -69,6 +69,7 @@ export function cleanSkills(v: unknown): Result<Skill[]> {
     if (!name) return { error: "มีทักษะที่ยังไม่ได้ตั้งชื่อ" };
     seen.add(id);
     const verify = str(raw?.verify).slice(0, LIMITS.verify);
+    const teach = str(raw?.teach).slice(0, LIMITS.verify);
     const courses = (Array.isArray(raw?.courses) ? raw.courses : [])
       .map(str)
       .filter((c) => /^\d{8}$/.test(c))
@@ -78,6 +79,7 @@ export function cleanSkills(v: unknown): Result<Skill[]> {
       name,
       group: raw?.group === "special" ? "special" : "basic",
       ...(verify ? { verify } : {}),
+      ...(teach ? { teach } : {}),
       ...(courses.length ? { courses: [...new Set(courses)] } : {}),
     });
   }

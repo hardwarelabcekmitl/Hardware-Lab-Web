@@ -27,11 +27,13 @@ export const NAV: NavItem[] = [
     icon: "layers",
     label: "ทักษะ",
     pages: [
-      { id: "basics", href: "/basics", label: "พื้นฐาน" },
+      // หน้าของแต่ละทักษะ (/skills/<รหัส>) อยู่ในหมวดนี้
+      { id: "basics", href: "/basics", label: "พื้นฐาน", also: ["/skills"] },
       { id: "tracks", href: "/tracks", label: "สาย" },
       { id: "years", href: "/years", label: "รายปี" },
       // หน้าเกรดของฉันเป็นส่วนหนึ่งของหมวดวิชา
       { id: "courses", href: "/courses", label: "วิชา", also: ["/grades"] },
+      { id: "guides", href: "/guides", label: "คู่มือ" },
     ],
   },
   {

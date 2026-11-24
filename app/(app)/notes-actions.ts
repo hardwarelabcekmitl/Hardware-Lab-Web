@@ -10,7 +10,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 // lab:announce = ประกาศของกรรมการบนหน้าแรก ตั้งได้เฉพาะกรรมการ ทุกคนตอบในเธรดได้ (กฎใน 0011)
 // project:<id> = ห้องคุยของงาน (0012)
 const TARGET =
-  /^(course:\d{8}|basic:[a-z0-9-]{1,40}|track:[a-z0-9-]{1,40}:[a-z0-9-]{1,40}|lab:announce|project:\d{1,9})$/;
+  /^(course:\d{8}|basic:[a-z0-9-]{1,40}|track:[a-z0-9-]{1,40}:[a-z0-9-]{1,40}|lab:announce|project:\d{1,9}|guide:\d{1,9})$/;
 
 export async function addNote(input: {
   target: string;

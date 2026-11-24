@@ -2,14 +2,14 @@ import { hasSupabase } from "@/lib/supabase/env";
 import { sampleOn } from "@/lib/sample-mode";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { bkk } from "@/lib/thai-date";
-import { sampleSkillLog } from "@/lib/dev-sample";
+import { sampleSkillHistory, sampleSkillLog } from "@/lib/dev-sample";
 
 // ประวัติการเปลี่ยนระดับทักษะ (ตาราง skill_log ใน 0012) ใช้ทำกราฟตามเวลาในหน้าภาพรวม
 // อ่านเฉพาะช่องที่ใช้นับ ไม่อ่านว่าเป็นของใคร
 export type SkillEvent = {
   level: number;
   prev: number;
-  source: "self" | "session" | "review" | "start";
+  source: "self" | "session" | "review" | "start" | "admin";
   at: string;
 };
 export const WEEKS = 12;
@@ -73,11 +73,47 @@ export function weeklyGains(items: SkillEvent[], now: number): WeekBucket[] {
     total: 0,
   }));
   for (const e of items) {
-    if (e.source === "start" || e.level <= e.prev) continue;
+    // การปรับโดยกรรมการ (admin) ไม่นับเป็นการขยับขึ้นในกราฟนี้
+    if (e.source === "start" || e.source === "admin" || e.level <= e.prev)
+      continue;
     const i = Math.floor((new Date(e.at).getTime() - first) / (7 * DAY));
     if (i < 0 || i >= WEEKS) continue;
     weeks[i][e.source] += 1;
     weeks[i].total += 1;
   }
   return weeks;
+}
+
+// ประวัติระดับทักษะล่าสุดของสมาชิกหนึ่งคน ใช้ในหน้าโปรไฟล์ให้กรรมการเห็นว่าใครแก้อะไรเมื่อไร
+export type SkillHistory = {
+  skill: string;
+  level: number;
+  prev: number;
+  source: SkillEvent["source"];
+  note: string;
+  by: string | null; // slug ของคนที่ทำ (ว่าง = สมาชิกแก้เอง)
+  at: string;
+};
+export async function getSkillHistory(person: string): Promise<SkillHistory[]> {
+  if (await sampleOn()) return sampleSkillHistory(person);
+  if (!hasSupabase) return [];
+  const supabase = await createSupabaseServer();
+  // select("*") เพราะช่อง note และ by_slug มาใน 0013
+  const { data, error } = await supabase
+    .from("skill_log")
+    .select("*")
+    .eq("person_slug", person)
+    .neq("source", "start")
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (error) return [];
+  return (data ?? []).map((r) => ({
+    skill: r.skill,
+    level: r.level,
+    prev: r.prev,
+    source: r.source,
+    note: r.note ?? "",
+    by: r.by_slug ?? null,
+    at: r.created_at,
+  }));
 }

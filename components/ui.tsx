@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LEVELS, type Level, type Member, type Skill } from "@/lib/data";
-import { initial, trackName, type GapRow } from "@/lib/derive";
+import { initial, trackName, type GapRow, verifiedLevel } from "@/lib/derive";
 import { Icon } from "./icons";
 
 // ระดับทักษะแต่ละขั้นมีไอคอนและสีของตัวเอง
@@ -74,11 +74,19 @@ export function Ring({
   );
 }
 
-export function LevelPill({ lv }: { lv: Level }) {
+// verified: true = ระดับนี้ผ่านการตรวจของกรรมการ, false = สมาชิกระบุเอง, ไม่ใส่ = ไม่แสดงที่มา
+export function LevelPill({ lv, verified }: { lv: Level; verified?: boolean }) {
   return (
-    <span className={`lv lv--${LV[lv].cls}`}>
-      <Icon name={LV[lv].icon} className="icon--sm" />
-      {LEVELS[lv]}
+    <span className="lvwrap">
+      <span className={`lv lv--${LV[lv].cls}`}>
+        <Icon name={LV[lv].icon} className="icon--sm" />
+        {LEVELS[lv]}
+      </span>
+      {verified === undefined ? null : (
+        <span className={verified ? "lvsrc lvsrc--ok" : "lvsrc"}>
+          {verified ? "รับรองแล้ว" : "ระบุเอง"}
+        </span>
+      )}
     </span>
   );
 }
@@ -154,14 +162,28 @@ export function SkillChips({
   member: Member;
 }) {
   if (!list.length) return <span className="dash">-</span>;
-  const ordered = [
-    ...list.filter((s) => s.id === first),
-    ...list.filter((s) => s.id !== first),
-  ];
+  // เรื่องที่สอนได้: ที่กรรมการรับรองแล้วขึ้นก่อน เป็นชิปทึบมีเครื่องหมายถูก ที่ระบุเองเป็นชิปเส้นขอบ
+  const sure = (s: Skill) =>
+    kind === "teach" && verifiedLevel(member, s.id) === 3;
+  const rest = list
+    .filter((s) => s.id !== first)
+    .sort((a, b) => Number(sure(b)) - Number(sure(a)));
+  const ordered = [...list.filter((s) => s.id === first), ...rest];
   return (
     <span className="chips">
       {ordered.slice(0, 2).map((s) => (
-        <span key={s.id} className={`chip chip--${kind}`}>
+        <span
+          key={s.id}
+          className={`chip chip--${kind}${kind === "teach" && !sure(s) ? " chip--claim" : ""}`}
+          title={
+            kind === "teach"
+              ? sure(s)
+                ? "กรรมการรับรองแล้ว"
+                : "สมาชิกระบุเอง"
+              : undefined
+          }
+        >
+          {sure(s) ? <Icon name="check" className="icon--sm" /> : null}
           {s.name}
         </span>
       ))}

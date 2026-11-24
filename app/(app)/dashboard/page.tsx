@@ -7,7 +7,14 @@ import { CardHead, GapLegend, GapList } from "@/components/ui";
 import { getMember } from "@/lib/auth";
 import { courseByCode, courseName, type Grade } from "@/lib/courses";
 import { LEVELS, YEARS, type Member, type Skill } from "@/lib/data";
-import { ALL_TRACKS, basicsOf, gapRows, level, specialsOf } from "@/lib/derive";
+import {
+  ALL_TRACKS,
+  basicsOf,
+  gapRows,
+  level,
+  specialsOf,
+  verifiedState,
+} from "@/lib/derive";
 import { getEvidence } from "@/lib/evidence";
 import { getAllGradesForCommittee } from "@/lib/grades";
 import { getRoster } from "@/lib/roster";
@@ -60,6 +67,8 @@ function Distribution({
         );
         const total = Math.max(members.length, 1);
         const can = count["3"] + count["2"];
+        // ในจำนวนที่ทำได้ มีกี่คนที่ผ่านการตรวจของกรรมการแล้ว
+        const sure = members.filter((m) => verifiedState(m, s.id)).length;
         const label = `${s.name}: ${SEGMENTS.map((g) => `${g.label} ${count[g.key]} คน`).join(" ")}`;
         return (
           <li key={s.id} className="dist">
@@ -78,7 +87,10 @@ function Distribution({
                 ) : null,
               )}
             </span>
-            <span className="dist__sum">ทำได้ {can}</span>
+            <span className="dist__sum">
+              ทำได้ {can}
+              <span className="dist__sure">รับรอง {sure}</span>
+            </span>
           </li>
         );
       })}
@@ -257,7 +269,8 @@ export default async function DashboardPage() {
             <DistLegend />
             <Distribution skills={BASICS} members={members} />
             <p className="hint">
-              ตัวเลขในแถบคือจำนวนคน ขวาสุดคือคนที่ทำได้เองหรือสอนได้ ดูรายข้อและวิธีตรวจที่หน้า{" "}
+              ตัวเลขในแถบคือจำนวนคน ขวาสุดคือคนที่ทำได้เองหรือสอนได้
+              และจำนวนที่กรรมการรับรองแล้วในนั้น ดูรายข้อและเกณฑ์ที่หน้า{" "}
               <Link href="/basics">พื้นฐาน</Link>
             </p>
           </section>

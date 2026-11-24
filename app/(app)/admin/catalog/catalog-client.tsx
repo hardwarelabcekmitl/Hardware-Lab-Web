@@ -279,6 +279,7 @@ const fromDraft = (d: SkillDraft): Skill => {
     name: d.name,
     group: d.group,
     ...(d.verify ? { verify: d.verify } : {}),
+    ...(d.teach ? { teach: d.teach } : {}),
     ...(courses.length ? { courses } : {}),
   };
 };
@@ -375,9 +376,18 @@ function SkillsEditor({
                 rows={2}
                 value={s.verify ?? ""}
                 maxLength={LIMITS.verify}
-                placeholder="วิธีตรวจ: ทำอะไรให้ดูได้ จึงนับว่าทำได้เอง"
-                aria-label={`วิธีตรวจของ ${s.name || "ทักษะนี้"}`}
+                placeholder="เกณฑ์ของระดับทำได้เอง: ทำอะไรให้ดูได้"
+                aria-label={`เกณฑ์ทำได้เองของ ${s.name || "ทักษะนี้"}`}
                 onChange={(e) => patch(i, { verify: e.target.value })}
+              />
+              <textarea
+                className="textarea"
+                rows={2}
+                value={s.teach ?? ""}
+                maxLength={LIMITS.verify}
+                placeholder="เกณฑ์ของระดับสอนได้ (ไม่ใส่ = ใช้เกณฑ์กลาง)"
+                aria-label={`เกณฑ์สอนได้ของ ${s.name || "ทักษะนี้"}`}
+                onChange={(e) => patch(i, { teach: e.target.value })}
               />
               <input
                 className="input"

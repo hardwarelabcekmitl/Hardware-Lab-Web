@@ -50,5 +50,7 @@ export const config = {
     "/showcase/:path*",
     "/admin/:path*",
     "/mockup/:path*",
+    "/guides/:path*",
+    "/skills/:path*",
   ],
 };

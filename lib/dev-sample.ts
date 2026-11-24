@@ -9,6 +9,8 @@ import { MOCKUP_LEAD_TRACK, mockupView, sampleOn } from "@/lib/sample-mode";
 import { skipAuth } from "@/lib/supabase/env";
 import { type LabEvent } from "@/lib/event-format";
 import type { Evidence } from "@/lib/evidence-format";
+import type { Guide } from "@/lib/guide-format";
+import type { SkillHistory } from "@/lib/skill-log";
 import type { AdminMember } from "@/lib/members-admin";
 import type { Note } from "@/lib/notes";
 import type { Project } from "@/lib/project-format";
@@ -104,7 +106,20 @@ export function applySampleSkills(members: Member[], skills: Skill[]) {
         i * 0.3;
       const lv = r > 11 ? 3 : r > 7.5 ? 2 : r > 5 ? 1 : 0;
       if (lv) m.skills[s.id] = lv as Level;
+      // ราวหนึ่งในสามของระดับทำได้เองและสอนได้ ผ่านการตรวจแล้ว
+      const h = hash(s.id + m.id);
+      if (lv >= 2 && h % 3 === 0)
+        (m.verified ??= {})[s.id] = (h % 2 && lv === 3 ? 3 : 2) as 2 | 3;
+      if (lv >= 2 && h % 11 === 0)
+        (m.notes ??= {})[s.id] =
+          "ตัวอย่าง: เคยทำในงานของวิชา และช่วยเพื่อนแก้ปัญหาเรื่องนี้ได้";
     });
+    if (k % 17 === 0 && skills[1]) {
+      // ตัวอย่างของทักษะที่กรรมการปรับระดับไว้
+      m.skills[skills[1].id] = 1;
+      (m.caps ??= {})[skills[1].id] = 1;
+      if (m.verified) delete m.verified[skills[1].id];
+    }
     if (!Object.keys(m.skills).length && skills[0]) m.skills[skills[0].id] = 1;
     m.track = tracks[k % tracks.length];
     m.want = skills.filter((_, i) => (k + i) % 6 === 0).map((s) => s.id);
@@ -202,6 +217,8 @@ export async function sampleEvidence(opts: {
       person: mine,
       target: "track:embedded:c",
       level: 2,
+      kind: "work",
+      photos: [],
       url: "https://github.com/example/c-lab",
       note: "",
       status: "approved",
@@ -215,6 +232,8 @@ export async function sampleEvidence(opts: {
       person: mine,
       target: "track:embedded:gpio",
       level: 2,
+      kind: "work",
+      photos: [],
       url: "https://example.com/video",
       note: "ไฟกระพริบตามปุ่ม",
       status: "pending",
@@ -228,7 +247,9 @@ export async function sampleEvidence(opts: {
       person: mine,
       target: "skill:solder",
       level: 2,
-      url: "https://example.com/photo",
+      kind: "work",
+      photos: ["/landing/hero-bench.jpg"],
+      url: "",
       note: "",
       status: "rejected",
       reviewNote: "รอยบัดกรีขา 3 กับ 4 ติดกัน ลองใหม่",
@@ -241,6 +262,8 @@ export async function sampleEvidence(opts: {
       person: a,
       target: "skill:mcu",
       level: 3,
+      kind: "work",
+      photos: [],
       url: "https://github.com/example/mcu",
       note: "สอนน้องปี 2 มาแล้ว",
       status: "pending",
@@ -254,8 +277,10 @@ export async function sampleEvidence(opts: {
       person: b,
       target: "track:embedded:timer",
       level: 2,
-      url: "https://github.com/example/pwm",
-      note: "",
+      kind: "inperson",
+      photos: [],
+      url: "",
+      note: "ว่างวันพุธหลังบ่ายสาม (ตัวอย่าง)",
       status: "pending",
       reviewNote: "",
       reviewer: null,
@@ -267,6 +292,8 @@ export async function sampleEvidence(opts: {
       person: b,
       target: "track:pcb:sch",
       level: 2,
+      kind: "work",
+      photos: [],
       url: "https://example.com/sch",
       note: "",
       status: "approved",
@@ -613,6 +640,150 @@ export async function sampleProjects(): Promise<Project[]> {
       links: [],
       people: [],
       updatedAt: t,
+    },
+  ];
+}
+
+// คู่มือตัวอย่าง ใช้ดูหน้ารายการ หน้าอ่าน และการแสดงผลของหัวข้อ รายการ โค้ด และรูป
+export async function sampleGuides(): Promise<Guide[]> {
+  if (sampleEmpty) return [];
+  const { me, others } = await sampleWorld();
+  const [a = null, b = null] = others;
+  const t = (days: number) => iso(Date.now() - days * DAY);
+  const base = { audience: "members" as const, updatedBy: null };
+  return [
+    {
+      ...base,
+      id: 1,
+      title: "ตั้งค่า STM32CubeIDE ครั้งแรก (ตัวอย่าง)",
+      kind: "howto",
+      about: "skill:mcu",
+      summary: "ติดตั้งโปรแกรม สร้างโปรเจกต์แรก และอัปโหลดลงบอร์ด Nucleo",
+      body: `## ใช้เมื่อไร
+เริ่มเขียนโปรแกรมบนบอร์ด STM32 เป็นครั้งแรก ใช้เวลาราว 30 นาที
+
+## สิ่งที่ต้องมี
+- บอร์ด Nucleo และสาย USB ที่ส่งข้อมูลได้
+- บัญชีของ ST สำหรับดาวน์โหลดโปรแกรม
+
+## ขั้นตอน
+1. ติดตั้ง **STM32CubeIDE** จาก https://www.st.com
+2. สร้างโปรเจกต์ใหม่ เลือกบอร์ดจากแท็บ Board Selector
+3. เปิดไฟล์ \`main.c\` แล้วเพิ่มโค้ดในลูปหลัก
+
+\`\`\`
+HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
+HAL_Delay(500);
+\`\`\`
+
+![โต๊ะทำงานในแล็บ](/landing/hero-bench.jpg)
+
+## ข้อควรระวัง
+- สาย USB ที่ชาร์จได้อย่างเดียวจะทำให้โปรแกรมหาบอร์ดไม่พบ
+`,
+      author: a,
+      createdAt: t(20),
+      updatedAt: t(3),
+    },
+    {
+      ...base,
+      id: 2,
+      title: "บทเรียนจาก Hardware Training 2026 (ตัวอย่าง)",
+      kind: "lesson",
+      about: "project:4",
+      summary: "สิ่งที่ได้ผลและไม่ได้ผลจากการสอนพื้นฐานสองวัน",
+      body: `## งานนี้คืออะไร
+สอนพื้นฐานให้สมาชิกใหม่สองวัน
+
+## สิ่งที่ได้ผล
+- แบ่งกลุ่มละสี่คนต่อรุ่นพี่หนึ่งคน
+
+## สิ่งที่ไม่ได้ผล
+- หัวแร้งมีไม่พอ ต้องรอคิวนาน
+
+## ถ้าทำอีกครั้งจะเปลี่ยนอะไร
+- นับอุปกรณ์ก่อนวันงานหนึ่งสัปดาห์
+`,
+      author: me ?? a,
+      createdAt: t(9),
+      updatedAt: t(9),
+    },
+    {
+      ...base,
+      id: 3,
+      title: "ขั้นตอนเปิดและปิดแล็บ (ตัวอย่าง)",
+      kind: "handbook",
+      about: null,
+      summary: "สิ่งที่ต้องตรวจก่อนออกจากห้อง",
+      body: `## เรื่องนี้ใช้เมื่อไร
+ทุกครั้งที่เป็นคนสุดท้ายที่ออกจากแล็บ
+
+## ขั้นตอน
+1. ถอดปลั๊กหัวแร้งและแหล่งจ่ายไฟทุกตัว
+2. ปิดแอร์และไฟ
+3. ล็อกประตู
+`,
+      author: b,
+      createdAt: t(40),
+      updatedAt: t(30),
+    },
+    {
+      ...base,
+      id: 4,
+      audience: "committee",
+      title: "ส่งต่องานกรรมการรุ่นถัดไป (ตัวอย่าง)",
+      kind: "handbook",
+      about: null,
+      summary: "บัญชีที่แล็บใช้ ผู้ถือ และสิ่งที่ต้องโอนเมื่อเปลี่ยนรุ่น",
+      body: `## เรื่องนี้ใช้เมื่อไร
+ช่วงเปลี่ยนชุดกรรมการทุกปีการศึกษา
+
+## ขั้นตอน
+1. โอนสิทธิ์ผู้ดูแลของบัญชีแล็บให้กรรมการชุดใหม่
+2. ตั้งกรรมการชุดใหม่ในหน้าจัดการสมาชิก
+`,
+      author: a,
+      createdAt: t(60),
+      updatedAt: t(60),
+    },
+  ];
+}
+
+// ประวัติระดับทักษะตัวอย่างของสมาชิกหนึ่งคน
+export async function sampleSkillHistory(
+  person: string,
+): Promise<SkillHistory[]> {
+  if (sampleEmpty) return [];
+  const { others } = await sampleWorld();
+  const by = others.find((s) => s !== person) ?? null;
+  const t = (days: number) => iso(Date.now() - days * DAY);
+  return [
+    {
+      skill: "solder",
+      level: 1,
+      prev: 3,
+      source: "admin",
+      note: "ดูตอนทำงานจริงแล้วยังต้องฝึกเพิ่ม (ตัวอย่าง)",
+      by,
+      at: t(2),
+    },
+    {
+      skill: "multimeter",
+      level: 2,
+      prev: 1,
+      source: "review",
+      note: "",
+      by,
+      at: t(6),
+    },
+    {
+      skill: "breadboard",
+      level: 2,
+      prev: 0,
+      source: "self",
+      note: "",
+      by: null,
+      at: t(15),
     },
   ];
 }

@@ -30,6 +30,9 @@ type SkillRow = {
   want: string[] | null;
   track: string | null;
   consult: string | null;
+  // สองช่องนี้มาใน 0013
+  caps?: Record<string, number> | null;
+  notes?: Record<string, string> | null;
 };
 
 export const getRoster = cache(async (): Promise<Roster> => {
@@ -41,21 +44,36 @@ export const getRoster = cache(async (): Promise<Roster> => {
   const KNOWN = new Set(catalog.skills.map((s) => s.id));
 
   const rows = new Map<string, SkillRow>();
+  const verified: Record<string, Record<string, 2 | 3>> = {};
   let hidden: Person[] = [];
   const sample = await sampleOn();
   if (hasSupabase && !sample) {
     const supabase = await createSupabaseServer();
-    const [skills, hid] = await Promise.all([
-      supabase
-        .from("member_skills")
-        .select("person_slug, skills, want, track, consult"),
+    const [skills, hid, approved] = await Promise.all([
+      // select("*") เพราะช่อง caps และ notes มาใน 0013 ถ้าระบุชื่อช่องที่ยังไม่มี จะอ่านไม่ได้ทั้งตาราง
+      supabase.from("member_skills").select("*"),
       // ก่อนรัน 0011 ช่อง left_at ยังไม่มี คำถามนี้จะ error แล้วถูกข้ามไป
       supabase
         .from("people")
         .select("slug, nickname, year, photo, labs")
         .eq("is_public", false)
         .is("left_at", null),
+      // ผลงานของทักษะที่ผ่านการตรวจ ใช้บอกว่าระดับไหนรับรองแล้ว (กฎของตารางให้สมาชิกทุกคนเห็นที่ผ่านแล้ว)
+      supabase
+        .from("skill_evidence")
+        .select("person_slug, target, level")
+        .eq("status", "approved")
+        .like("target", "skill:%"),
     ]);
+    for (const r of (approved.data ?? []) as {
+      person_slug: string;
+      target: string;
+      level: number;
+    }[]) {
+      const id = r.target.slice(6);
+      const of = (verified[r.person_slug] ??= {});
+      if (r.level === 3 || (r.level === 2 && of[id] !== 3)) of[id] = r.level;
+    }
     if (skills.error)
       console.warn(
         "[roster] อ่าน member_skills ไม่ได้ (รัน 0007_member_skills.sql แล้วหรือยัง):",
@@ -110,6 +128,17 @@ export const getRoster = cache(async (): Promise<Roster> => {
         skills,
         want: (r?.want ?? []).filter((id) => KNOWN.has(id)),
         image: p.image,
+        verified: verified[p.slug] ?? {},
+        caps: Object.fromEntries(
+          Object.entries(r?.caps ?? {}).filter(
+            ([id, lv]) => KNOWN.has(id) && [0, 1, 2, 3].includes(lv),
+          ),
+        ) as Record<string, Level>,
+        notes: Object.fromEntries(
+          Object.entries(r?.notes ?? {}).filter(
+            ([id, t]) => KNOWN.has(id) && typeof t === "string" && t,
+          ),
+        ),
       };
     })
     .sort((a, b) => a.nick.localeCompare(b.nick, "th"));

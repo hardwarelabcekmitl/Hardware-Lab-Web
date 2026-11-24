@@ -208,6 +208,12 @@ export function MembersClient({ initial }: { initial: Filters }) {
         </form>
 
         {list.length > 0 ? (
+          <p className="hint mtable__key">
+            ในช่องสอนได้ ชิปที่มีเครื่องหมายถูกคือระดับที่กรรมการรับรองแล้ว
+            ชิปเส้นขอบคือระดับที่สมาชิกระบุเอง
+          </p>
+        ) : null}
+        {list.length > 0 ? (
           <table className="mtable">
             <thead>
               <tr>

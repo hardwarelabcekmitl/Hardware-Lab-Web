@@ -4,12 +4,17 @@ import { trackName } from "@/lib/derive";
 // ผลงานที่สมาชิกส่งให้กรรมการประเมิน (ตาราง skill_evidence ใน 0010_skill_evidence.sql)
 // ใช้ได้ทั้งฝั่งเซิร์ฟเวอร์และเบราว์เซอร์ ตัวอ่านฐานข้อมูลอยู่ที่ lib/evidence.ts
 export type EvidenceStatus = "pending" | "approved" | "rejected";
+// work = ส่งงาน (ลิงก์หรือรูป), inperson = ขอให้ตรวจต่อหน้า หรือกรรมการรับรองหลังดูต่อหน้า (0013)
+export type EvidenceKind = "work" | "inperson";
+export const MAX_EVIDENCE_PHOTOS = 4;
 export type Evidence = {
   id: number;
   person: string; // slug
   target: string; // 'skill:<รหัส>' หรือ 'track:<สาย>:<หัวข้อ>'
   level: 2 | 3;
-  url: string;
+  kind: EvidenceKind;
+  url: string; // ว่าง = ไม่มีลิงก์ (ส่งรูป หรือตรวจต่อหน้า)
+  photos: string[]; // รูปหลักฐานใน Storage ของแล็บ
   note: string;
   status: EvidenceStatus;
   reviewNote: string;
@@ -41,7 +46,7 @@ export function targetLabel(catalog: Catalog, target: string) {
 }
 export const targetHref = (target: string) => {
   const [kind, a] = target.split(":");
-  return kind === "track" ? `/tracks/${a}` : "/basics";
+  return kind === "track" ? `/tracks/${a}` : `/skills/${a}`;
 };
 
 // สถานะของเรื่องหนึ่งของคนหนึ่ง: ผ่านระดับสูงสุดเท่าไร และมีอันที่รอตรวจไหม

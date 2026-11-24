@@ -303,6 +303,7 @@ export default async function HomePage() {
           </p>
         ) : null}
 
+        {/* อยู่ใต้หัวหน้าโดยตั้งใจ: Pentor อยากให้เห็นทุกครั้งจนกว่าจะทำครบ (เคยลองย้ายไปคอลัมน์ขวาแล้วให้ย้ายกลับ 25 พ.ย. 2569) */}
         {steps.length && stepsDone < steps.length ? (
           <section className="card" aria-labelledby="setup-title">
             <CardHead title="เริ่มต้นใช้งาน" id="setup-title">

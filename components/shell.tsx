@@ -9,6 +9,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { memberById, trackById } from "@/lib/derive";
 import { NAV, locate } from "@/lib/nav";
 import { MockupExit } from "@/app/(app)/mockup/mockup-client";
+import { Bell } from "./bell";
 import { Icon } from "./icons";
 import { Search } from "./search";
 import { Avatar } from "./ui";
@@ -124,6 +125,7 @@ export function Shell({
         </nav>
         <div className="top__end">
           <Search committee={user.committee} />
+          <Bell />
           {user.profileHref ? (
             <Link
               className="me"

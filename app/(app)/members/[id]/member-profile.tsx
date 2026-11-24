@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProofLink } from "@/components/evidence-proof";
 import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "@/components/catalog";
 import { Icon } from "@/components/icons";
@@ -15,7 +16,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useRoster } from "@/components/roster";
 import { LEVELS, type Level, type Member, type Skill } from "@/lib/data";
-import { saveSkills } from "../actions";
+import { adminSetSkill, saveSkills } from "../actions";
 import { ProfileEditor } from "@/components/profile-editor";
 import { ProfileBody, ProfileLinks } from "@/components/profile-view";
 import { EMPTY_PROFILE, hasProfile, type Profile } from "@/lib/profiles";
@@ -32,9 +33,20 @@ import {
   level,
   skillById,
   trackName,
+  verifiedState,
 } from "@/lib/derive";
+import type { SkillHistory } from "@/lib/skill-log";
+import { certifyInPerson } from "@/app/(app)/evidence-actions";
 
 type Draft = { skills: Record<string, Level>; want: string[] };
+// ที่มาของการเปลี่ยนระดับ ตามช่อง source ของตาราง skill_log
+const SOURCE: Record<SkillHistory["source"], string> = {
+  self: "สมาชิกแก้เอง",
+  session: "เช็กชื่อรอบสอน",
+  review: "ผลงานผ่านการตรวจ",
+  admin: "กรรมการปรับ",
+  start: "ค่าตั้งต้น",
+};
 
 // โปรไฟล์ทักษะของสมาชิกหนึ่งคน เจ้าของโปรไฟล์แก้ไขทักษะได้
 // บันทึกลงตาราง member_skills ผ่าน app/(app)/members/actions.ts
@@ -47,6 +59,8 @@ export function MemberProfile({
   evidence = [],
   isPublic = true,
   autoProfile = false,
+  committee = false,
+  history = [],
 }: {
   member: Member;
   mine: boolean;
@@ -56,6 +70,8 @@ export function MemberProfile({
   evidence?: Evidence[]; // ผลงานที่ส่งให้กรรมการ คนอื่นเห็นเฉพาะที่ผ่าน (กฎของตาราง)
   isPublic?: boolean; // การ์ดแสดงในหน้าสาธารณะไหม กรรมการเป็นคนตั้ง
   autoProfile?: boolean; // เปิดหน้าต่างแก้โปรไฟล์ทันที (/members/<id>?profile=1)
+  committee?: boolean; // คนที่ดูอยู่เป็นกรรมการ: รับรองและปรับระดับของสมาชิกคนนี้ได้
+  history?: (SkillHistory & { when: string })[]; // ประวัติการเปลี่ยนระดับล่าสุด (กรรมการและเจ้าของเห็น)
 }) {
   const catalog = useCatalog();
   const { skills: allSkills } = catalog;
@@ -125,7 +141,14 @@ export function MemberProfile({
       <ul className="skills">
         {list.map((s) => (
           <li key={s.id} className="skill">
-            <span>{s.name}</span>
+            <span className="skill__id">
+              <Link className="skill__link" href={`/skills/${s.id}`}>
+                {s.name}
+              </Link>
+              {member.notes?.[s.id] ? (
+                <span className="skill__note">{member.notes[s.id]}</span>
+              ) : null}
+            </span>
             <span className="skill__end">
               {want.includes(s.id) && (
                 <span
@@ -137,7 +160,10 @@ export function MemberProfile({
                   <Icon name="heart" className="icon--sm" />
                 </span>
               )}
-              <LevelPill lv={level(current, s.id)} />
+              <LevelPill
+                lv={level(current, s.id)}
+                verified={verifiedState(current, s.id)}
+              />
             </span>
           </li>
         ))}
@@ -165,6 +191,8 @@ export function MemberProfile({
               <input
                 type="radio"
                 name={`lv-${s.id}`}
+                // ระดับที่สูงกว่าที่กรรมการปรับไว้ เลือกไม่ได้จนกว่าจะส่งผลงานผ่าน
+                disabled={i > (member.caps?.[s.id] ?? 3)}
                 checked={(d.skills[s.id] ?? 0) === i}
                 onChange={() =>
                   setDraft({
@@ -193,6 +221,12 @@ export function MemberProfile({
           อยากเรียน
         </label>
       </div>
+      {member.caps?.[s.id] !== undefined && member.caps[s.id] < 3 ? (
+        <p className="edit-row__cap">
+          กรรมการปรับระดับไว้ที่ {LEVELS[member.caps[s.id]]}{" "}
+          ส่งผลงานหรือขอตรวจต่อหน้าที่หน้าของทักษะนี้เพื่อปรับขึ้น
+        </p>
+      ) : null}
     </div>
   );
 
@@ -287,14 +321,7 @@ export function MemberProfile({
                     {targetLabel(catalog, e.target)}
                   </Link>
                   <span className="cert__level">{EVIDENCE_LEVEL[e.level]}</span>
-                  <a
-                    className="more-link cert__work"
-                    href={e.url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                  >
-                    ดูผลงาน
-                  </a>
+                  <ProofLink e={e} />
                 </li>
               ))}
             </ul>
@@ -344,6 +371,35 @@ export function MemberProfile({
           {skillCard("พื้นฐาน", BASICS)}
           {skillCard("เฉพาะทาง", SPECIALS)}
         </div>
+
+        {committee && !mine ? (
+          <SkillAdmin member={current} skills={allSkills} />
+        ) : null}
+
+        {history.length ? (
+          <section className="card" aria-labelledby="hist-title">
+            <CardHead title="ประวัติระดับทักษะล่าสุด" id="hist-title" />
+            <ul className="hist">
+              {history.map((h, i) => (
+                <li key={i} className="hist__row">
+                  <span className="hist__when">{h.when}</span>
+                  <span className="hist__what">
+                    {skillById(allSkills, h.skill)?.name ?? h.skill}:{" "}
+                    {LEVELS[h.prev as Level]} เป็น {LEVELS[h.level as Level]}
+                  </span>
+                  <span className="hist__by">
+                    {SOURCE[h.source]}
+                    {h.by
+                      ? ` โดย ${members.find((m) => m.id === h.by)?.nick ?? "กรรมการ"}`
+                      : ""}
+                  </span>
+                  {h.note ? <span className="hist__note">{h.note}</span> : null}
+                </li>
+              ))}
+            </ul>
+            <p className="hint">เห็นเฉพาะกรรมการและเจ้าของโปรไฟล์</p>
+          </section>
+        ) : null}
       </div>
 
       <aside className="card side" aria-labelledby="match-title">
@@ -443,5 +499,161 @@ export function MemberProfile({
         </form>
       </dialog>
     </>
+  );
+}
+
+// กรรมการจัดการระดับทักษะของสมาชิกคนนี้ สองทาง:
+// รับรองหลังตรวจ = ดูสมาชิกทำแล้วผ่าน ได้เครื่องหมายรับรอง (บันทึกเป็นหลักฐานชนิดตรวจต่อหน้า)
+// ปรับระดับ = ระดับที่ระบุเองไม่ตรงกับที่เห็น ต้องใส่เหตุผล ระดับที่ตั้งเป็นเพดานจนกว่าจะส่งผลงานผ่าน
+function SkillAdmin({ member, skills }: { member: Member; skills: Skill[] }) {
+  const router = useRouter();
+  const [mode, setMode] = useState<"certify" | "adjust">("certify");
+  const [skill, setSkill] = useState("");
+  const [lv, setLv] = useState<Level>(2);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+  const [pending, setPending] = useState(false);
+  const levels: Level[] = mode === "certify" ? [2, 3] : [0, 1, 2, 3];
+  const picked = levels.includes(lv) ? lv : levels[0];
+  const name = skills.find((s) => s.id === skill)?.name ?? "";
+
+  const send = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPending(true);
+    setError("");
+    setSaved("");
+    (mode === "certify"
+      ? certifyInPerson({
+          person: member.id,
+          target: `skill:${skill}`,
+          level: picked,
+          note,
+        })
+      : adminSetSkill({
+          person: member.id,
+          skill,
+          level: picked,
+          reason: note,
+        })
+    )
+      .then((res) => {
+        if (res.error) return setError(res.error);
+        setSaved(
+          mode === "certify"
+            ? `รับรอง ${name} ระดับ${LEVELS[picked]}แล้ว`
+            : `ปรับ ${name} เป็น${LEVELS[picked]}แล้ว`,
+        );
+        setNote("");
+        router.refresh();
+      })
+      .catch(() => setError("ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง"))
+      .finally(() => setPending(false));
+  };
+
+  return (
+    <section className="card" aria-labelledby="skadmin-title">
+      <CardHead title={`จัดการระดับทักษะของ ${member.nick}`} id="skadmin-title" />
+      <form className="rv-form" onSubmit={send}>
+        <div className="form__row rv-form__note">
+          <div className="seg" role="radiogroup" aria-label="สิ่งที่จะทำ">
+            {(
+              [
+                ["certify", "รับรองหลังตรวจ"],
+                ["adjust", "ปรับระดับ"],
+              ] as const
+            ).map(([value, label]) => (
+              <label key={value} className="seg__opt">
+                <input
+                  type="radio"
+                  name="skadmin-mode"
+                  checked={mode === value}
+                  onChange={() => setMode(value)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+          <span className="field__help">
+            {mode === "certify"
+              ? "ใช้เมื่อดูสมาชิกทำจริงแล้วผ่านเกณฑ์ ระดับจะได้เครื่องหมายรับรองแล้ว"
+              : "ใช้เมื่อระดับที่ระบุเองไม่ตรงกับที่เห็น สมาชิกจะตั้งระดับเกินนี้เองไม่ได้ จนกว่าจะส่งผลงานผ่าน"}
+          </span>
+        </div>
+        <label className="form__row">
+          <span className="form__label">ทักษะ</span>
+          <span className="pick">
+            <select
+              className="select"
+              required
+              value={skill}
+              onChange={(e) => setSkill(e.target.value)}
+            >
+              <option value="">เลือกทักษะ</option>
+              {skills.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} (ตอนนี้ {LEVELS[level(member, s.id)]})
+                </option>
+              ))}
+            </select>
+            <Icon name="chevron" />
+          </span>
+        </label>
+        <div className="form__row">
+          <span className="form__label">ระดับ</span>
+          <div className="seg" role="radiogroup" aria-label="ระดับ">
+            {levels.map((x) => (
+              <label key={x} className="seg__opt">
+                <input
+                  type="radio"
+                  name="skadmin-level"
+                  checked={picked === x}
+                  onChange={() => setLv(x)}
+                />
+                <span>{LEVELS[x]}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <label className="form__row rv-form__note">
+          <span className="form__label">
+            {mode === "certify" ? "บันทึกสั้น ๆ (ไม่บังคับ)" : "เหตุผล (ต้องใส่)"}
+          </span>
+          <textarea
+            className="textarea"
+            rows={2}
+            maxLength={300}
+            required={mode === "adjust"}
+            value={note}
+            placeholder={
+              mode === "certify"
+                ? "ดูอะไร ที่ไหน ผลเป็นอย่างไร"
+                : "เห็นอะไร จึงปรับระดับ สมาชิกจะเห็นข้อความนี้"
+            }
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </label>
+        {error ? (
+          <p className="form__error rv-form__note" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {saved ? (
+          <p className="form__ok rv-form__note" role="status">
+            {saved}
+          </p>
+        ) : null}
+        <div className="rv__acts rv-form__note">
+          <button
+            type="submit"
+            className="btn btn--soft"
+            disabled={pending}
+            data-state={pending ? "loading" : undefined}
+          >
+            {mode === "certify" ? "รับรอง" : "ปรับระดับ"}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }

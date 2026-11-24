@@ -138,7 +138,7 @@ export async function GET(
         "ความเห็น",
         "วันที่ส่ง",
         "วันที่ตรวจ",
-        "ลิงก์ผลงาน",
+        "ลิงก์ รูป หรือวิธีตรวจ",
       ],
       ...items.map((e) => [
         nick(e.person),
@@ -149,7 +149,8 @@ export async function GET(
         e.reviewNote,
         dayKey(e.createdAt),
         e.reviewedAt ? dayKey(e.reviewedAt) : "",
-        e.url,
+        // ไม่มีลิงก์ = ส่งเป็นรูป หรือตรวจต่อหน้า
+        e.url || (e.kind === "inperson" ? "ตรวจต่อหน้า" : e.photos.join(" ")),
       ]),
     ];
   } else {

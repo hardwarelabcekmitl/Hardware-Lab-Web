@@ -3,7 +3,7 @@ import { getCatalog } from "@/lib/catalog-server";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { CardHead, LevelPill, Ring, Stub } from "@/components/ui";
-import { basicsOf, basicsDone, level } from "@/lib/derive";
+import { basicsDone, basicsOf, level, verifiedState } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 import { courseName } from "@/lib/courses";
 import { NotesThread } from "@/components/notes-thread";
@@ -11,6 +11,7 @@ import { getMember } from "@/lib/auth";
 import { getNotes, groupByTarget } from "@/lib/notes";
 import { EvidenceBox } from "@/components/evidence-box";
 import { getEvidence } from "@/lib/evidence";
+import { getGuides } from "@/lib/guides";
 import { getMyGrades } from "@/lib/grades";
 import { coursesForSkill, passed } from "@/lib/skill-courses";
 
@@ -18,14 +19,24 @@ export const metadata: Metadata = { title: "พื้นฐาน" };
 
 // พื้นฐาน = ขีดบนของตัว T: เรื่องที่ทุกคนในแล็บควรทำได้เอง
 export default async function BasicsPage() {
-  const [{ members, me: user, meId }, member, allNotes, grades, evidence] =
-    await Promise.all([
-      getRoster(),
-      getMember(),
-      getNotes("basic:"),
-      getMyGrades(),
-      getEvidence({ prefix: "skill:" }),
-    ]);
+  const [
+    { members, me: user, meId },
+    member,
+    allNotes,
+    grades,
+    evidence,
+    guides,
+  ] = await Promise.all([
+    getRoster(),
+    getMember(),
+    getNotes("basic:"),
+    getMyGrades(),
+    getEvidence({ prefix: "skill:" }),
+    getGuides(),
+  ]);
+  // จำนวนคู่มือของแต่ละทักษะ
+  const guideCount = (id: string) =>
+    guides.items.filter((g) => g.about === `skill:${id}`).length;
   const { skills } = await getCatalog();
   const BASICS = basicsOf(skills);
   const mine = meId ? evidence.items.filter((e) => e.person === meId) : [];
@@ -76,7 +87,12 @@ export default async function BasicsPage() {
               return (
                 <li key={s.id} className="skill skill--tall">
                   <span>
-                    <span className="skill__title">{s.name}</span>
+                    <Link
+                      className="skill__title skill__link"
+                      href={`/skills/${s.id}`}
+                    >
+                      {s.name}
+                    </Link>
                     <span className="skill__note">
                       {s.verify ? `วิธีตรวจ: ${s.verify}` : "ยังไม่ได้เขียนวิธีตรวจ"}
                     </span>
@@ -112,8 +128,20 @@ export default async function BasicsPage() {
                       <Icon name="cap" className="icon--sm" />
                       {teachers}
                     </Link>
-                    <LevelPill lv={level(user, s.id)} />
+                    <LevelPill
+                      lv={level(user, s.id)}
+                      verified={verifiedState(user, s.id)}
+                    />
                   </span>
+                  {guideCount(s.id) ? (
+                    <Link
+                      className="more-link skill__guides"
+                      href={`/guides?about=skill:${s.id}`}
+                    >
+                      <Icon name="book" className="icon--sm" />
+                      คู่มือ {guideCount(s.id)}
+                    </Link>
+                  ) : null}
                   <details className="skill__more">
                     <summary>
                       <Icon name="chat" className="icon--sm" />

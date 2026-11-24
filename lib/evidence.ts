@@ -1,4 +1,5 @@
 import type { Evidence } from "@/lib/evidence-format";
+import { isAllowedImage } from "@/lib/media";
 import { sampleOn } from "@/lib/sample-mode";
 import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -11,7 +12,10 @@ type Row = {
   person_slug: string;
   target: string;
   level: number;
-  url: string;
+  url: string | null;
+  // สองช่องนี้มาใน 0013 ก่อนรันจะไม่มีในแถว
+  photos?: string[] | null;
+  kind?: string | null;
   note: string;
   status: string;
   review_note: string;
@@ -25,7 +29,12 @@ const toEvidence = (r: Row): Evidence => ({
   person: r.person_slug,
   target: r.target,
   level: r.level === 3 ? 3 : 2,
-  url: r.url,
+  kind: r.kind === "inperson" ? "inperson" : "work",
+  url: r.url ?? "",
+  // แสดงเฉพาะรูปที่อยู่ในที่เก็บของแล็บ แถวที่ใส่ลิงก์รูปจากที่อื่นมาเองจะไม่ถูกโหลด
+  photos: (r.photos ?? []).filter(
+    (p) => typeof p === "string" && isAllowedImage(p),
+  ),
   note: r.note,
   status:
     r.status === "approved" || r.status === "rejected" ? r.status : "pending",

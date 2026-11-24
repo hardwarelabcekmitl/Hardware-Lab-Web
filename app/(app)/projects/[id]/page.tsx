@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getMember } from "@/lib/auth";
+import { getGuides } from "@/lib/guides";
 import { getNotes } from "@/lib/notes";
 import { getProject } from "@/lib/projects";
 import { ProjectView } from "./project-view";
@@ -32,9 +33,10 @@ export default async function ProjectPage({ params }: Props) {
       </section>
     );
   }
-  const [member, notes] = await Promise.all([
+  const [member, notes, guides] = await Promise.all([
     getMember(),
     getNotes(`project:${project.id}`),
+    getGuides(),
   ]);
   return (
     <ProjectView
@@ -46,6 +48,9 @@ export default async function ProjectPage({ params }: Props) {
         committee: member?.role === "committee",
       }}
       now={now}
+      lessons={guides.items
+        .filter((g) => g.about === `project:${project.id}`)
+        .map((g) => ({ id: g.id, title: g.title }))}
     />
   );
 }

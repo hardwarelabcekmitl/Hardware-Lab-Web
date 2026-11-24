@@ -23,6 +23,8 @@ export default async function ReviewsPage() {
       waiting={[...waiting].filter(mine).reverse()}
       done={done}
       me={member.personSlug}
+      committee={member.role === "committee"}
+      leadTracks={member.leadTracks}
       dbError={
         error
           ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0010_skill_evidence.sql ใน Supabase ก่อน"

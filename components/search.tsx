@@ -100,9 +100,9 @@ export function Search({ committee }: { committee: boolean }) {
             label: s.name,
             sub:
               s.group === "basic"
-                ? "พื้นฐาน ดูสมาชิกที่ทำได้"
-                : "เฉพาะทาง ดูสมาชิกที่ทำได้",
-            href: `/members?skill=${s.id}&rel=can`,
+                ? "พื้นฐาน เกณฑ์และสมาชิกที่ทำได้"
+                : "เฉพาะทาง เกณฑ์และสมาชิกที่ทำได้",
+            href: `/skills/${s.id}`,
           })),
       ),
       ...take(

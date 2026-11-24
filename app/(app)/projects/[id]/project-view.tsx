@@ -31,11 +31,13 @@ export function ProjectView({
   notes,
   viewer,
   now,
+  lessons,
 }: {
   project: Project;
   notes: Note[];
   viewer: Viewer;
   now: number;
+  lessons: { id: number; title: string }[]; // คู่มือที่ผูกกับงานนี้ (บทเรียนจากงาน)
 }) {
   const router = useRouter();
   const { members, meId } = useRoster();
@@ -157,6 +159,22 @@ export function ProjectView({
               ))}
             </ul>
           ) : null}
+          <div className="pv__lessons">
+            <span className="pv__label">บทเรียนจากงานนี้</span>
+            {lessons.map((g) => (
+              <Link key={g.id} className="more-link" href={`/guides/${g.id}`}>
+                <Icon name="book" className="icon--sm" />
+                {g.title}
+              </Link>
+            ))}
+            <Link
+              className="more-link"
+              href={`/guides/new?kind=lesson&about=project:${p.id}`}
+            >
+              <Icon name="pencil" className="icon--sm" />
+              {lessons.length ? "เขียนเพิ่ม" : "เขียนบทเรียนจากงานนี้"}
+            </Link>
+          </div>
         </section>
 
         <section className="card" aria-labelledby="pv-team">

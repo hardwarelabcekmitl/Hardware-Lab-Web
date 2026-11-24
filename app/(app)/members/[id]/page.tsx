@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { getMember } from "@/lib/auth";
+import { getSkillHistory } from "@/lib/skill-log";
+import { dateParts } from "@/lib/thai-date";
 import { addSampleProfile } from "@/lib/dev-sample";
 import Link from "next/link";
 import { memberById } from "@/lib/derive";
@@ -20,11 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MemberPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const [{ members, meId, hidden }, { people }, evidence] = await Promise.all([
-    getRoster(),
-    getPublicData(),
-    getEvidence({ person: id }),
-  ]);
+  const [{ members, meId, hidden }, { people }, evidence, viewer] =
+    await Promise.all([
+      getRoster(),
+      getPublicData(),
+      getEvidence({ person: id }),
+      getMember(),
+    ]);
+  const committee = viewer?.role === "committee";
   const member = memberById(members, id);
   const publicPerson = (await addSampleProfile(people)).find(
     (p) => p.slug === id,
@@ -45,6 +51,14 @@ export default async function MemberPage({ params, searchParams }: Props) {
     );
   }
   const mine = member.id === meId;
+  // ประวัติการเปลี่ยนระดับ เห็นเฉพาะกรรมการและเจ้าของโปรไฟล์
+  const history =
+    committee || mine
+      ? (await getSkillHistory(member.id)).map((h) => ({
+          ...h,
+          when: dateParts(h.at).short,
+        }))
+      : [];
   // /members/<id>?edit=1 เปิดหน้าต่างแก้ไขทักษะทันที ?profile=1 เปิดหน้าต่างแก้โปรไฟล์
   return (
     <MemberProfile
@@ -56,6 +70,8 @@ export default async function MemberPage({ params, searchParams }: Props) {
       isPublic={Boolean(publicPerson)}
       profile={person?.profile}
       evidence={evidence.items}
+      committee={committee}
+      history={history}
       cardPhoto={person?.profile?.photo ? undefined : person?.image}
     />
   );

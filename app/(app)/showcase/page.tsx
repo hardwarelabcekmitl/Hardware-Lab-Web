@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProofLink } from "@/components/evidence-proof";
 import { addSampleProfile } from "@/lib/dev-sample";
 import { getCatalog } from "@/lib/catalog-server";
 import Link from "next/link";
@@ -165,14 +166,7 @@ export default async function ShowcasePage() {
                       {targetLabel(catalog, e.target)} (
                       {EVIDENCE_LEVEL[e.level]})
                     </Link>
-                    <a
-                      className="more-link cert__work"
-                      href={e.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                    >
-                      ดูผลงาน
-                    </a>
+                    <ProofLink e={e} />
                   </li>
                 ))}
               </ul>

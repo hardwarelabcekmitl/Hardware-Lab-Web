@@ -160,3 +160,81 @@ export async function saveProfile(
   revalidatePath("/members", "layout");
   return {};
 }
+
+// ช่อง caps และ notes กับฟังก์ชันสองตัวนี้มาใน 0013
+const NEEDS_0013 =
+  "ยังใช้ไม่ได้ กรรมการต้องรัน 0013_evidence_photos_guides.sql ใน Supabase ก่อน";
+
+// กรรมการปรับระดับทักษะของสมาชิก ต้องใส่เหตุผล ระดับที่ตั้งเป็นเพดานที่สมาชิกตั้งเองเกินไม่ได้
+// จนกว่าผลงานของทักษะนั้นจะผ่านการตรวจ (ฟังก์ชัน admin_set_skill ตรวจสิทธิ์อีกชั้น)
+export async function adminSetSkill(input: {
+  person: string;
+  skill: string;
+  level: number;
+  reason: string;
+}): Promise<{ error?: string }> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const member = await getMember();
+  if (member?.role !== "committee")
+    return { error: "ปรับระดับของสมาชิกได้เฉพาะกรรมการ" };
+  if (input.person === member.personSlug)
+    return { error: "ปรับระดับของตัวเองไม่ได้ ต้องให้กรรมการคนอื่นทำ" };
+  if (!(await getCatalog()).skills.some((s) => s.id === input.skill))
+    return { error: "ไม่พบทักษะนี้" };
+  const level = Number(input.level);
+  if (![0, 1, 2, 3].includes(level)) return { error: "เลือกระดับ" };
+  const reason = String(input.reason ?? "")
+    .trim()
+    .slice(0, 300);
+  if (reason.length < 3) return { error: "ต้องใส่เหตุผลที่ปรับระดับ" };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("admin_set_skill", {
+    p_person: String(input.person),
+    p_skill: input.skill,
+    p_level: level,
+    p_reason: reason,
+  });
+  if (error)
+    return {
+      error:
+        error.code === "PGRST202"
+          ? NEEDS_0013
+          : error.code === "P0001"
+            ? error.message
+            : dbMessage("ปรับระดับไม่สำเร็จ", error),
+    };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+// สมาชิกเขียนบันทึกของตัวเองต่อทักษะ: ทำอะไรได้ในทักษะนั้น ว่าง = ลบ
+export async function saveSkillNote(input: {
+  skill: string;
+  note: string;
+}): Promise<{ error?: string }> {
+  const blocked = await mockupBlock();
+  if (blocked) return blocked;
+  const member = await getMember();
+  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!(await getCatalog()).skills.some((s) => s.id === input.skill))
+    return { error: "ไม่พบทักษะนี้" };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("set_skill_note", {
+    p_skill: input.skill,
+    p_note: String(input.note ?? "")
+      .trim()
+      .slice(0, 300),
+  });
+  if (error)
+    return {
+      error:
+        error.code === "PGRST202"
+          ? NEEDS_0013
+          : error.code === "P0001"
+            ? error.message
+            : dbMessage("บันทึกไม่สำเร็จ", error),
+    };
+  revalidatePath("/", "layout");
+  return {};
+}

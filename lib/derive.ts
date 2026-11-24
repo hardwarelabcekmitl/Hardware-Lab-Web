@@ -51,3 +51,10 @@ export const gapRows = (skills: Skill[], members: Member[]): GapRow[] =>
     }))
     .filter((r) => r.want > 0)
     .sort((a, b) => b.want - b.teach - (a.want - a.teach) || b.want - a.want);
+
+// ระดับที่ผ่านการตรวจของกรรมการ (0 = ยังไม่มี) มาจากผลงานที่ผ่านในตาราง skill_evidence
+export const verifiedLevel = (m: Member, id: string) => m.verified?.[id] ?? 0;
+// ระดับปัจจุบันของทักษะนี้ผ่านการตรวจแล้วหรือยัง ใช้กับระดับทำได้เองและสอนได้เท่านั้น
+// undefined = ระดับต่ำกว่าทำได้เอง จึงไม่มีเรื่องรับรอง
+export const verifiedState = (m: Member, id: string) =>
+  level(m, id) >= 2 ? verifiedLevel(m, id) >= level(m, id) : undefined;

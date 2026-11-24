@@ -9,7 +9,8 @@ export type Skill = {
   id: string;
   name: string;
   group: "basic" | "special";
-  verify?: string; // ทำอะไรให้ดูได้ จึงนับว่า "ทำได้เอง"
+  verify?: string; // เกณฑ์ของระดับ "ทำได้เอง": ทำอะไรให้ดูได้
+  teach?: string; // เกณฑ์ของระดับ "สอนได้" ไม่ใส่ = ใช้เกณฑ์กลาง TEACH_DEFAULT
   courses?: string[]; // รหัสวิชาที่สอนเรื่องนี้ (CE 2569, CE 2564, Cyber) ใช้ลิงก์ไปห้องคุยของวิชา
 };
 export type Member = {
@@ -21,11 +22,18 @@ export type Member = {
   skills: Record<string, Level>;
   want: string[];
   image?: string; // รูปจากการ์ดในหน้าสาธารณะ
+  // สามช่องนี้มาใน 0013 ไม่มี = ยังไม่มีข้อมูล
+  verified?: Record<string, 2 | 3>; // ระดับที่ผ่านการตรวจของกรรมการ (จากผลงานที่ผ่าน) ต่างจาก skills ที่สมาชิกระบุเอง
+  caps?: Record<string, Level>; // ระดับสูงสุดที่ตั้งเองได้ กรรมการตั้งตอนปรับระดับ
+  notes?: Record<string, string>; // สมาชิกเขียนเองว่าทำอะไรได้ในทักษะนั้น
 };
 export type Track = { id: string; name: string };
 export type TrackGroup = { name: string; tracks: Track[] };
 
 export const LEVELS = ["ยังไม่เคยทำ", "กำลังเรียน", "ทำได้เอง", "สอนได้"] as const;
+// เกณฑ์กลางของระดับ "สอนได้" ใช้กับทักษะที่ยังไม่ได้เขียนเกณฑ์ของตัวเอง ร่างโดย Claude รอกรรมการปรับ
+export const TEACH_DEFAULT =
+  "ผ่านเกณฑ์ทำได้เองแล้ว และสอนสมาชิกคนอื่นจนผ่านเกณฑ์ทำได้เองอย่างน้อยหนึ่งคน หรือเปิดรอบสอนเรื่องนี้แล้วมีผู้ผ่าน";
 export const YEARS = ["ปี 1", "ปี 2", "ปี 3", "ปี 4", "ป.โท"];
 export const TRACK_UNSURE = "ยังไม่แน่ใจ";
 
