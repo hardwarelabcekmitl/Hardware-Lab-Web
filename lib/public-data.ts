@@ -13,6 +13,7 @@ import {
 } from "@/lib/landing";
 import { toProfile } from "@/lib/profiles";
 import { SUPABASE_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/env";
+import { mediaSrc } from "@/lib/media";
 
 // ข้อมูลของหน้าสาธารณะ (โพสต์และสมาชิก) ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
@@ -165,7 +166,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         // รูปที่เจ้าของอัปโหลดเองมาก่อนรูปเดิมของการ์ด
         image:
           profileOf.get(fixSlug(r.slug))?.photo ??
-          (r.photo ? fixPhoto(r.photo) : undefined),
+          mediaSrc(r.photo ? fixPhoto(r.photo) : null),
         profile: profileOf.get(fixSlug(r.slug)),
         certified: certifiedOf.get(fixSlug(r.slug)),
       })),
