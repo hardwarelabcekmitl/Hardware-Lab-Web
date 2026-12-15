@@ -299,6 +299,8 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 
 ### กฎการ commit ของ repo นี้
 
+- repo หลักย้ายไปที่ https://github.com/hwlab-smartcity/Hardware-Lab-Web (Pentor สั่ง 15 ธ.ค. 2569) ในเครื่องเป็น remote ชื่อ `smartcity` ส่วน `origin` ยังชี้ repo เดิม `hardwarelabcekmitl/Hardware-Lab-Web` push ไป `smartcity` Pentor จะย้ายการ deploy ของ Vercel ไปผูกกับ repo ใหม่เอง จนกว่าจะย้าย เว็บจริงยัง deploy จาก repo เดิม
+
 - Vercel แผนฟรี deploy จาก repo private ได้เฉพาะ commit ที่เจ้าของบัญชี Vercel เป็นคนเขียน บัญชี Vercel เป็นของแล็บ repo นี้จึงตั้งค่าเฉพาะที่ (`git config user.email`) ให้ commit ด้วยอีเมลของบัญชีแล็บ `hardwarelab.ce.kmitl@gmail.com` ห้ามเปลี่ยนกลับ ไม่งั้น deploy จะถูกบล็อก
 - ทุก commit ต้องลงท้ายด้วยบรรทัด `Co-authored-by: Pentor Henglee <pentorp7989@gmail.com>` เพื่อให้ชื่อ Pentor อยู่ในประวัติ
 - ไม่ใส่ชื่อ AI เป็นผู้ร่วมเขียน และ commit หรือ push เมื่อ Pentor สั่งเท่านั้น
