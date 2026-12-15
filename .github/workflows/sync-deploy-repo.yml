@@ -1,0 +1,42 @@
+# ส่งโค้ดจาก repo หลัก (hwlab-smartcity/Hardware-Lab-Web) ไป repo ที่ Vercel ผูกอยู่ (hardwarelabcekmitl/Hardware-Lab-Web)
+# ทุกครั้งที่มีคน push ขึ้น main ระบบของ GitHub ทำเอง ไม่ต้องมีคนกด
+#
+# ทำไมต้องมีสอง repo: repo หลักเป็น private ของ GitHub Organization ซึ่ง Vercel แผนฟรีผูกไม่ได้
+# repo ที่ deploy เป็นของบัญชีแล็บและเปิด public จึงรับโค้ดของทุกคนได้
+#
+# ต้องมี secret ชื่อ DEPLOY_REPO_TOKEN ใน repo หลัก (Settings ส่วน Secrets and variables ส่วน Actions)
+# เป็น fine-grained token ของบัญชี hardwarelabcekmitl ที่เข้าได้เฉพาะ repo Hardware-Lab-Web
+# สิทธิ์ Contents: Read and write กับ Workflows: Read and write (ต้องมีข้อหลังเพราะโค้ดที่ส่งไปมีไฟล์นี้อยู่ด้วย)
+#
+# push แบบไม่ force: ถ้ามีคน push ตรงเข้า repo ที่ deploy จนประวัติไม่ตรงกัน งานนี้จะล้มแทนการเขียนทับ
+name: Sync to deploy repo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-deploy-repo
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # repo ที่ deploy ก็มีไฟล์นี้ (ถูกส่งไปด้วย) ไม่ให้ทำงานที่นั่น
+    if: github.repository == 'hwlab-smartcity/Hardware-Lab-Web'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to the deploy repo
+        env:
+          TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::ยังไม่ได้ตั้ง secret DEPLOY_REPO_TOKEN จึงยังไม่ได้ส่งโค้ดไป repo ที่ deploy"
+            exit 0
+          fi
+          git push "https://x-access-token:${TOKEN}@github.com/hardwarelabcekmitl/Hardware-Lab-Web.git" HEAD:main

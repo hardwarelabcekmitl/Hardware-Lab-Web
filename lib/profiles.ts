@@ -1,3 +1,4 @@
+import { isAllowedImage } from "@/lib/media";
 // โปรไฟล์แบบ CV ที่สมาชิกเขียนเอง (ตาราง profiles ใน 0009_profiles_sessions.sql)
 // ทุกอย่างในนี้แสดงในหน้าสาธารณะ /people/<slug> คนทั่วไปเห็นได้ หน้าแก้ไขจึงต้องบอกเจ้าของให้ชัด
 export type LinkKind =
@@ -145,13 +146,22 @@ export function toProfile(
   if (!row) return EMPTY_PROFILE;
   const str = (v: unknown, n: number) =>
     typeof v === "string" ? v.slice(0, n) : "";
+  // ตรวจค่าซ้ำตอนอ่าน เพราะเจ้าของแถวเขียนตาราง profiles ตรงผ่าน API ของฐานข้อมูลได้ ไม่ต้องผ่าน saveProfile
+  // ลิงก์ที่ไม่ใช่ http(s) อีเมล หรือ LINE จะไม่แสดง รูปแสดงเฉพาะที่อยู่ในที่เก็บของแล็บ
   const links: Profile["links"] = {};
   const rawLinks = (row.links ?? {}) as Record<string, unknown>;
-  for (const k of LINK_KINDS)
-    if (typeof rawLinks[k.id] === "string" && rawLinks[k.id])
-      links[k.id] = rawLinks[k.id] as string;
+  for (const k of LINK_KINDS) {
+    const v = rawLinks[k.id];
+    const clean = typeof v === "string" ? normalizeLink(k.id, v) : null;
+    if (clean) links[k.id] = clean;
+  }
+  const webUrl = (v: unknown) =>
+    typeof v === "string" && /^https?:\/\//i.test(v) ? v.slice(0, 300) : "";
   return {
-    photo: typeof row.photo === "string" ? row.photo : null,
+    photo:
+      typeof row.photo === "string" && isAllowedImage(row.photo)
+        ? row.photo
+        : null,
     showCertified: row.show_certified !== false,
     headline: str(row.headline, LIMITS.headline),
     about: str(row.about, LIMITS.about),
@@ -167,7 +177,7 @@ export function toProfile(
           .map((w) => ({
             title: str(w?.title, LIMITS.workTitle),
             detail: str(w?.detail, LIMITS.workDetail),
-            url: str(w?.url, 300),
+            url: webUrl(w?.url),
             year: str(w?.year, 10),
           }))
       : [],

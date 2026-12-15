@@ -297,9 +297,20 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - ตรวจการล็อกอินด้วย `supabase.auth.getClaims()` (ตรวจลายเซ็นในเครื่อง) ไม่ใช้ `getUser()` ในเส้นทางที่รันทุกหน้า
 - `app/(app)/loading.tsx` แสดงโครงหน้าระหว่างรอข้อมูล
 
+### ความปลอดภัย (ตรวจ 15 ธ.ค. 2569 ก่อนเปิด repo ที่ deploy เป็น public)
+
+- ไม่มีความลับใน repo: เว็บใช้แค่ publishable key ซึ่งส่งให้เบราว์เซอร์อยู่แล้ว สิทธิ์จริงอยู่ที่กฎของตาราง (RLS) โค้ดฝั่งเซิร์ฟเวอร์ทุกจุดใช้ session ของคนที่ล็อกอิน ไม่มีส่วนไหนมีสิทธิ์มากกว่าผู้ใช้ ห้ามเพิ่ม secret key หรือ service role ในโค้ด
+- สมาชิกเขียนตารางของตัวเองตรงผ่าน API ของ Supabase ได้โดยไม่ผ่าน server action ดังนั้นค่าที่จะแสดงเป็นลิงก์หรือรูปต้องตรวจซ้ำตอนอ่าน (ตัวอย่าง: `toProfile` ใน `lib/profiles.ts`, `toProject` ใน `lib/projects.ts`, `toEvidence` ใน `lib/evidence.ts`) อย่าเชื่อค่าที่อ่านจากฐานข้อมูลว่าผ่าน server action มาแล้ว
+- ห้องคุยใหม่ที่ต้องจำกัดคนเห็น ต้องเพิ่มเงื่อนไขในกฎของตาราง `notes` แบบเดียวกับห้องของคู่มือ (`0014_security_fixes.sql`) และเพิ่มรูปแบบของ target ใน constraint `notes_target_format`
+- หัวข้อความปลอดภัยของทุกหน้าตั้งใน `next.config.ts` (กันการซ้อนหน้าใน iframe ของเว็บอื่น)
+- `0014_security_fixes.sql` รันแล้ว (ตรวจ 15 ธ.ค. 2569)
+- การเข้าสู่ระบบด้วยอีเมลและรหัสผ่านใน Supabase ปิดแล้ว (15 ธ.ค. 2569) เหลือ Google อย่างเดียว ห้ามเปิดกลับ เพราะสิทธิ์กรรมการผูกกับอีเมล ถ้าเปิดแล้วมีคนปิดการยืนยันอีเมล คนนอกจะสมัครด้วยอีเมลของกรรมการแล้วได้สิทธิ์ทันที
+
 ### กฎการ commit ของ repo นี้
 
-- repo หลักย้ายไปที่ https://github.com/hwlab-smartcity/Hardware-Lab-Web (Pentor สั่ง 15 ธ.ค. 2569) ในเครื่องเป็น remote ชื่อ `smartcity` ส่วน `origin` ยังชี้ repo เดิม `hardwarelabcekmitl/Hardware-Lab-Web` push ไป `smartcity` Pentor จะย้ายการ deploy ของ Vercel ไปผูกกับ repo ใหม่เอง จนกว่าจะย้าย เว็บจริงยัง deploy จาก repo เดิม
+- repo หลักคือ https://github.com/hwlab-smartcity/Hardware-Lab-Web (private ของ Organization, Pentor ย้ายมา 15 ธ.ค. 2569) ทุกคนทำงานและ push ที่นี่ ในเครื่องเป็น remote ชื่อ `smartcity`
+- Vercel แผนฟรีผูกกับ repo private ของ Organization ไม่ได้ จึงยัง deploy จาก repo เดิม `hardwarelabcekmitl/Hardware-Lab-Web` (remote `origin`) ซึ่ง Pentor จะเปิดเป็น public
+- `.github/workflows/sync-deploy-repo.yml` ส่ง `main` ของ repo หลักไป repo ที่ deploy เองทุกครั้งที่มีคน push ต้องมี secret `DEPLOY_REPO_TOKEN` ใน repo หลัก (รายละเอียดอยู่ในหัวไฟล์) repo ที่ deploy เป็นแค่สำเนา ห้าม push ตรงเข้าไป ไม่งั้นการส่งต่อจะล้ม
 
 - Vercel แผนฟรี deploy จาก repo private ได้เฉพาะ commit ที่เจ้าของบัญชี Vercel เป็นคนเขียน บัญชี Vercel เป็นของแล็บ repo นี้จึงตั้งค่าเฉพาะที่ (`git config user.email`) ให้ commit ด้วยอีเมลของบัญชีแล็บ `hardwarelab.ce.kmitl@gmail.com` ห้ามเปลี่ยนกลับ ไม่งั้น deploy จะถูกบล็อก
 - ทุก commit ต้องลงท้ายด้วยบรรทัด `Co-authored-by: Pentor Henglee <pentorp7989@gmail.com>` เพื่อให้ชื่อ Pentor อยู่ในประวัติ
