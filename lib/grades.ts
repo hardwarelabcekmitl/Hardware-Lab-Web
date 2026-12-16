@@ -52,7 +52,7 @@ export async function getMyGradeList(): Promise<
   }));
 }
 
-// เกรดของทุกคน สำหรับกรรมการเท่านั้น { slug ของการ์ด: { รหัสวิชา: เกรด } } คนที่ไม่ใช่กรรมการได้ค่าว่าง
+// เกรดของทุกคน สำหรับกรรมการเท่านั้น { id ของการ์ด: { รหัสวิชา: เกรด } } คนที่ไม่ใช่กรรมการได้ค่าว่าง
 export async function getAllGradesForCommittee(): Promise<
   Record<string, Record<string, Grade>>
 > {
@@ -63,10 +63,10 @@ export async function getAllGradesForCommittee(): Promise<
   const supabase = await createSupabaseServer();
   const [{ data: grades }, { data: people }] = await Promise.all([
     supabase.from("member_grades").select("student_id, course_code, grade"),
-    supabase.from("members").select("student_id, person_slug"),
+    supabase.from("members").select("student_id, person_id"),
   ]);
   const slugOf = new Map(
-    (people ?? []).map((p) => [p.student_id, p.person_slug as string | null]),
+    (people ?? []).map((p) => [p.student_id, p.person_id == null ? null : String(p.person_id)]),
   );
   const out: Record<string, Record<string, Grade>> = {};
   (grades ?? []).forEach((g) => {

@@ -4,6 +4,7 @@ import { getSkillHistory } from "@/lib/skill-log";
 import { dateParts } from "@/lib/thai-date";
 import { addSampleProfile } from "@/lib/dev-sample";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { memberById } from "@/lib/derive";
 import { getEvidence } from "@/lib/evidence";
 import { getPublicData } from "@/lib/public-data";
@@ -33,11 +34,16 @@ export default async function MemberPage({ params, searchParams }: Props) {
   const committee = viewer?.role === "committee";
   const member = memberById(members, id);
   const publicPerson = (await addSampleProfile(people)).find(
-    (p) => p.slug === id,
+    (p) => p.id === id,
   );
-  const person = publicPerson ?? hidden.find((p) => p.slug === id);
+  const person = publicPerson ?? hidden.find((p) => p.id === id);
   const sp = await searchParams;
   if (!member) {
+    // ลิงก์เก่าก่อน 0015 ใช้ slug ของการ์ด (/members/y4-iq) ส่งต่อไปที่เลข id
+    const old = [...people, ...hidden].find(
+      (p) => p.legacySlug === id || p.slug === id,
+    );
+    if (old && memberById(members, old.id)) redirect(`/members/${old.id}`);
     return (
       <section className="card stack--full">
         <div className="empty">

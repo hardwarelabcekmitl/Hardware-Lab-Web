@@ -73,7 +73,7 @@ export async function saveEvent(input: EventInput): Promise<Result> {
     ? await supabase.from("events").update(row).eq("id", input.id)
     : await supabase
         .from("events")
-        .insert({ ...row, created_by: member.personSlug });
+        .insert({ ...row, created_by: member.personId ? Number(member.personId) : null });
   if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION) };
   revalidatePath("/calendar");
   revalidatePath("/home");

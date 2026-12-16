@@ -4597,6 +4597,15 @@ a.cv__work-title:hover {
   gap: var(--space-lg);
   padding-block-end: var(--space-md);
 }
+/* รายการในหน้าต่างแก้โปรไฟล์ไม่ขยายเกินความกว้างหน้าต่าง: ช่องกริดหดได้ และข้อความยาวของช่องติ๊กขึ้นบรรทัดใหม่ได้
+   (เดิม .check ไม่ตัดบรรทัด หน้าต่างบนมือถือจึงเลื่อนแนวนอน) */
+.pe > *,
+.pe :is(.form__row, .pe__works, .pe__work) > * {
+  min-width: 0;
+}
+.pe .check {
+  white-space: normal;
+}
 .pe__group {
   display: grid;
   gap: var(--space-3xs);
@@ -4684,11 +4693,13 @@ a.cv__work-title:hover {
 }
 .pe__work-top {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-xs);
   align-items: center;
 }
+/* จอแคบ: ชื่อผลงานเต็มบรรทัด ปีกับปุ่มนำออกลงไปบรรทัดถัดไป */
 .pe__work-top .input {
-  flex: 1;
+  flex: 1 1 10rem;
   width: auto;
   min-width: 0;
 }

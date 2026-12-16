@@ -28,24 +28,25 @@ export async function getAdminMembers(): Promise<{
   const [m, p] = await Promise.all([
     supabase.from("members").select("*").order("year").order("nickname"),
     // left_at มาจาก 0011 ถ้ายังไม่ได้รันจะ error
-    supabase.from("people").select("slug, labs, is_public, left_at"),
+    supabase.from("people").select("id, labs, is_public, left_at"),
   ]);
   const error = m.error ?? p.error;
   if (error) {
     console.warn("[members-admin] อ่านไม่ได้ (รัน 0011 แล้วหรือยัง):", error.message);
     return { items: [], error: error.message };
   }
-  const cards = new Map((p.data ?? []).map((r) => [r.slug as string, r]));
+  const cards = new Map((p.data ?? []).map((r) => [String(r.id), r]));
   return {
     items: (m.data ?? []).map((r) => {
-      const card = r.person_slug ? cards.get(r.person_slug) : undefined;
+      const personId = r.person_id == null ? null : String(r.person_id);
+      const card = personId ? cards.get(personId) : undefined;
       return {
         studentId: r.student_id,
         email: r.email,
         nickname: r.nickname,
         year: r.year,
         role: r.role === "committee" ? "committee" : "member",
-        slug: r.person_slug,
+        slug: personId,
         labs: ((card?.labs as string[] | undefined) ?? ["hardware"]).filter(
           (l): l is Lab => l === "hardware" || l === "smc",
         ),

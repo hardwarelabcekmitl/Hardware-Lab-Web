@@ -20,11 +20,11 @@ type Row = {
   summary: string;
   detail: string;
   partner: string;
-  lead_slug: string;
+  lead_id: number;
   due: string | null;
   links: unknown;
   updated_at: string;
-  project_people: { person_slug: string; role: string }[] | null;
+  project_people: { person_id: number; role: string }[] | null;
 };
 
 const toProject = (r: Row): Project => ({
@@ -35,7 +35,7 @@ const toProject = (r: Row): Project => ({
   summary: r.summary,
   detail: r.detail,
   partner: r.partner,
-  lead: r.lead_slug,
+  lead: String(r.lead_id),
   due: r.due,
   // ตรวจซ้ำตอนอ่าน: หัวหน้างานเขียนตารางตรงผ่าน API ได้ แสดงเฉพาะลิงก์ http(s)
   links: (Array.isArray(r.links) ? r.links : []).filter(
@@ -45,7 +45,7 @@ const toProject = (r: Row): Project => ({
       typeof l?.label === "string",
   ),
   people: (r.project_people ?? []).map((p) => ({
-    slug: p.person_slug,
+    slug: String(p.person_id),
     role: p.role,
   })),
   updatedAt: r.updated_at,
@@ -63,7 +63,7 @@ export async function getProjects(): Promise<{
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("projects")
-    .select("*, project_people(person_slug, role)")
+    .select("*, project_people(person_id, role)")
     .order("updated_at", { ascending: false })
     .limit(300);
   if (error) {

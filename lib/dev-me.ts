@@ -1,14 +1,18 @@
 import { EMPTY_PROFILE, type Profile } from "@/lib/profiles";
 
 // ส่วนของโหมดตัวอย่าง (ดู lib/dev-sample.ts) ที่ lib/public-data.ts ต้องใช้ แยกไฟล์ไว้ไม่ให้ import วนกัน
-// "ฉัน" ในโหมดตัวอย่าง = HWLAB_DEV_SLUG ถ้าตั้งไว้และมีการ์ดนั้น ไม่งั้นคือคนแรกเมื่อเรียงชื่อเล่น
+// "ฉัน" ในโหมดตัวอย่าง = การ์ดที่ HWLAB_DEV_SLUG ชี้ (ชื่อโปรไฟล์ slug เดิม หรือเลข id) ไม่งั้นคือคนแรกเมื่อเรียงชื่อเล่น
+// คืน id ของการ์ด
 export function pickDevMe(
-  people: { slug: string; nick: string }[],
+  people: { id: string; slug: string; legacySlug?: string; nick: string }[],
 ): string | null {
   const want = process.env.HWLAB_DEV_SLUG;
-  if (want && people.some((p) => p.slug === want)) return want;
+  const hit =
+    want &&
+    people.find((p) => p.id === want || p.slug === want || p.legacySlug === want);
+  if (hit) return hit.id;
   return (
-    [...people].sort((a, b) => a.nick.localeCompare(b.nick, "th"))[0]?.slug ??
+    [...people].sort((a, b) => a.nick.localeCompare(b.nick, "th"))[0]?.id ??
     null
   );
 }

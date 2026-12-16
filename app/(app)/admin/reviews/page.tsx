@@ -22,7 +22,7 @@ export default async function ReviewsPage() {
     <ReviewsClient
       waiting={[...waiting].filter(mine).reverse()}
       done={done}
-      me={member.personSlug}
+      me={member.personId}
       committee={member.role === "committee"}
       leadTracks={member.leadTracks}
       dbError={

@@ -64,7 +64,9 @@ type PostRow = {
   event?: string | null;
 };
 type PersonRow = {
-  slug: string;
+  id: number;
+  profilename: string;
+  legacy_slug: string;
   nickname: string;
   year: string;
   photo: string | null;
@@ -72,7 +74,6 @@ type PersonRow = {
 };
 
 // "alumni" คือค่าเดิมก่อน migration 0002 เปลี่ยนเป็น "grad" โค้ดรับได้ทั้งสองแบบ เว็บจึงไม่พังไม่ว่าจะ deploy ก่อนหรือรัน SQL ก่อน
-const fixSlug = (s: string) => s.replace(/^alumni-/, "grad-");
 const fixPhoto = (s: string) => s.replace("/alumni-", "/grad-");
 const toYear = (y: string): Year =>
   y === "grad" || y === "alumni" ? "grad" : (Number(y) as Year);
@@ -105,7 +106,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         .order("created_at", { ascending: false }),
       db
         .from("people")
-        .select("slug, nickname, year, photo, labs")
+        .select("id, profilename, legacy_slug, nickname, year, photo, labs")
         .eq("is_public", true),
       // ตาราง profiles มาใน 0009 ถ้ายังไม่ได้รัน จะได้ error แล้วข้ามไป หน้ายังใช้ได้ตามเดิม
       db.from("profiles").select("*"),
@@ -113,19 +114,21 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
       // get: true = เรียกแบบ GET เพื่อให้ Next.js เก็บคำตอบใน cache ได้เหมือนคำถามอื่นในหน้านี้
       db.rpc("certified_skills", {}, { get: true }),
     ]);
+    // คีย์ของสมาชิกคือ people.id (0015) แปลงเป็นข้อความ เพื่อให้ทั้งเว็บเทียบ id แบบเดียวกัน
     const certifiedOf = new Map<string, { target: string; level: 2 | 3 }[]>();
     for (const r of ((certified.error ? [] : certified.data) ?? []) as {
-      person_slug: string;
+      person_id: number;
       target: string;
       level: number;
     }[]) {
-      const list = certifiedOf.get(r.person_slug) ?? [];
+      const id = String(r.person_id);
+      const list = certifiedOf.get(id) ?? [];
       list.push({ target: r.target, level: r.level === 3 ? 3 : 2 });
-      certifiedOf.set(r.person_slug, list);
+      certifiedOf.set(id, list);
     }
     const profileOf = new Map(
       ((profiles.error ? [] : profiles.data) ?? []).map((r) => [
-        fixSlug(r.person_slug as string),
+        String(r.person_id),
         toProfile(r),
       ]),
     );
@@ -157,7 +160,9 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
       works: all.filter((w) => w.kind !== "award"),
       awards: all.filter((w) => w.kind === "award").map(toAward),
       people: p.map((r) => ({
-        slug: fixSlug(r.slug),
+        id: String(r.id),
+        slug: r.profilename,
+        legacySlug: r.legacy_slug,
         nick: r.nickname,
         year: toYear(r.year),
         labs: (r.labs ?? ["hardware"]).filter(
@@ -165,10 +170,10 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         ),
         // รูปที่เจ้าของอัปโหลดเองมาก่อนรูปเดิมของการ์ด
         image:
-          profileOf.get(fixSlug(r.slug))?.photo ??
+          profileOf.get(String(r.id))?.photo ??
           mediaSrc(r.photo ? fixPhoto(r.photo) : null),
-        profile: profileOf.get(fixSlug(r.slug)),
-        certified: certifiedOf.get(fixSlug(r.slug)),
+        profile: profileOf.get(String(r.id)),
+        certified: certifiedOf.get(String(r.id)),
       })),
     };
     return result;

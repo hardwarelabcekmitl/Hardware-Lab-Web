@@ -1,5 +1,5 @@
 import type { Profile } from "@/lib/profiles";
-// เนื้อหาของหน้าสาธารณะ ( / , /activities/[slug] , /people/[slug] ) ทั้งหมดอยู่ไฟล์นี้ แก้ที่นี่ที่เดียว
+// เนื้อหาของหน้าสาธารณะ ( / , /activities/[slug] , /profile/[slug] ) ทั้งหมดอยู่ไฟล์นี้ แก้ที่นี่ที่เดียว
 // เมื่อต่อ Supabase แล้ว ไฟล์นี้คือสิ่งที่จะถูกแทนด้วยการอ่านฐานข้อมูล รูปร่างข้อมูลจึงตั้งให้ตรงกับตารางที่จะมี
 //
 // หน้านี้เป็นหน้าของแล็บสำหรับคนนอก (บริษัท หน่วยงาน อาจารย์ นักศึกษา) ไม่ใช่หน้าอธิบายระบบสมาชิก
@@ -36,7 +36,9 @@ export type Work = {
 export type Year = 1 | 2 | 3 | 4 | "grad"; // grad = ป.โท
 export type Lab = "hardware" | "smc"; // smc = Smart City Research Center KMITL (ชื่อเดิม SML)
 export type Person = {
-  slug: string; // ใช้เป็นทางของหน้าโปรไฟล์ /people/<slug>
+  id: string; // people.id เป็นข้อความ คีย์ที่ไม่เปลี่ยน ใช้ในลิงก์ /members/<id> (ข้อมูลสำรองในไฟล์นี้ใช้ slug แทน)
+  slug: string; // ชื่อโปรไฟล์ (people.profilename) ใช้เป็นทางของหน้าโปรไฟล์ /profile/<slug> สมาชิกเปลี่ยนเองได้
+  legacySlug?: string; // slug เดิมก่อนเปลี่ยนเป็นชื่อโปรไฟล์ ลิงก์เก่า /profile/<slug เดิม> ส่งต่อมาที่ชื่อปัจจุบัน
   nick: string;
   year: Year;
   labs: Lab[];
@@ -112,7 +114,7 @@ export const AWARDS: Award[] = [];
 // รูปต้นฉบับอยู่ที่ ~/Downloads/HW-Lab-Photos-2026/members/ ชื่อเล่นสะกดตามชื่อโฟลเดอร์
 // แล็บของแต่ละคนมาจากฟอร์มสมาชิก (ช่อง "แลป") คนที่อยู่ SMC อย่างเดียวหรือทั้งสองแล็บจะมีป้ายบนการ์ด
 // 6 คนที่อยู่ในฟอร์มแต่ยังไม่มีรูป ใส่เป็นการ์ดไม่มีรูปไว้ก่อน (photo: false) แสตมป์ ปี 2 ใช้ slug เดิม y2-tam
-// แต่ละคนมีหน้าโปรไฟล์สาธารณะที่ /people/<slug> ซึ่งต่อไปจะดึงข้อมูลที่เจ้าตัวตั้งไว้จากฐานข้อมูล
+// แต่ละคนมีหน้าโปรไฟล์สาธารณะที่ /profile/<slug> ซึ่งต่อไปจะดึงข้อมูลที่เจ้าตัวตั้งไว้จากฐานข้อมูล
 export const YEARS: Year[] = [4, 3, 2, 1, "grad"];
 export const yearLabel = (y: Year) => (y === "grad" ? "ป.โท" : `ปี ${y}`);
 // ป้ายแล็บบนการ์ด คนที่อยู่ Hardware อย่างเดียวไม่ต้องมีป้าย
@@ -130,6 +132,7 @@ const p = (
 ): Person => {
   const id = `${year === "grad" ? "grad" : `y${year}`}-${slug}`;
   return {
+    id,
     slug: id,
     nick,
     year,

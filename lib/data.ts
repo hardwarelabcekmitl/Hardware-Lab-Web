@@ -14,7 +14,8 @@ export type Skill = {
   courses?: string[]; // รหัสวิชาที่สอนเรื่องนี้ (CE 2569, CE 2564, Cyber) ใช้ลิงก์ไปห้องคุยของวิชา
 };
 export type Member = {
-  id: string; // slug ของการ์ดในตาราง people
+  id: string; // people.id ของการ์ดเป็นข้อความ คีย์ที่ไม่เปลี่ยน ใช้ในลิงก์ /members/<id>
+  slug: string; // ชื่อโปรไฟล์ ใช้ในลิงก์หน้าสาธารณะ /profile/<slug>
   nick: string;
   year: string;
   track: string | null; // track id, null = ยังไม่แน่ใจ

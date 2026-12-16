@@ -32,8 +32,8 @@ export default async function ShowcasePage() {
     .flatMap((p) =>
       (p.profile?.works ?? []).map((w, i) => ({
         ...w,
-        slug: p.slug,
-        key: `${p.slug}-${i}`,
+        slug: p.id,
+        key: `${p.id}-${i}`,
       })),
     )
     .sort((a, b) => b.year.localeCompare(a.year));

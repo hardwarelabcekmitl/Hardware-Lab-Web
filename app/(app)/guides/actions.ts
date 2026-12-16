@@ -34,7 +34,7 @@ export async function saveGuide(
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const committee = member.role === "committee";
   const text = (v: unknown, n: number) =>
     String(v ?? "")

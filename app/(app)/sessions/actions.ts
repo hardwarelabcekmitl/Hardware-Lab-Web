@@ -86,16 +86,16 @@ export async function createSession(input: SessionInput): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const parsed = toRow(input, (await getCatalog()).skills);
   if ("error" in parsed) return { error: parsed.error };
   const host =
-    member.role === "committee" && input.host ? input.host : member.personSlug;
+    member.role === "committee" && input.host ? input.host : member.personId;
 
   const supabase = await createSupabaseServer();
   const { error } = await supabase
     .from("sessions")
-    .insert({ ...parsed.row, host_slug: host });
+    .insert({ ...parsed.row, host_id: Number(host) });
   if (error) return fail("เปิดรอบไม่สำเร็จ", error);
   done();
   return {};
@@ -115,7 +115,7 @@ export async function updateSession(
   const supabase = await createSupabaseServer();
   const { count } = await supabase
     .from("session_people")
-    .select("person_slug", { count: "exact", head: true })
+    .select("person_id", { count: "exact", head: true })
     .eq("session_id", id);
   if ((count ?? 0) > parsed.row.seats)
     return { error: `มีคนลงชื่อแล้ว ${count} คน ที่นั่งต้องไม่น้อยกว่านี้` };
@@ -153,11 +153,11 @@ export async function joinSession(id: number): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase
     .from("session_people")
-    .insert({ session_id: id, person_slug: member.personSlug });
+    .insert({ session_id: id, person_id: Number(member.personId) });
   if (error) return error.code === "23505" ? {} : fail("ลงชื่อไม่สำเร็จ", error);
   done();
   return {};
@@ -167,13 +167,13 @@ export async function leaveSession(id: number): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "ต้องเข้าสู่ระบบก่อน" };
+  if (!member?.personId) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase
     .from("session_people")
     .delete()
     .eq("session_id", id)
-    .eq("person_slug", member.personSlug);
+    .eq("person_id", Number(member.personId));
   if (error) return fail("ถอนชื่อไม่สำเร็จ", error);
   done();
   return {};
@@ -191,7 +191,7 @@ export async function markAttendance(
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("mark_attendance", {
     p_session: id,
-    p_person: person,
+    p_person: Number(person),
     p_attended: attended,
   });
   if (error) return fail("เช็กชื่อไม่สำเร็จ", error);

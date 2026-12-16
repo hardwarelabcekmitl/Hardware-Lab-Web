@@ -1,5 +1,6 @@
 "use client";
 
+import { PROFILENAME_MAX, typingProfilename } from "@/lib/profilename";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -352,28 +353,25 @@ function MemberForm({
 
           {creating || !member.slug ? (
             <label className="form__row">
-              <span className="form__label">ชื่อในลิงก์โปรไฟล์</span>
+              <span className="form__label">ชื่อโปรไฟล์</span>
               <input
                 className="input"
                 required={creating}
                 value={f.handle}
-                maxLength={20}
+                maxLength={PROFILENAME_MAX}
                 placeholder="ภาษาอังกฤษตัวเล็ก เช่น nat"
                 autoCapitalize="none"
                 onChange={(e) =>
                   set(
                     "handle",
-                    e.target.value
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]/g, "")
-                      .slice(0, 20),
+                    typingProfilename(e.target.value),
                   )
                 }
               />
               <span className="field__help">
                 {creating
-                  ? "ใช้สร้างการ์ดและลิงก์โปรไฟล์ ตั้งแล้วเปลี่ยนไม่ได้"
-                  : "สมาชิกคนนี้เข้าสู่ระบบได้แต่ยังไม่มีการ์ด ใส่ชื่อในลิงก์เพื่อสร้างการ์ด"}
+                  ? "ใช้ในลิงก์หน้าโปรไฟล์ สมาชิกเปลี่ยนเองได้ภายหลัง"
+                  : "สมาชิกคนนี้เข้าสู่ระบบได้แต่ยังไม่มีการ์ด ใส่ชื่อโปรไฟล์เพื่อสร้างการ์ด"}
               </span>
             </label>
           ) : null}

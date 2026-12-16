@@ -74,7 +74,7 @@ to it. Amend intentionally. The file is the rule.
 - Same font, radii, spacing scale and icon set as the rest. Rules live in `app/styles/landing.css` under `.pub`; content lives in `lib/landing.ts`.
 - It is the lab's page for outsiders, not an explanation of the member system: what the lab has made, what work it takes on, who it has worked with.
 - Section order: top bar, headline with text beside it, wide picture, numbers, partner logos, works row, services in four columns, Hall of Fame two-up cards, people row, contact card, slim footer. A section with no real content is hidden (`SHOW_SAMPLE_FRAMES` in `lib/landing.ts` shows the sample frames).
-- Photo card: picture fills the card, tag pill top left, white round arrow top right when the card opens a page, name in a blurred box at the bottom. Used for works and for people; both link to their own public page (`/activities/[slug]`, `/people/[slug]`), which share the same shell.
+- Photo card: picture fills the card, tag pill top left, white round arrow top right when the card opens a page, name in a blurred box at the bottom. Used for works and for people; both link to their own public page (`/activities/[slug]`, `/profile/[slug]`), which share the same shell.
 - The night tokens are for this page only. Pages behind sign-in stay on the light canvas above.
 
 ## Exports

@@ -1,5 +1,6 @@
 "use server";
 
+import { PROFILENAME_RE, PROFILENAME_RULE } from "@/lib/profilename";
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
 import { getMember } from "@/lib/auth";
@@ -59,7 +60,7 @@ export type MemberInput = {
   year: string;
   role: string;
   labs: string[];
-  handle: string; // ชื่อในลิงก์ของการ์ด ภาษาอังกฤษ ใช้ตอนสร้างการ์ดเท่านั้น
+  handle: string; // ชื่อโปรไฟล์เริ่มต้นของการ์ด ใช้ตอนสร้างการ์ดเท่านั้น สมาชิกเปลี่ยนเองได้ภายหลัง
   isPublic: boolean;
   leadTracks: string[]; // สายที่ให้เป็นหัวหน้าสาย
 };
@@ -76,10 +77,10 @@ function check(input: MemberInput, creating: boolean): string | null {
     const email = input.email.trim().toLowerCase();
     if (!email.endsWith(MEMBER_EMAIL_DOMAIN))
       return `อีเมลต้องลงท้ายด้วย ${MEMBER_EMAIL_DOMAIN}`;
-    if (!/^[a-z0-9]{2,20}$/.test(input.handle))
-      return "ชื่อในลิงก์ใช้ได้เฉพาะ a ถึง z และตัวเลข 2 ถึง 20 ตัว";
-  } else if (input.handle && !/^[a-z0-9]{2,20}$/.test(input.handle))
-    return "ชื่อในลิงก์ใช้ได้เฉพาะ a ถึง z และตัวเลข 2 ถึง 20 ตัว";
+    if (!PROFILENAME_RE.test(input.handle))
+      return `ชื่อโปรไฟล์${PROFILENAME_RULE}`;
+  } else if (input.handle && !PROFILENAME_RE.test(input.handle))
+    return `ชื่อโปรไฟล์${PROFILENAME_RULE}`;
   return null;
 }
 

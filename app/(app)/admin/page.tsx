@@ -37,7 +37,7 @@ export default async function AdminPage() {
   const { skills } = await getCatalog();
   const BASICS = basicsOf(skills);
   const profileOf = new Map(
-    [...people, ...hidden].map((p) => [p.slug, p.profile]),
+    [...people, ...hidden].map((p) => [p.id, p.profile]),
   );
 
   // สมาชิกใช้เว็บถึงไหนแล้ว นับจากข้อมูลที่แต่ละคนกรอกเอง

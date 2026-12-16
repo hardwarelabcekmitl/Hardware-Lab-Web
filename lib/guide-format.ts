@@ -13,7 +13,7 @@ export type Guide = {
   about: string | null; // 'skill:<รหัส>', 'track:<สาย>' หรือ 'project:<id>'
   summary: string;
   body: string; // ว่างในรายการ (หน้ารายการไม่โหลดเนื้อหา)
-  author: string | null; // slug
+  author: string | null; // id ของการ์ดผู้เขียน
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;

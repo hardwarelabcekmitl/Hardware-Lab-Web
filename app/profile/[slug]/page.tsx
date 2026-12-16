@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PhotoZoom } from "@/components/photo-zoom";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Photo } from "@/components/landing";
 import { ProfileBody, ProfileLinks } from "@/components/profile-view";
@@ -41,7 +41,12 @@ export default async function PersonPage({ params }: Props) {
   const { slug } = await params;
   const { people, source } = await getPublicData();
   const person = people.find((m) => m.slug === slug);
-  if (!person) notFound();
+  if (!person) {
+    // ชื่อโปรไฟล์เดิม (slug ก่อน 0015) ส่งต่อไปที่ชื่อปัจจุบัน ลิงก์ที่แชร์ไปแล้วจึงยังใช้ได้หลังเจ้าของเปลี่ยนชื่อ
+    const moved = people.find((m) => m.legacySlug === slug);
+    if (moved) permanentRedirect(`/profile/${moved.slug}`);
+    notFound();
+  }
   const profile = person.profile ?? EMPTY_PROFILE;
   const catalog = await getCatalog();
   // เรียงตามชื่อ ให้ลำดับคงที่
