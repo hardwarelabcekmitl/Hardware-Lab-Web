@@ -7,6 +7,9 @@
 -- คอลัมน์ที่เปลี่ยนชื่อ: person_slug -> person_id, host_slug -> host_id, reviewer_slug -> reviewer_id, lead_slug -> lead_id,
 --   author_slug -> author_id (guides, notes), by_slug -> by_id (skill_log) ส่วน events.created_by, guides.updated_by คงชื่อเดิมแต่เป็นเลข
 -- ฟังก์ชัน my_person_slug() ถูกแทนด้วย my_person_id()
+-- ระบบยืมคืน (inv_loans สร้างตรงในฐานข้อมูล ไม่มีไฟล์ migration): borrower_slug -> borrower_id ส่วน requested_by, approved_by,
+--   received_by คงชื่อเดิมแต่เป็นเลข ฟังก์ชัน loan_* และ inv_holders เขียนใหม่ให้ใช้เลข
+-- ก่อนจบ มีด่านตรวจว่าไม่เหลือฟังก์ชันหรือกฎสิทธิ์ที่ยังอ้าง slug เดิม ถ้าเหลือ ทั้งไฟล์ยกเลิก
 -- รูปใหม่ของสมาชิกเก็บที่ people/<id>/ รูปเดิมยังอยู่ที่ people/<slug>/ ไม่ได้ย้าย (ลิงก์รูปเดิมยังเปิดได้)
 --
 -- วิธีใช้: วางทั้งไฟล์ใน SQL Editor กด Run
@@ -44,6 +47,7 @@ create table backup_0015.project_people as table public.project_people;
 create table backup_0015.guides         as table public.guides;
 create table backup_0015.notes          as table public.notes;
 create table backup_0015.lab_config     as table public.lab_config;
+create table backup_0015.inv_loans      as table public.inv_loans;
 
 -- ───────────────────────────────────────────────────────────
 -- 1. เลข id และ slug เดิมของการ์ด
@@ -67,6 +71,8 @@ alter table public.projects       add column new_lead_id bigint;
 alter table public.project_people add column new_person_id bigint;
 alter table public.guides         add column new_author_id bigint, add column new_updated_by bigint;
 alter table public.notes          add column new_author_id bigint;
+alter table public.inv_loans      add column new_borrower_id bigint, add column new_requested_by bigint,
+                                  add column new_approved_by bigint, add column new_received_by bigint;
 
 -- ปิด trigger ของตารางระหว่างเติมค่า ไม่งั้นผู้แก้ล่าสุดและเวลาแก้ของคู่มือและรายการทักษะจะถูกเขียนทับด้วยคนที่รัน SQL นี้
 alter table public.guides        disable trigger user;
@@ -88,6 +94,10 @@ update public.project_people t set new_person_id   = p.id from public.people p w
 update public.guides t         set new_author_id   = p.id from public.people p where p.slug = t.author_slug;
 update public.guides t         set new_updated_by  = p.id from public.people p where p.slug = t.updated_by;
 update public.notes t          set new_author_id   = p.id from public.people p where p.slug = t.author_slug;
+update public.inv_loans t      set new_borrower_id = p.id from public.people p where p.slug = t.borrower_slug;
+update public.inv_loans t      set new_requested_by = p.id from public.people p where p.slug = t.requested_by;
+update public.inv_loans t      set new_approved_by = p.id from public.people p where p.slug = t.approved_by;
+update public.inv_loans t      set new_received_by = p.id from public.people p where p.slug = t.received_by;
 -- ผู้แก้ล่าสุดของรายการทักษะ (ไม่มี foreign key) เก็บเป็นเลขในรูปข้อความ
 update public.lab_config c set updated_by = (select p.id::text from public.people p where p.slug = c.updated_by)
  where updated_by is not null;
@@ -121,6 +131,7 @@ drop policy "leave or remove from project" on public.project_people;
 drop policy "member writes guide"          on public.guides;
 drop policy "author edits guide"           on public.guides;
 drop policy "author deletes guide"         on public.guides;
+drop policy "read loans"                   on public.inv_loans;
 drop policy "member uploads own photo"     on storage.objects;
 drop policy "member reads own photo rows"  on storage.objects;
 drop policy "member deletes own photo"     on storage.objects;
@@ -132,6 +143,7 @@ drop function public.mark_attendance(bigint, text, boolean);
 drop function public.certify_in_person(text, text, int, text);
 drop function public.admin_set_skill(text, text, int, text);
 drop function public.admin_add_member(text, text, text, text, text, text[], text);
+drop function public.inv_holders();
 
 -- ───────────────────────────────────────────────────────────
 -- 4. ลบคอลัมน์ slug เดิม แล้วตั้งชื่อคอลัมน์เลข
@@ -149,6 +161,7 @@ alter table public.projects       drop column lead_slug;
 alter table public.project_people drop column person_slug;
 alter table public.guides         drop column author_slug, drop column updated_by;
 alter table public.notes          drop column author_slug;
+alter table public.inv_loans      drop column borrower_slug, drop column requested_by, drop column approved_by, drop column received_by;
 
 alter table public.members        rename column new_person_id   to person_id;
 alter table public.member_skills  rename column new_person_id   to person_id;
@@ -165,6 +178,10 @@ alter table public.project_people rename column new_person_id   to person_id;
 alter table public.guides         rename column new_author_id   to author_id;
 alter table public.guides         rename column new_updated_by  to updated_by;
 alter table public.notes          rename column new_author_id   to author_id;
+alter table public.inv_loans      rename column new_borrower_id  to borrower_id;
+alter table public.inv_loans      rename column new_requested_by to requested_by;
+alter table public.inv_loans      rename column new_approved_by  to approved_by;
+alter table public.inv_loans      rename column new_received_by  to received_by;
 
 -- ───────────────────────────────────────────────────────────
 -- 5. people ใช้ id เป็นคีย์หลัก slug กลายเป็น profilename
@@ -212,6 +229,11 @@ alter table public.guides
   add constraint guides_updated_by_fkey foreign key (updated_by) references public.people (id) on delete set null;
 alter table public.notes
   add constraint notes_author_id_fkey foreign key (author_id) references public.people (id) on delete set null;
+alter table public.inv_loans
+  add constraint inv_loans_borrower_id_fkey  foreign key (borrower_id)  references public.people (id) on delete set null,
+  add constraint inv_loans_requested_by_fkey foreign key (requested_by) references public.people (id) on delete set null,
+  add constraint inv_loans_approved_by_fkey  foreign key (approved_by)  references public.people (id) on delete set null,
+  add constraint inv_loans_received_by_fkey  foreign key (received_by)  references public.people (id) on delete set null;
 
 -- ───────────────────────────────────────────────────────────
 -- 6. ฟังก์ชัน
@@ -572,6 +594,171 @@ begin
 end;
 $$;
 
+-- ระบบยืมคืน: เนื้อหาเหมือนเดิมทุกบรรทัด เปลี่ยนเฉพาะ slug เป็นเลข id
+create function public.inv_holders()
+returns table(item_id bigint, qty integer, borrower_id bigint, external boolean, due_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select l.item_id, l.qty, l.borrower_id, l.ext_name is not null, l.due_at
+    from public.inv_loans l
+   where l.status = 'out' and public.is_member();
+$$;
+
+create or replace function public.loan_cancel(p_id bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  update public.inv_loans set status = 'cancelled'
+   where id = p_id and status = 'requested' and borrower_id = public.my_person_id();
+  if not found then raise exception 'ยกเลิกได้เฉพาะคำขอของตัวเองที่ยังไม่มีคนยืนยัน'; end if;
+end;
+$$;
+
+create or replace function public.loan_decide(p_id bigint, p_approve boolean, p_note text, p_photos text[])
+returns void language plpgsql security definer set search_path = '' as $$
+declare me bigint := public.my_person_id(); l record; i record; n_days int;
+begin
+  if not public.has_room_access() then raise exception 'ทำได้เฉพาะสมาชิกที่มีสิทธิ์เข้าห้อง 503'; end if;
+  if me is null then raise exception 'บัญชีนี้ยังไม่มีการ์ดสมาชิก ให้กรรมการสร้างการ์ดก่อน'; end if;
+  select * into l from public.inv_loans where id = p_id for update;
+  if not found or l.status <> 'requested' then raise exception 'คำขอนี้ถูกดำเนินการไปแล้ว'; end if;
+  if l.borrower_id = me then raise exception 'ยืนยันคำขอของตัวเองไม่ได้ ต้องให้สมาชิกคนอื่นยืนยัน'; end if;
+  if not p_approve then
+    if char_length(btrim(coalesce(p_note, ''))) < 3 then raise exception 'ใส่เหตุผลที่ไม่ให้ยืม'; end if;
+    update public.inv_loans
+       set status = 'rejected', decision_note = left(btrim(p_note), 300), approved_by = me, approved_at = now()
+     where id = p_id;
+    return;
+  end if;
+  if not public.media_urls_ok(p_photos) then raise exception 'รูปต้องอัปโหลดจากหน้านี้ และไม่เกิน 3 รูป'; end if;
+  select * into i from public.inv_items where id = l.item_id for update;
+  if i.status <> 'ok' then raise exception 'อุปกรณ์นี้ยืมไม่ได้ในตอนนี้'; end if;
+  if l.qty > public.inv_available(l.item_id) then raise exception 'ของเหลือไม่พอตามจำนวนที่ขอ'; end if;
+  if l.kind = 'issue' then
+    update public.inv_items set qty = qty - l.qty, updated_at = now() where id = l.item_id;
+    update public.inv_loans
+       set status = 'issued', approved_by = me, approved_at = now(),
+           decision_note = left(btrim(coalesce(p_note, '')), 300), out_photos = coalesce(p_photos, '{}')
+     where id = p_id;
+  else
+    n_days := public.loan_setting('loan_days', 3, 1, 60);
+    update public.inv_loans
+       set status = 'out', approved_by = me, approved_at = now(), due_at = now() + make_interval(days => n_days),
+           decision_note = left(btrim(coalesce(p_note, '')), 300), out_photos = coalesce(p_photos, '{}')
+     where id = p_id;
+  end if;
+end;
+$$;
+
+create or replace function public.loan_external(p_item bigint, p_qty integer, p_name text, p_student_id text, p_contact text, p_card_held boolean, p_project bigint, p_purpose text, p_photos text[])
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare me bigint := public.my_person_id(); i record; new_id bigint; n_days int;
+begin
+  if not public.has_room_access() then raise exception 'ทำได้เฉพาะสมาชิกที่มีสิทธิ์เข้าห้อง 503'; end if;
+  if me is null then raise exception 'บัญชีนี้ยังไม่มีการ์ดสมาชิก ให้กรรมการสร้างการ์ดก่อน'; end if;
+  select * into i from public.inv_items where id = p_item for update;
+  if not found or i.status = 'retired' then raise exception 'ไม่พบอุปกรณ์นี้'; end if;
+  if i.status <> 'ok' then raise exception 'อุปกรณ์นี้อยู่ระหว่างส่งซ่อม'; end if;
+  if i.in_room_only then raise exception 'อุปกรณ์นี้ใช้ได้ในห้องเท่านั้น'; end if;
+  if not i.outsiders_ok then raise exception 'อุปกรณ์นี้ไม่ให้บุคคลภายนอกยืม'; end if;
+  if char_length(btrim(coalesce(p_name, ''))) < 2 then raise exception 'ใส่ชื่อผู้ยืม'; end if;
+  if coalesce(p_student_id, '') !~ '^[0-9]{8}$' then raise exception 'รหัสนักศึกษาต้องเป็นตัวเลข 8 หลัก'; end if;
+  if char_length(btrim(coalesce(p_contact, ''))) < 3 then raise exception 'ใส่ช่องทางติดต่อ'; end if;
+  if i.kind = 'tool' and not coalesce(p_card_held, false) then
+    raise exception 'ต้องรับบัตรนักศึกษาไว้เป็นประกันก่อนส่งมอบ';
+  end if;
+  if p_qty is null or p_qty < 1 then raise exception 'ใส่จำนวน'; end if;
+  if p_qty > public.inv_available(p_item) then raise exception 'ของเหลือไม่พอตามจำนวนที่ขอ'; end if;
+  if not public.media_urls_ok(p_photos) then raise exception 'รูปต้องอัปโหลดจากหน้านี้ และไม่เกิน 3 รูป'; end if;
+  if p_project is not null and not exists (select 1 from public.projects where id = p_project) then
+    raise exception 'ไม่พบงานนี้';
+  end if;
+  n_days := public.loan_setting('loan_days', 3, 1, 60);
+  insert into public.inv_loans (
+    item_id, kind, qty, ext_name, ext_student_id, ext_contact, ext_card_held, project_id, purpose,
+    status, requested_by, approved_by, approved_at, out_photos, due_at)
+  values (
+    p_item, case when i.kind = 'tool' then 'borrow' else 'issue' end, p_qty,
+    left(btrim(p_name), 80), p_student_id, left(btrim(p_contact), 120), coalesce(p_card_held, false),
+    p_project, left(btrim(coalesce(p_purpose, '')), 300),
+    case when i.kind = 'tool' then 'out' else 'issued' end, me, me, now(), coalesce(p_photos, '{}'),
+    case when i.kind = 'tool' then now() + make_interval(days => n_days) end)
+  returning id into new_id;
+  if i.kind = 'consumable' then
+    update public.inv_items set qty = qty - p_qty, updated_at = now() where id = p_item;
+  end if;
+  return new_id;
+end;
+$$;
+
+create or replace function public.loan_renew(p_id bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+declare me bigint := public.my_person_id(); l record; n_days int; max_r int;
+begin
+  select * into l from public.inv_loans where id = p_id for update;
+  if not found or l.status <> 'out' then raise exception 'รายการนี้ไม่ได้อยู่ระหว่างยืม'; end if;
+  -- เทียบแบบไม่ให้ค่า null หลุดเงื่อนไข: รายการของบุคคลภายนอกไม่มี borrower_id
+  if not (coalesce(l.borrower_id = me, false)
+          or (l.ext_name is not null and public.has_room_access())) then
+    raise exception 'ต่ออายุได้เฉพาะรายการของตัวเอง';
+  end if;
+  if l.due_at <= now() then raise exception 'เลยกำหนดคืนแล้ว ต่ออายุไม่ได้ ให้นำของมาคืน'; end if;
+  max_r := public.loan_setting('max_renewals', 2, 0, 20);
+  if l.renewals >= max_r then raise exception 'ต่ออายุครบจำนวนครั้งที่กำหนดแล้ว'; end if;
+  n_days := public.loan_setting('loan_days', 3, 1, 60);
+  update public.inv_loans set due_at = due_at + make_interval(days => n_days), renewals = renewals + 1 where id = p_id;
+end;
+$$;
+
+create or replace function public.loan_request(p_item bigint, p_qty integer, p_project bigint, p_purpose text)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare me bigint := public.my_person_id(); i record; new_id bigint;
+begin
+  if me is null then raise exception 'บัญชีนี้ยังไม่มีการ์ดสมาชิก'; end if;
+  if exists (select 1 from public.members where email = lower(auth.jwt() ->> 'email') and loan_blocked) then
+    raise exception 'บัญชีนี้ถูกงดยืมอุปกรณ์ ติดต่อกรรมการแล็บ';
+  end if;
+  select * into i from public.inv_items where id = p_item;
+  if not found or i.status = 'retired' then raise exception 'ไม่พบอุปกรณ์นี้'; end if;
+  if i.status <> 'ok' then raise exception 'อุปกรณ์นี้อยู่ระหว่างส่งซ่อม'; end if;
+  if i.in_room_only then raise exception 'อุปกรณ์นี้ใช้ได้ในห้องเท่านั้น'; end if;
+  if p_qty is null or p_qty < 1 then raise exception 'ใส่จำนวน'; end if;
+  if p_qty > public.inv_available(p_item) then raise exception 'จำนวนที่ขอมากกว่าที่มีอยู่'; end if;
+  if p_project is not null and not exists (select 1 from public.projects where id = p_project) then
+    raise exception 'ไม่พบงานนี้';
+  end if;
+  insert into public.inv_loans (item_id, kind, qty, borrower_id, project_id, purpose, requested_by)
+  values (p_item, case when i.kind = 'tool' then 'borrow' else 'issue' end, p_qty, me, p_project,
+          left(btrim(coalesce(p_purpose, '')), 300), me)
+  returning id into new_id;
+  return new_id;
+end;
+$$;
+
+create or replace function public.loan_return(p_id bigint, p_qty integer, p_damaged boolean, p_note text, p_photos text[])
+returns void language plpgsql security definer set search_path = '' as $$
+declare me bigint := public.my_person_id(); l record; missing int;
+begin
+  if not public.has_room_access() then raise exception 'ทำได้เฉพาะสมาชิกที่มีสิทธิ์เข้าห้อง 503'; end if;
+  if me is null then raise exception 'บัญชีนี้ยังไม่มีการ์ดสมาชิก ให้กรรมการสร้างการ์ดก่อน'; end if;
+  select * into l from public.inv_loans where id = p_id for update;
+  if not found or l.status <> 'out' then raise exception 'รายการนี้ไม่ได้อยู่ระหว่างยืม'; end if;
+  if l.borrower_id = me then raise exception 'รับคืนของที่ตัวเองยืมไม่ได้ ต้องให้สมาชิกคนอื่นรับคืน'; end if;
+  if p_qty is null or p_qty < 0 or p_qty > l.qty then raise exception 'จำนวนที่คืนไม่ถูกต้อง'; end if;
+  missing := l.qty - p_qty;
+  if (missing > 0 or coalesce(p_damaged, false)) and char_length(btrim(coalesce(p_note, ''))) < 3 then
+    raise exception 'ของคืนไม่ครบหรือเสียหาย ต้องเขียนบันทึก';
+  end if;
+  if not public.media_urls_ok(p_photos) then raise exception 'รูปต้องอัปโหลดจากหน้านี้ และไม่เกิน 3 รูป'; end if;
+  update public.inv_loans
+     set status = 'returned', returned_at = now(), received_by = me, return_qty = p_qty,
+         return_state = case when p_qty = 0 then 'lost' when coalesce(p_damaged, false) then 'damaged' else 'ok' end,
+         return_note = left(btrim(coalesce(p_note, '')), 300), return_photos = coalesce(p_photos, '{}')
+   where id = p_id;
+  if missing > 0 then
+    update public.inv_items set qty = greatest(0, qty - missing), updated_at = now() where id = l.item_id;
+  end if;
+end;
+$$;
+
 -- ไม่ใส่ cascade: ถ้ายังมีกฎสิทธิ์ที่เรียกฟังก์ชันเดิมหลงอยู่ จะหยุดตรงนี้และไม่มีอะไรเปลี่ยน
 drop function public.my_person_slug();
 
@@ -657,6 +844,30 @@ create policy "member deletes own photo" on storage.objects
   using (bucket_id = 'media' and (storage.foldername(name))[1] = 'people'
          and (storage.foldername(name))[2] = any (public.my_photo_folders()));
 
+create policy "read loans" on public.inv_loans for select to authenticated
+  using (borrower_id = public.my_person_id() or public.has_room_access() or public.is_committee());
+
+-- ด่านสุดท้าย: ฐานข้อมูลจริงมีของที่สร้างนอกไฟล์ migration (เช่นระบบยืมคืน) ถ้ายังมีฟังก์ชัน
+-- หรือกฎสิทธิ์ที่อ้าง slug เดิม ให้ยกเลิกทั้งไฟล์ แล้วแจ้งชื่อ จะได้เพิ่มลงไฟล์นี้ก่อนรันใหม่
+do $$
+declare bad text;
+begin
+  select string_agg(x, ', ') into bad from (
+    select 'ฟังก์ชัน ' || p.proname as x
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.prosrc ~ '(person|borrower|host|lead|author|reviewer|by)_slug|my_person_slug|\.slug\y'
+    union all
+    select 'กฎสิทธิ์ ' || policyname || ' ของ ' || tablename
+      from pg_policies
+     where coalesce(qual, '') || coalesce(with_check, '') ~ '_slug|\.slug\y'
+       and coalesce(qual, '') || coalesce(with_check, '') !~ 'legacy_slug'
+  ) s;
+  if bad is not null then
+    raise exception 'ยังมีของที่อ้าง slug เดิม: %', bad;
+  end if;
+end $$;
+
 commit;
 
 -- ตรวจผล: ทุกแถวต้องมีเลข id ครบ (คอลัมน์ missing ควรเป็นศูนย์ทุกแถว)
@@ -668,4 +879,5 @@ union all select 'profiles', count(*), count(*) filter (where person_id is null)
 union all select 'skill_evidence', count(*), count(*) filter (where person_id is null) from public.skill_evidence
 union all select 'skill_log', count(*), count(*) filter (where person_id is null) from public.skill_log
 union all select 'notes ที่ไม่มีผู้เขียน', count(*) filter (where author_id is null), 0 from public.notes
+union all select 'inv_loans ของสมาชิก', count(*) filter (where ext_name is null), count(*) filter (where ext_name is null and borrower_id is null) from public.inv_loans
 union all select 'สำรอง: people', count(*), 0 from backup_0015.people;
