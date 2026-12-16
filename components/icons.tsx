@@ -141,6 +141,11 @@ export function IconSprite() {
       <symbol id="i-chevron-right" viewBox="0 0 24 24">
         <path d="m9.5 6 6 6-6 6" />
       </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5Z" />
+        <path d="M13.5 3.5v5h5" />
+        <path d="M9 13h6M9 16.5h4" />
+      </symbol>
       <symbol id="i-book" viewBox="0 0 24 24">
         <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h12.5v13H6a1.5 1.5 0 0 0-1.5 1.5v-13Z" />
         <path d="M4.5 18.5A1.5 1.5 0 0 0 6 20h12.5v-3" />

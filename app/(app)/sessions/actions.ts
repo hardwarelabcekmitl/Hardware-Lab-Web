@@ -2,7 +2,7 @@
 
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath } from "next/cache";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { courseByCode } from "@/lib/courses";
 import { getCatalog } from "@/lib/catalog-server";
 import type { Skill } from "@/lib/data";
@@ -90,7 +90,7 @@ export async function createSession(input: SessionInput): Promise<Result> {
   const parsed = toRow(input, (await getCatalog()).skills);
   if ("error" in parsed) return { error: parsed.error };
   const host =
-    member.role === "committee" && input.host ? input.host : member.personId;
+    isCommittee(member) && input.host ? input.host : member.personId;
 
   const supabase = await createSupabaseServer();
   const { error } = await supabase

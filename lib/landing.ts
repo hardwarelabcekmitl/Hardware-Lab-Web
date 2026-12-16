@@ -261,5 +261,6 @@ export const pubNav = (n: { works: number; awards: number; people: number }) =>
     has(SERVICES.length) ? { href: "/#services", label: "งานที่รับ" } : null,
     has(n.awards) ? { href: "/#fame", label: "Hall of Fame" } : null,
     has(n.people) ? { href: "/#people", label: "สมาชิก" } : null,
+    { href: "/events", label: "อีเวนต์" },
     { href: "/#contact", label: "ติดต่อ" },
   ].filter((l): l is { href: string; label: string } => l !== null);

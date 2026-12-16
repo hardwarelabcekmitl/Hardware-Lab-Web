@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { can } from "@/lib/permissions";
 import { getCatalog } from "@/lib/catalog-server";
 import type { CSSProperties } from "react";
 import Link from "next/link";
@@ -170,7 +171,8 @@ export default async function DashboardPage() {
   const { skills } = await getCatalog();
   const BASICS = basicsOf(skills);
   const SPECIALS = specialsOf(skills);
-  const committee = member?.role === "committee";
+  const seesGrades = can(member?.perms, "grades.view");
+  const reviews = can(member?.perms, "reviews.all");
   const log = await getSkillLog(now);
   const weeks = weeklyGains(log.items, now);
   const weekMax = Math.max(1, ...weeks.map((w) => w.total));
@@ -220,7 +222,7 @@ export default async function DashboardPage() {
           ...new Set([...(courseGroups.get(courseName(c)) ?? []), c.code]),
         ]);
     });
-  const gradeRows = committee
+  const gradeRows = seesGrades
     ? [...courseGroups].map(([name, codes]) => {
         const all = Object.values(grades).flatMap((g) =>
           codes.map((c) => g[c]).filter(Boolean),
@@ -507,12 +509,12 @@ export default async function DashboardPage() {
               <dt>กรรมการรับรองแล้ว</dt>
               <dd>{approved} ชิ้น</dd>
             </div>
-            {committee ? (
+            {reviews ? (
               <div>
                 <dt>รอตรวจ</dt>
                 <dd>
                   {pending} ชิ้น{" "}
-                  {pending ? <Link href="/admin/reviews">ไปตรวจ</Link> : null}
+                  {pending ? <Link href="/manage/reviews">ไปตรวจ</Link> : null}
                 </dd>
               </div>
             ) : null}
@@ -520,11 +522,11 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      {committee ? (
+      {seesGrades ? (
         <section className="card" aria-labelledby="d-grade">
           <CardHead title="เกรดในวิชาที่ผูกกับทักษะ" id="d-grade" />
           <p className="hint">
-            เห็นเฉพาะกรรมการ นับจากเกรดที่สมาชิกนำเข้าเอง วิชาที่มีไม่ถึง {MIN_GRADES}{" "}
+            เห็นเฉพาะกรรมการและผู้ที่มีสิทธิ์ดูเกรด นับจากเกรดที่สมาชิกนำเข้าเอง วิชาที่มีไม่ถึง {MIN_GRADES}{" "}
             คนไม่แสดง เพื่อไม่ให้ระบุตัวเจ้าของเกรดได้
           </p>
           <ul className="legend dist-legend">

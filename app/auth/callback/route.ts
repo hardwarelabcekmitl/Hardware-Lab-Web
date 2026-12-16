@@ -1,14 +1,31 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { APPLY_COOKIE, isEventPath } from "@/lib/open-event-format";
 import { MEMBER_EMAIL_DOMAIN, hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // Google ส่งผู้ใช้กลับมาที่นี่หลังเลือกบัญชี ตรวจสองข้อก่อนให้เข้า:
 // 1. อีเมลลงท้าย @kmitl.ac.th  2. มีแถวในตาราง members
 // ไม่ผ่านข้อไหนจะถูกออกจากระบบทันที แล้วกลับไปหน้า /login พร้อมเหตุผล
+//
+// ผู้สมัครอีเวนต์ที่รับเฉพาะนักศึกษา KMITL (components/apply-form.tsx) เข้าทางนี้ด้วย ฟอร์มตั้งคุกกี้ APPLY_COOKIE ไว้ก่อนพาไป Google
+// ทางนี้ตรวจเฉพาะอีเมล @kmitl.ac.th ไม่ต้องอยู่ในตาราง members แล้วกลับไปหน้าอีเวนต์เดิม
+// บัญชีที่ไม่ใช่สมาชิกเข้าหน้าหลังล็อกอินไม่ได้ (app/(app)/layout.tsx) และกฎของตารางไม่ให้อ่านข้อมูลของแล็บ
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
+  const applyTo = request.cookies.get(APPLY_COOKIE)?.value ?? "";
+  const applying = isEventPath(applyTo);
+  const finish = (res: NextResponse) => {
+    if (request.cookies.has(APPLY_COOKIE)) res.cookies.delete(APPLY_COOKIE);
+    return res;
+  };
   const back = (reason: "failed" | "domain" | "member") =>
-    NextResponse.redirect(`${origin}/login?error=${reason}`);
+    finish(
+      NextResponse.redirect(
+        applying
+          ? `${origin}${applyTo}?signin=${reason}#apply-h`
+          : `${origin}/login?error=${reason}`,
+      ),
+    );
 
   const code = searchParams.get("code");
   if (!code || !hasSupabase) return back("failed");
@@ -25,6 +42,7 @@ export async function GET(request: NextRequest) {
     await supabase.auth.signOut();
     return back("domain");
   }
+  if (applying) return finish(NextResponse.redirect(`${origin}${applyTo}#apply-h`));
   const { data: member } = await supabase
     .from("members")
     .select("student_id")
@@ -34,5 +52,5 @@ export async function GET(request: NextRequest) {
     await supabase.auth.signOut();
     return back("member");
   }
-  return NextResponse.redirect(`${origin}/home`);
+  return finish(NextResponse.redirect(`${origin}/home`));
 }

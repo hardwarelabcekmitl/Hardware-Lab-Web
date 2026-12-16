@@ -10,6 +10,8 @@ import { skipAuth } from "@/lib/supabase/env";
 import { type LabEvent } from "@/lib/event-format";
 import type { Evidence } from "@/lib/evidence-format";
 import type { Guide } from "@/lib/guide-format";
+import type { Role } from "@/lib/role-format";
+import type { EventResponse, OpenEvent } from "@/lib/open-event-format";
 import type { SkillHistory } from "@/lib/skill-log";
 import type { AdminMember } from "@/lib/members-admin";
 import type { Note } from "@/lib/notes";
@@ -26,7 +28,7 @@ import type { SkillEvent } from "@/lib/skill-log";
 // บันทึกอะไรไม่ได้ในโหมดนี้ ทุก server action ปฏิเสธด้วย mockupBlock()
 //
 // ตั้งค่าเพิ่มได้ใน .env.local (เฉพาะในเครื่อง):
-//   HWLAB_DEV_ROLE=committee (ค่าเริ่มต้น) | member | lead     บทบาทของ "ฉัน" (lead = หัวหน้าสาย Embedded)
+//   HWLAB_DEV_ROLE=committee (ค่าเริ่มต้น) | member | lead | manage     บทบาทของ "ฉัน" (lead = หัวหน้าสาย Embedded, manage = สมาชิกที่มีสิทธิ์ tab.manage)
 //   HWLAB_DEV_EMPTY=1                                        แล็บที่ยังไม่มีใครกรอกอะไร ใช้ตรวจหน้าจอตอนไม่มีข้อมูล
 //   HWLAB_DEV_SLUG=<ชื่อโปรไฟล์หรือเลข id ของการ์ด>               ให้ "ฉัน" เป็นการ์ดไหน ไม่ตั้ง = คนแรกเมื่อเรียงชื่อ
 const HOUR = 3600e3;
@@ -74,8 +76,14 @@ export async function sampleMember(): Promise<AuthMember> {
     nickname: "ทดสอบ",
     year: "3",
     personId: me,
-    role: role === "member" || role === "lead" ? "member" : "committee",
     leadTracks: role === "lead" ? [MOCKUP_LEAD_TRACK] : [],
+    perms:
+      role === "member" || role === "lead"
+        ? []
+        : role === "manage"
+          ? // HWLAB_DEV_PERMS=events.manage,posts.manage เพิ่มสิทธิ์ให้มุมนี้ ใช้ลองว่าแต่ละสิทธิ์เห็นอะไร
+            ["tab.manage", ...(process.env.HWLAB_DEV_PERMS ?? "").split(",").filter(Boolean)]
+          : ["all"],
   };
 }
 
@@ -441,7 +449,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
       email: `${String(10000000 + i).replace(/^1/, "0")}@kmitl.ac.th`,
       nickname: p.nick,
       year: String(p.year),
-      role: p.id === me || i === 3 ? "committee" : "member",
+      committee: p.id === me || i === 3,
+      roles: p.id === me || i === 3 ? ["กรรมการ"] : i < 2 ? ["ตัวอย่าง: ผู้ช่วยกรรมการ"] : [],
       slug: p.id,
       labs: p.labs,
       isPublic: i !== 5,
@@ -452,7 +461,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
     email: "00000099@kmitl.ac.th",
     nickname: "ตัวอย่างไม่มีการ์ด",
     year: "1",
-    role: "member",
+    committee: false,
+    roles: [],
     slug: null,
     labs: ["hardware"],
     isPublic: false,
@@ -784,6 +794,102 @@ export async function sampleSkillHistory(
       note: "",
       by: null,
       at: t(15),
+    },
+  ];
+}
+
+// อีเวนต์รับสมัครสมมติของหน้าจัดการอีเวนต์ (/manage/events) ชื่อและเนื้อหาเป็นข้อความตัวอย่าง ไม่ใช่รายการจริง
+const SAMPLE_EVENT_ID = "00000000-0000-4000-8000-000000000001";
+export function sampleOpenEvents(): (OpenEvent & { responses: number })[] {
+  if (sampleEmpty) return [];
+  const now = Date.now();
+  return [
+    {
+      id: SAMPLE_EVENT_ID,
+      slug: "sample-open-call",
+      title: "ตัวอย่าง รับสมัครสมาชิกใหม่",
+      tag: "รับสมาชิกใหม่",
+      detail:
+        "ข้อความตัวอย่าง อธิบายว่า รับสมัครเพื่ออะไร และ ผู้สมัครจะได้ทำอะไร\n\nอ่านเพิ่มที่ [ลิงก์ตัวอย่าง](https://example.com)",
+      gallery: [],
+      links: [],
+      fields: [
+        { id: "fname01", type: "short", label: "ชื่อเล่น", column: "ชื่อเล่น", required: true },
+        { id: "fyear01", type: "choice", label: "ชั้นปี", column: "ชั้นปี", required: true, options: ["ปี 1", "ปี 2", "ปี 3", "ปี 4"] },
+        { id: "fwhy001", type: "long", label: "เหตุผลที่สมัคร", column: "เหตุผล", required: false },
+        { id: "fwork01", type: "file", label: "ผลงาน (ไม่บังคับ)", column: "ไฟล์ผลงาน", required: false },
+      ],
+      closesAt: iso(now + 14 * DAY),
+      accepting: true,
+      isPublic: true,
+      kmitlOnly: true,
+      onePerAccount: true,
+      allowEdit: true,
+      doneMessage: "",
+      responses: 3,
+    },
+  ];
+}
+export function sampleEventResponses(eventId: string): EventResponse[] {
+  if (eventId !== SAMPLE_EVENT_ID || sampleEmpty) return [];
+  const now = Date.now();
+  return ["ตัวอย่าง ก", "ตัวอย่าง ข", "ตัวอย่าง ค"].map((name, i) => ({
+    id: `00000000-0000-4000-8000-00000000010${i}`,
+    createdAt: iso(now - (3 - i) * DAY),
+    email: `sample${i + 1}@kmitl.ac.th`,
+    ...(i === 0 ? { updatedAt: iso(now - DAY) } : {}),
+    answers: {
+      fname01: name,
+      fyear01: `ปี ${i + 1}`,
+      ...(i === 1 ? { fwhy001: "คำตอบตัวอย่าง" } : {}),
+    },
+  }));
+}
+
+// role สมมติของหน้า /manage/roles (lib/roles.ts) ชื่อเป็นตัวอย่าง ไม่ใช่ role จริงของแล็บ
+export async function sampleRoles(): Promise<Role[]> {
+  const { me, others } = await sampleWorld();
+  const now = Date.now();
+  return [
+    {
+      key: "committee",
+      name: "กรรมการ",
+      description: "ทำได้ทุกอย่างในเว็บ รวมถึงจัดการ role",
+      perms: ["all"],
+      builtin: true,
+      members: (me ? [me] : []).concat(others.slice(3, 4)).map((id) => ({
+        id,
+        grantedBy: null,
+        grantedAt: iso(now - 30 * DAY),
+      })),
+    },
+    {
+      key: "member",
+      name: "สมาชิก",
+      description: "สมาชิกทุกคนในรายชื่ออยู่ใน role นี้อัตโนมัติ",
+      perms: [],
+      builtin: true,
+      members: [],
+    },
+    {
+      key: "r-sample1",
+      name: "ตัวอย่าง: ผู้ช่วยกรรมการ",
+      description: "role ตัวอย่างในโหมดข้อมูลสมมติ",
+      perms: ["tab.manage"],
+      builtin: false,
+      members: others.slice(0, 2).map((id, i) => ({
+        id,
+        grantedBy: me,
+        grantedAt: iso(now - (i + 1) * DAY),
+      })),
+    },
+    {
+      key: "r-sample2",
+      name: "ตัวอย่าง: role ที่ยังไม่มีคน",
+      description: "",
+      perms: [],
+      builtin: false,
+      members: [],
     },
   ];
 }

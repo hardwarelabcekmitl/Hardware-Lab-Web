@@ -1,6 +1,8 @@
 // เมนูหลักของหน้าหลังล็อกอิน: 6 หมวดในแถบไอคอน หมวดที่มีหลายหน้าแสดงแถบหน้าย่อยเหนือเนื้อหา (components/shell.tsx)
 // เดิมทุกหน้าเป็นไอคอนของตัวเอง พอมี 12 หน้า แถบไอคอนยาวเกินและจำไม่ได้ว่าไอคอนไหนคืออะไร จึงจัดเป็นหมวด (25 พ.ย. 2569)
-// wide = ไม่แสดงในแถบลอยบนมือถือ (เข้าจากหน้าแรกหรือค้นหาแทน) committee = แสดงเฉพาะกรรมการ
+// wide = ไม่แสดงในแถบลอยบนมือถือ (เข้าจากหน้าแรกหรือค้นหาแทน) perm = แสดงเฉพาะคนที่มีสิทธิ์นี้ (lib/permissions.ts)
+import { can, type Perm } from "@/lib/permissions";
+
 export type NavPage = {
   id: string;
   href: string;
@@ -15,7 +17,7 @@ export type NavItem = {
   pages?: NavPage[];
   wide?: boolean;
   sep?: boolean;
-  committee?: boolean;
+  perm?: Perm;
 };
 
 export const NAV: NavItem[] = [
@@ -50,13 +52,13 @@ export const NAV: NavItem[] = [
   },
   { id: "dashboard", href: "/dashboard", icon: "chart", label: "ภาพรวม" },
   {
-    id: "admin",
-    href: "/admin",
+    id: "manage",
+    href: "/manage",
     icon: "sliders",
     label: "จัดการแล็บ",
     wide: true,
     sep: true,
-    committee: true,
+    perm: "tab.manage",
   },
   // ดูเว็บด้วยข้อมูลสมมติ ใช้สาธิตให้กรรมการดู (lib/sample-mode.ts) สมาชิกทุกคนเปิดได้
   { id: "mockup", href: "/mockup", icon: "eye", label: "Mockup", wide: true },
@@ -78,8 +80,11 @@ export function locate(pathname: string): { item: NavItem; page?: NavPage } {
 }
 
 // ทุกหน้าที่ไปได้ เรียงตามเมนู ใช้ในหน้าแรกและช่องค้นหา
-export const allPages = (committee: boolean) =>
-  NAV.filter((n) => !n.committee || committee).flatMap((n) =>
+export const visibleNav = (perms: readonly string[]) =>
+  NAV.filter((n) => !n.perm || can(perms, n.perm));
+
+export const allPages = (perms: readonly string[]) =>
+  visibleNav(perms).flatMap((n) =>
     n.pages
       ? n.pages.map((p) => ({
           id: p.id,

@@ -190,7 +190,7 @@ export async function getInbox(opts: {
       key: `review:${todo}`,
       icon: "sliders",
       text: `มีผลงาน ${todo} ชิ้นรอคุณตรวจ`,
-      href: "/admin/reviews",
+      href: "/manage/reviews",
       tone: "warn",
     });
 

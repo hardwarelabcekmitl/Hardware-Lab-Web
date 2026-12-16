@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { can, PERMS } from "@/lib/permissions";
 import Link from "next/link";
-import { CommitteeOnly } from "@/components/committee-only";
+import { NeedPerm } from "@/components/committee-only";
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
 import { getMember } from "@/lib/auth";
@@ -25,7 +26,7 @@ export default async function PostsPage({
   searchParams: Promise<{ saved?: string; deleted?: string }>;
 }) {
   const member = await getMember();
-  if (member?.role !== "committee") return <CommitteeOnly />;
+  if (!member || !can(member.perms, "posts.manage")) return <NeedPerm label={PERMS["posts.manage"]} />;
   const { saved, deleted } = await searchParams;
 
   const supabase = await createSupabaseServer();
@@ -44,7 +45,7 @@ export default async function PostsPage({
     <div className="stack stack--full">
       <section className="card">
         <CardHead title="โพสต์">
-          <Link className="btn btn--primary" href="/admin/posts/new">
+          <Link className="btn btn--primary" href="/manage/posts/new">
             <Icon name="pencil" />
             สร้างโพสต์
           </Link>
@@ -74,7 +75,7 @@ export default async function PostsPage({
           <ul className="post-list">
             {rows.map((r) => (
               <li key={r.slug}>
-                <Link className="post-row" href={`/admin/posts/${r.slug}`}>
+                <Link className="post-row" href={`/manage/posts/${r.slug}`}>
                   <span className="post-row__thumb">
                     {r.cover ? (
                       // eslint-disable-next-line @next/next/no-img-element

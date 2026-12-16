@@ -50,3 +50,39 @@ export async function uploadImage(
     );
   return storage.getPublicUrl(path).data.publicUrl;
 }
+
+// ไฟล์ที่ผู้สมัครแนบในฟอร์มของอีเวนต์ (bucket applications ไม่เปิดสาธารณะ 0016) ผู้สมัครไม่ต้องเข้าสู่ระบบ
+// รูปย่อให้ด้านยาวไม่เกิน 1600 px ก่อนส่ง ไฟล์อื่นส่งตามเดิม ชื่อไฟล์ใน bucket เป็น uuid ส่วนชื่อเดิมเก็บไว้ในคำตอบ
+export async function uploadApplicationFile(
+  file: File,
+  eventId: string,
+  asImage: boolean,
+): Promise<{ path: string; name: string }> {
+  const { FILE_EXT, LIMIT } = await import("@/lib/open-event-format");
+  let blob: Blob = file;
+  if (asImage) {
+    if (!file.type.startsWith("image/")) throw new Error("เลือกไฟล์รูป");
+    blob = await shrink(file, 1600);
+  }
+  // บางเครื่องไม่บอกชนิดของไฟล์ Office ใช้นามสกุลแทน
+  const fromName = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const type =
+    blob.type ||
+    Object.entries(FILE_EXT).find(([, e]) => e === fromName || (fromName === "jpeg" && e === "jpg"))?.[0] ||
+    "";
+  const ext = FILE_EXT[type];
+  if (!ext) throw new Error("ไฟล์ชนิดนี้แนบไม่ได้ ใช้ PDF รูป หรือเอกสาร Office");
+  if (blob.size > LIMIT.fileMb * 1024 * 1024)
+    throw new Error(`ไฟล์ใหญ่เกิน ${LIMIT.fileMb} MB`);
+  const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await createSupabaseBrowser()
+    .storage.from("applications")
+    .upload(path, blob, { contentType: type, upsert: false });
+  if (error)
+    throw new Error(
+      error.message.includes("row-level security")
+        ? "อีเวนต์นี้ปิดรับสมัครแล้ว"
+        : "อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง",
+    );
+  return { path, name: file.name.slice(0, 200) };
+}

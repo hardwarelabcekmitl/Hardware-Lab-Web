@@ -723,6 +723,251 @@ a.fame:focus-visible {
 .pub-note {
   color: var(--color-on-night-2);
 }
+
+/* ── Events (/events): cards that open the event, and the apply form on the event page ── */
+.pub-events {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+/* Event description written with the small markdown set (components/rich-text.tsx), on the night canvas */
+.pub .prose {
+  max-width: 65ch;
+  color: var(--color-on-night-2);
+}
+.pub .prose h2,
+.pub .prose h3,
+.pub .prose strong {
+  color: var(--color-on-night);
+}
+.pub .prose code {
+  background: var(--color-glass-2);
+}
+.pub .prose figcaption {
+  color: var(--color-on-night-2);
+}
+.pub button.btn--primary {
+  background: var(--color-on-night);
+  border-color: var(--color-on-night);
+  color: var(--color-night);
+}
+.pub button.btn--primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.pub-apply {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 44rem;
+  padding: var(--space-md);
+}
+.pub-apply h2 {
+  font-size: var(--text-xl);
+}
+.pub-form {
+  display: grid;
+  gap: var(--space-lg);
+}
+.pub-form .pub-actions {
+  margin-block-start: 0;
+}
+.pub-field {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pub-field__label {
+  padding: 0;
+  font-weight: 500;
+}
+.pub-field__req,
+.pub-field__help {
+  color: var(--color-on-night-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.pub-input {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--space-xs) var(--space-md);
+  border: var(--rule-hair) solid var(--color-glass-rim-2);
+  border-radius: var(--radius-inner);
+  background: var(--color-glass);
+  color: var(--color-on-night);
+  font: inherit;
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+}
+.pub-input--long {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: var(--leading-body);
+}
+.pub-input:focus-visible {
+  outline-color: var(--color-focus);
+}
+.pub-input[aria-invalid="true"] {
+  border-color: var(--color-spark-red);
+}
+.pub-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.pub-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-h);
+  padding-inline: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--color-glass-rim-2);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+@media (hover: hover) {
+  .pub-choice:hover {
+    background: var(--color-glass-2);
+  }
+}
+.pub-choice:has(input:checked) {
+  background: var(--color-glass-3);
+  border-color: var(--color-on-night);
+}
+.pub-choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.pub-choice input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-spark-blue);
+}
+.pub-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.pub label.pub-file__pick {
+  background: transparent;
+  border-color: var(--color-glass-rim-2);
+  color: var(--color-on-night);
+}
+@media (hover: hover) {
+  .pub label.pub-file__pick:hover {
+    background: var(--color-glass-2);
+  }
+}
+.pub-file__pick:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.pub-file__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-sm);
+  color: var(--color-on-night-2);
+}
+.pub-file__name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pub-file__x {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-on-night);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .pub-file__x:hover {
+    background: var(--color-glass-2);
+  }
+}
+.pub-file__x:active {
+  background: var(--color-glass-3);
+}
+.pub-gate {
+  display: grid;
+  gap: var(--space-sm);
+}
+.pub-gate .pub-actions {
+  margin-block-start: 0;
+}
+.pub-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-on-night-2);
+  overflow-wrap: anywhere;
+}
+.pub-account strong {
+  color: var(--color-on-night);
+  font-weight: 500;
+}
+.pub-account__switch {
+  min-height: var(--control-h);
+  padding-inline: var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-spark-blue);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .pub-account__switch:hover {
+    background: var(--color-glass-2);
+  }
+}
+.pub-account__switch:active {
+  background: var(--color-glass-3);
+}
+.pub-account__switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.pub-form__error {
+  color: var(--color-spark-red);
+  font-size: var(--text-sm);
+}
+.pub-done {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.pub-done > .icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-spark-blue);
+}
+.pub-done > div {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.pub-done__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
 .pub-profile {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1016,6 +1261,12 @@ a.fame:focus-visible {
   .pub-join .pub-actions .btn {
     font-size: var(--text-sm);
   }
+  .pub-events {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pub-apply {
+    padding: var(--space-lg);
+  }
   .pub-profile {
     grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
     align-items: center;
@@ -1053,6 +1304,9 @@ a.fame:focus-visible {
   }
   .pub-sec {
     padding-block-start: var(--space-3xl);
+  }
+  .pub-events {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pub-sec > h2,
   .pub-head {

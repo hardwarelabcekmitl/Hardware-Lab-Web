@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CommitteeOnly } from "@/components/committee-only";
+import { NeedPerm } from "@/components/committee-only";
+import { can, PERMS } from "@/lib/permissions";
 import { canReview, getMember, isReviewer } from "@/lib/auth";
 import { getEvidence } from "@/lib/evidence";
 import { ReviewsClient } from "./reviews-client";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "ตรวจผลงาน" };
 // กรรมการตรวจผลงานที่สมาชิกส่งมาประเมินระดับทักษะ หัวหน้าสายตรวจได้เฉพาะหัวข้อในสายของตัวเอง
 export default async function ReviewsPage() {
   const member = await getMember();
-  if (!member || !isReviewer(member)) return <CommitteeOnly />;
+  if (!member || !isReviewer(member)) return <NeedPerm label={PERMS["reviews.all"]} />;
   const [{ items: waiting, error }, { items: all }] = await Promise.all([
     getEvidence({ status: "pending" }),
     getEvidence(),
@@ -23,7 +24,7 @@ export default async function ReviewsPage() {
       waiting={[...waiting].filter(mine).reverse()}
       done={done}
       me={member.personId}
-      committee={member.role === "committee"}
+      committee={can(member.perms, "reviews.all")}
       leadTracks={member.leadTracks}
       dbError={
         error

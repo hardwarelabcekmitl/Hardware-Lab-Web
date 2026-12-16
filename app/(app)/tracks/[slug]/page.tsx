@@ -6,7 +6,7 @@ import { SkillMapView } from "@/components/skill-map";
 import { Avatar, CardHead, PersonRow } from "@/components/ui";
 import { basicsOf, basicsDone, byNick, trackById } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
-import { canReview, getMember } from "@/lib/auth";
+import { canReview, getMember, isCommittee } from "@/lib/auth";
 import { getTrackLeads } from "@/lib/leads";
 import { getEvidence } from "@/lib/evidence";
 import { getNotes, groupByTarget } from "@/lib/notes";
@@ -83,12 +83,12 @@ export default async function TrackPage({ params }: Props) {
             {waiting ? ` มีผลงาน ${waiting} ชิ้นรอตรวจ` : " ยังไม่มีผลงานรอตรวจ"}
           </p>
           <span className="manage-bar__acts">
-            <Link className="btn" href="/admin/reviews">
+            <Link className="btn" href="/manage/reviews">
               ตรวจผลงาน
             </Link>
             <Link
               className="btn"
-              href={`/admin/catalog?tab=maps&track=${track.id}`}
+              href={`/manage/catalog?tab=maps&track=${track.id}`}
             >
               <Icon name="pencil" />
               แก้แผนที่
@@ -111,7 +111,7 @@ export default async function TrackPage({ params }: Props) {
               canSubmit={Boolean(meId)}
               viewer={{
                 userId: member?.userId ?? "",
-                committee: member?.role === "committee",
+                committee: isCommittee(member),
               }}
             />
             <p className="hint">

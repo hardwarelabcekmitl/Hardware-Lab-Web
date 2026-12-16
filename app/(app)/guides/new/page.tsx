@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GuideForm } from "@/components/guide-form";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { ABOUT_RE, GUIDE_KIND, type GuideKind } from "@/lib/guide-format";
 import { getProjects } from "@/lib/projects";
 
@@ -17,7 +17,7 @@ export default async function NewGuidePage({
     getMember(),
     getProjects(),
   ]);
-  const committee = member?.role === "committee";
+  const committee = isCommittee(member);
   const startKind =
     kind && kind in GUIDE_KIND && (kind !== "handbook" || committee)
       ? (kind as GuideKind)

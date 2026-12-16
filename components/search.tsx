@@ -17,7 +17,7 @@ import { ROOT_ID } from "@/lib/roadmaps";
 type Hit = { group: string; label: string; sub?: string; href: string };
 const PER_GROUP = 5;
 
-export function Search({ committee }: { committee: boolean }) {
+export function Search({ perms }: { perms: string[] }) {
   const router = useRouter();
   const { members } = useRoster();
   const catalog = useCatalog();
@@ -70,7 +70,7 @@ export function Search({ committee }: { committee: boolean }) {
 
   const hits = useMemo<Hit[]>(() => {
     const text = q.trim().toLowerCase();
-    const pages: Hit[] = allPages(committee).map((p) => ({
+    const pages: Hit[] = allPages(perms).map((p) => ({
       group: "หน้า",
       label: p.label,
       sub: p.group || undefined,
@@ -139,7 +139,7 @@ export function Search({ committee }: { committee: boolean }) {
         take((extras ?? []).filter((x) => x.group === g && has(x.label))),
       ),
     ];
-  }, [q, committee, members, catalog, courses, extras]);
+  }, [q, perms, members, catalog, courses, extras]);
 
   const close = () => {
     setOpen(false);

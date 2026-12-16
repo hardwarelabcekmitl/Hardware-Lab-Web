@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog-server";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { gapRows } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 import { getSessions } from "@/lib/sessions";
@@ -24,8 +24,8 @@ export default async function SessionsPage() {
       items={items}
       now={now}
       ready={ready}
-      committee={member?.role === "committee"}
-      canOpen={Boolean(member?.personId) || member?.role === "committee"}
+      committee={isCommittee(member)}
+      canOpen={Boolean(member?.personId) || isCommittee(member)}
       dbError={
         error
           ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0009_profiles_sessions.sql ใน Supabase ก่อน"

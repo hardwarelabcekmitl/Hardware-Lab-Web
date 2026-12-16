@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { NotesThread } from "@/components/notes-thread";
 import { SkillNote } from "@/components/skill-note";
 import { Avatar, CardHead, LevelPill } from "@/components/ui";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
 import { courseByCode, courseName } from "@/lib/courses";
 import { LEVELS, TEACH_DEFAULT, type Level, type Member } from "@/lib/data";
@@ -62,7 +62,7 @@ export default async function SkillPage({ params }: Props) {
     getGuides(),
     getSessions(),
   ]);
-  const committee = member?.role === "committee";
+  const committee = isCommittee(member);
   const mine = meId
     ? evidence.items.filter((e) => e.person === meId && e.target === target)
     : [];
@@ -155,7 +155,7 @@ export default async function SkillPage({ params }: Props) {
         <section className="card" aria-labelledby="sk-criteria">
           <CardHead title="เกณฑ์ของแต่ละระดับ" id="sk-criteria">
             {committee ? (
-              <Link className="more-link" href="/admin/catalog">
+              <Link className="more-link" href="/manage/catalog">
                 <Icon name="pencil" className="icon--sm" />
                 แก้เกณฑ์
               </Link>

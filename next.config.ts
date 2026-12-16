@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
         destination: "/profile/:slug",
         permanent: true,
       },
+      // หน้าจัดการแล็บย้ายจาก /admin เป็น /manage (16 ธ.ค. 2569) ลิงก์เก่า เช่นลิงก์ไฟล์ในไฟล์ Excel ที่ส่งออกไปแล้ว ยังเปิดได้
+      // permanent: false เพื่อไม่ให้เบราว์เซอร์จำไว้ถาวร เผื่อเปลี่ยนใจ
+      { source: "/admin", destination: "/manage", permanent: false },
+      { source: "/admin/:path*", destination: "/manage/:path*", permanent: false },
     ];
   },
 };

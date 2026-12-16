@@ -3,7 +3,7 @@
 import { PROFILENAME_RE, PROFILENAME_RULE } from "@/lib/profilename";
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
 import { TRACK_GROUPS } from "@/lib/data";
 import { dbMessage } from "@/lib/db-error";
@@ -191,7 +191,7 @@ export async function adminSetSkill(input: {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (member?.role !== "committee")
+  if (!member || !isCommittee(member))
     return { error: "ปรับระดับของสมาชิกได้เฉพาะกรรมการ" };
   if (input.person === member.personId)
     return { error: "ปรับระดับของตัวเองไม่ได้ ต้องให้กรรมการคนอื่นทำ" };

@@ -2,7 +2,7 @@
 
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath } from "next/cache";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { dbMessage } from "@/lib/db-error";
 import { EVENT_KIND } from "@/lib/event-format";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -30,7 +30,7 @@ export async function saveEvent(input: EventInput): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (member?.role !== "committee")
+  if (!member || !isCommittee(member))
     return { error: "เพิ่มและแก้ปฏิทินได้เฉพาะกรรมการ" };
   const title = String(input.title ?? "")
     .trim()
@@ -84,7 +84,7 @@ export async function deleteEvent(id: number): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (member?.role !== "committee") return { error: "ลบได้เฉพาะกรรมการ" };
+  if (!isCommittee(member)) return { error: "ลบได้เฉพาะกรรมการ" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("events").delete().eq("id", id);
   if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION) };

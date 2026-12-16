@@ -48,7 +48,7 @@ export const config = {
     "/calendar/:path*",
     "/projects/:path*",
     "/showcase/:path*",
-    "/admin/:path*",
+    "/manage/:path*",
     "/mockup/:path*",
     "/guides/:path*",
     "/skills/:path*",

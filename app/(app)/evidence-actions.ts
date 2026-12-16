@@ -26,7 +26,7 @@ const refresh = () => {
   revalidatePath("/members", "layout");
   revalidatePath("/basics");
   revalidatePath("/years");
-  revalidatePath("/admin/reviews");
+  revalidatePath("/manage/reviews");
   // ทักษะที่รับรองแล้วแสดงในหน้าโปรไฟล์สาธารณะ
   updateTag(PUBLIC_DATA_TAG);
 };

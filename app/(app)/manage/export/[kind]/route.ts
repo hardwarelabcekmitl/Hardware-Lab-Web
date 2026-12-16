@@ -1,4 +1,5 @@
 import { getMember } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { sampleOn } from "@/lib/sample-mode";
 import { getCatalog } from "@/lib/catalog-server";
 import { LEVELS } from "@/lib/data";
@@ -19,7 +20,7 @@ import { dayKey, hhmm } from "@/lib/thai-date";
 
 // ดาวน์โหลดข้อมูลของแล็บเป็นไฟล์ CSV สำหรับทำรายงาน เปิดใน Excel หรือ Google Sheets ได้
 // เฉพาะกรรมการ ไฟล์สมาชิกมีรหัสนักศึกษา (กรรมการเห็นอยู่แล้วในหน้าจัดการสมาชิก) ไม่มีอีเมลและไม่มีเกรด
-// /admin/export/members | sessions | evidence | projects
+// /manage/export/members | sessions | evidence | projects
 type Cell = string | number | null | undefined;
 const KINDS = ["members", "sessions", "evidence", "projects"] as const;
 
@@ -43,7 +44,7 @@ export async function GET(
     return new Response("ออกจาก Mockup ก่อนดาวน์โหลดข้อมูล", { status: 403 });
   const member = await getMember();
   if (!member) return new Response("ต้องเข้าสู่ระบบก่อน", { status: 401 });
-  if (member.role !== "committee")
+  if (!can(member.perms, "export"))
     return new Response("ดาวน์โหลดได้เฉพาะกรรมการ", { status: 403 });
   if (!(KINDS as readonly string[]).includes(kind))
     return new Response("ไม่มีไฟล์นี้", { status: 404 });
@@ -74,11 +75,9 @@ export async function GET(
           m.nick,
           m.year,
           a?.studentId,
-          a?.role === "committee"
-            ? "กรรมการ"
-            : a?.leadTracks.length
-              ? "หัวหน้าสาย"
-              : "สมาชิก",
+          // บทบาทจาก role (0023) และหัวหน้าสาย ไม่นับ role สมาชิกซึ่งทุกคนอยู่แล้ว
+          [...(a?.roles ?? []), ...(a?.leadTracks.length ? ["หัวหน้าสาย"] : [])].join(" | ") ||
+            "สมาชิก",
           m.track ? trackName(m.track) : "",
           basicsDone(catalog.skills, m),
           ...catalog.skills.map((s) =>

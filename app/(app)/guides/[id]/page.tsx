@@ -4,7 +4,7 @@ import { Icon } from "@/components/icons";
 import { NotesThread } from "@/components/notes-thread";
 import { RichText } from "@/components/rich-text";
 import { CardHead } from "@/components/ui";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
 import { GUIDE_KIND, aboutHref, aboutLabel } from "@/lib/guide-format";
 import { getGuide } from "@/lib/guides";
@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: Props) {
     getRoster(),
     getNotes(`guide:${guide.id}`),
   ]);
-  const committee = member?.role === "committee";
+  const committee = isCommittee(member);
   const canEdit = committee || guide.author === member?.personId;
   const nick = (slug: string | null) =>
     slug ? members.find((m) => m.id === slug)?.nick : undefined;

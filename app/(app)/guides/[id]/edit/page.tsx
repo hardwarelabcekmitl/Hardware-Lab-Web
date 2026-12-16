@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GuideForm } from "@/components/guide-form";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getGuide } from "@/lib/guides";
 import { getProjects } from "@/lib/projects";
 
@@ -19,7 +19,7 @@ export default async function EditGuidePage({
     getMember(),
     getProjects(),
   ]);
-  const committee = member?.role === "committee";
+  const committee = isCommittee(member);
   if (!guide || !(committee || guide.author === member?.personId)) {
     return (
       <section className="card stack--full">

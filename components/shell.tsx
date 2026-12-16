@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { memberById, trackById } from "@/lib/derive";
-import { NAV, locate } from "@/lib/nav";
+import { locate, visibleNav } from "@/lib/nav";
 import { MockupExit } from "@/app/(app)/mockup/mockup-client";
 import { Bell } from "./bell";
 import { Icon } from "./icons";
@@ -29,7 +29,7 @@ export function Shell({
     nick: string;
     profileHref: string | null;
     image?: string;
-    committee: boolean; // เมนูจัดการแล็บแสดงเฉพาะกรรมการ
+    perms: string[]; // เมนูที่ต้องมีสิทธิ์ (lib/nav.ts) แสดงเฉพาะคนที่มีสิทธิ์นั้น
     // ข้อมูลสมมติเปิดอยู่ (lib/sample-mode.ts): dev = ในเครื่อง, mockup = สมาชิกเปิดที่หน้า /mockup
     sample?: "dev" | "mockup";
   };
@@ -124,7 +124,7 @@ export function Shell({
           })}
         </nav>
         <div className="top__end">
-          <Search committee={user.committee} />
+          <Search perms={user.perms} />
           <Bell />
           {user.profileHref ? (
             <Link
@@ -173,7 +173,7 @@ export function Shell({
       <div className="page">
         <nav className="rail" aria-label="เมนูหลัก">
           <ul className="rail__list">
-            {NAV.filter((n) => !n.committee || user.committee).flatMap((n) => [
+            {visibleNav(user.perms).flatMap((n) => [
               n.sep ? (
                 <li
                   key={`${n.id}-sep`}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CommitteeOnly } from "@/components/committee-only";
+import { NeedPerm } from "@/components/committee-only";
+import { can, PERMS } from "@/lib/permissions";
 import { getMember } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
 import { ALL_TRACKS } from "@/lib/derive";
@@ -11,18 +12,19 @@ type Props = { searchParams: Promise<{ tab?: string; track?: string }> };
 
 // แก้รายการที่ทั้งเว็บใช้: ทักษะ แนวทางรายปี และแผนที่ของแต่ละสาย
 // กรรมการแก้ได้ทั้งหมด หัวหน้าสายเข้าได้เฉพาะแผนที่ของสายที่ดูแล
-// /admin/catalog?tab=maps&track=embedded เปิดแผนที่ของสายนั้น
+// /manage/catalog?tab=maps&track=embedded เปิดแผนที่ของสายนั้น
 export default async function CatalogPage({ searchParams }: Props) {
   const [member, catalog, sp] = await Promise.all([
     getMember(),
     getCatalog(),
     searchParams,
   ]);
-  const committee = member?.role === "committee";
+  // committee ในไฟล์นี้หมายถึงแก้ได้ทุกส่วน: กรรมการ หรือผู้ที่มีสิทธิ์ catalog.edit (0022)
+  const committee = can(member?.perms, "catalog.edit");
   const tracks = ALL_TRACKS.filter(
     (t) => committee || member?.leadTracks.includes(t.id),
   );
-  if (!member || !tracks.length) return <CommitteeOnly />;
+  if (!member || !tracks.length) return <NeedPerm label={PERMS["catalog.edit"]} />;
   const tab =
     committee && (sp.tab === "years" || sp.tab === "skills")
       ? sp.tab

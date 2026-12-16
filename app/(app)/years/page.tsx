@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "รายปี" };
 type Props = { searchParams: Promise<{ y?: string; cur?: string }> };
 
 // แต่ละปีเรียนวิชาอะไร แล็บอยากให้ทำอะไรได้เพิ่ม และตอนนี้ตัวเองอยู่ตรงไหน
-// วิชามาจากเล่มหลักสูตร (เดาหลักสูตรจากเกรดที่นำเข้า เปลี่ยนเองได้) ทักษะของแต่ละปีมาจาก catalog (กรรมการแก้ได้ที่ /admin/catalog)
+// วิชามาจากเล่มหลักสูตร (เดาหลักสูตรจากเกรดที่นำเข้า เปลี่ยนเองได้) ทักษะของแต่ละปีมาจาก catalog (กรรมการแก้ได้ที่ /manage/catalog)
 export default async function YearsPage({ searchParams }: Props) {
   const sp = await searchParams;
   const { skills, maps, years: YEARS_GUIDE } = await getCatalog();

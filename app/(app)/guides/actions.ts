@@ -2,7 +2,7 @@
 
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath } from "next/cache";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
 import { dbMessage } from "@/lib/db-error";
 import { trackById } from "@/lib/derive";
@@ -35,7 +35,7 @@ export async function saveGuide(
   if (blocked) return blocked;
   const member = await getMember();
   if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
-  const committee = member.role === "committee";
+  const committee = isCommittee(member);
   const text = (v: unknown, n: number) =>
     String(v ?? "")
       .replace(/\r/g, "")

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getSkillHistory } from "@/lib/skill-log";
 import { dateParts } from "@/lib/thai-date";
 import { addSampleProfile } from "@/lib/dev-sample";
@@ -31,7 +31,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
       getEvidence({ person: id }),
       getMember(),
     ]);
-  const committee = viewer?.role === "committee";
+  const committee = isCommittee(viewer);
   const member = memberById(members, id);
   const publicPerson = (await addSampleProfile(people)).find(
     (p) => p.id === id,

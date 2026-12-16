@@ -34,11 +34,13 @@ export function MembersAdminClient({
   myStudentId,
   emailDomain,
   dbError,
+  iAmCommittee,
 }: {
   items: AdminMember[];
   myStudentId: string;
   emailDomain: string;
   dbError?: string;
+  iAmCommittee: boolean; // ผู้ที่มีแค่สิทธิ์รับและแก้สมาชิก ตั้งกรรมการและหัวหน้าสายไม่ได้ และแก้กรรมการไม่ได้ (0022)
 }) {
   const [q, setQ] = useState("");
   const [year, setYear] = useState("");
@@ -52,7 +54,7 @@ export function MembersAdminClient({
         m.nickname.toLowerCase().includes(query) ||
         m.studentId.includes(query)),
   );
-  const committee = items.filter((m) => m.role === "committee").length;
+  const committee = items.filter((m) => m.committee).length;
   const noCard = items.filter((m) => !m.slug).length;
 
   return (
@@ -129,14 +131,17 @@ export function MembersAdminClient({
                 <button
                   type="button"
                   className="adm-row"
+                  disabled={!iAmCommittee && m.committee}
                   onClick={() => setEditing(m)}
                 >
                   <span className="adm-row__main">
                     <span className="adm-row__name">
                       {m.nickname}
-                      {m.role === "committee" ? (
-                        <span className="chip">กรรมการ</span>
-                      ) : null}
+                      {m.roles.map((r) => (
+                        <span key={r} className="chip">
+                          {r}
+                        </span>
+                      ))}
                       {m.leadTracks.length ? (
                         <span className="chip">หัวหน้าสาย</span>
                       ) : null}
@@ -146,7 +151,9 @@ export function MembersAdminClient({
                     </span>
                   </span>
                   <span className="adm-row__state">
-                    {!m.slug
+                    {!iAmCommittee && m.committee
+                      ? "แก้ได้เฉพาะกรรมการ"
+                      : !m.slug
                       ? "ยังไม่มีการ์ด"
                       : m.isPublic
                         ? ""
@@ -170,6 +177,7 @@ export function MembersAdminClient({
           member={editing === "new" ? null : editing}
           isMe={editing !== "new" && editing.studentId === myStudentId}
           emailDomain={emailDomain}
+          iAmCommittee={iAmCommittee}
           onClose={(msg) => {
             setEditing(null);
             if (msg) setDone(msg);
@@ -184,11 +192,13 @@ function MemberForm({
   member,
   isMe,
   emailDomain,
+  iAmCommittee,
   onClose,
 }: {
   member: AdminMember | null;
   isMe: boolean;
   emailDomain: string;
+  iAmCommittee: boolean;
   onClose: (done?: string) => void;
 }) {
   const router = useRouter();
@@ -199,7 +209,6 @@ function MemberForm({
     email: member?.email ?? "",
     nickname: member?.nickname ?? "",
     year: member?.year ?? "1",
-    role: member?.role ?? "member",
     labs: member?.labs ?? ["hardware"],
     handle: "",
     isPublic: member ? member.isPublic || !member.slug : true,
@@ -397,36 +406,12 @@ function MemberForm({
             ))}
           </fieldset>
 
-          <div className="form__row">
-            <span className="form__label" id="mf-role">
-              บทบาท
-            </span>
-            <div className="seg" role="radiogroup" aria-labelledby="mf-role">
-              {(
-                [
-                  ["member", "สมาชิก"],
-                  ["committee", "กรรมการ"],
-                ] as const
-              ).map(([value, label]) => (
-                <label key={value} className="seg__opt">
-                  <input
-                    type="radio"
-                    name="mf-role"
-                    checked={f.role === value}
-                    disabled={isMe}
-                    onChange={() => set("role", value)}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-            <span className="field__help">
-              {isMe
-                ? "เปลี่ยนบทบาทของตัวเองไม่ได้ ต้องให้กรรมการคนอื่นเปลี่ยนให้"
-                : "กรรมการโพสต์หน้าแล็บ ตรวจผลงาน เห็นเกรด และจัดการรายชื่อนี้ได้"}
-            </span>
-          </div>
-
+          {/* บทบาท (กรรมการ และ role อื่น) ตั้งที่หน้า /manage/roles หัวหน้าสายตั้งได้เฉพาะกรรมการ */}
+          {iAmCommittee ? (
+            <>
+          <p className="field__help">
+            ตั้งกรรมการและ role อื่นที่หน้า <Link href="/manage/roles">Role และสิทธิ์</Link>
+          </p>
           <details className="mf__leads" open={f.leadTracks.length > 0}>
             <summary>
               หัวหน้าสาย
@@ -458,6 +443,9 @@ function MemberForm({
               </fieldset>
             ))}
           </details>
+
+            </>
+          ) : null}
 
           {!creating && member.slug ? (
             <label className="check">

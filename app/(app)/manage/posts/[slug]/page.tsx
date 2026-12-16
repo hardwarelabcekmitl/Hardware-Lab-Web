@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { can, PERMS } from "@/lib/permissions";
 import { notFound } from "next/navigation";
-import { CommitteeOnly } from "@/components/committee-only";
+import { NeedPerm } from "@/components/committee-only";
 import { PostForm, type PostInitial } from "@/components/post-form";
 import { getMember } from "@/lib/auth";
 import { hasSupabase } from "@/lib/supabase/env";
@@ -14,7 +15,7 @@ export default async function EditPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const member = await getMember();
-  if (member?.role !== "committee") return <CommitteeOnly />;
+  if (!member || !can(member.perms, "posts.manage")) return <NeedPerm label={PERMS["posts.manage"]} />;
   const { slug } = await params;
 
   const supabase = await createSupabaseServer();

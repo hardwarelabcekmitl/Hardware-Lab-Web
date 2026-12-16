@@ -6,7 +6,7 @@ import {
   deletePost,
   savePost,
   type SaveState,
-} from "@/app/(app)/admin/posts/actions";
+} from "@/app/(app)/manage/posts/actions";
 import { Icon } from "@/components/icons";
 import { CardHead } from "@/components/ui";
 import { KIND_LABEL, type PostKind } from "@/lib/landing";
@@ -86,7 +86,7 @@ export function PostForm({
     <form className="stack stack--full" action={action}>
       <section className="card">
         <CardHead title={initial ? "แก้โพสต์" : "สร้างโพสต์"}>
-          <Link className="btn" href="/admin/posts">
+          <Link className="btn" href="/manage/posts">
             กลับไปรายการ
           </Link>
         </CardHead>

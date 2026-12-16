@@ -7,7 +7,7 @@ import { basicsDone, basicsOf, level, verifiedState } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 import { courseName } from "@/lib/courses";
 import { NotesThread } from "@/components/notes-thread";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getNotes, groupByTarget } from "@/lib/notes";
 import { EvidenceBox } from "@/components/evidence-box";
 import { getEvidence } from "@/lib/evidence";
@@ -43,7 +43,7 @@ export default async function BasicsPage() {
   const notes = groupByTarget(allNotes);
   const viewer = {
     userId: member?.userId ?? "",
-    committee: member?.role === "committee",
+    committee: isCommittee(member),
   };
   const total = Math.max(members.length, 1);
 

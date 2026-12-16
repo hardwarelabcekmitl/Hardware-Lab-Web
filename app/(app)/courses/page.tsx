@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { COURSES } from "@/lib/courses";
 import { getMyGrades } from "@/lib/grades";
 import { getNotes } from "@/lib/notes";
@@ -24,7 +24,7 @@ export default async function CoursesPage() {
       courses={COURSES}
       counts={counts}
       grades={grades}
-      committee={member?.role === "committee"}
+      committee={isCommittee(member)}
     />
   );
 }

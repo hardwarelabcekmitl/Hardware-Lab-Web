@@ -1,5 +1,6 @@
 "use server";
 
+import { can } from "@/lib/permissions";
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -38,7 +39,7 @@ export async function savePost(
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (member?.role !== "committee")
+  if (!member || !can(member.perms, "posts.manage"))
     return { error: "เฉพาะกรรมการแล็บเท่านั้นที่สร้างหรือแก้โพสต์ได้" };
 
   const kind = text(form, "kind", 16) as PostKind;
@@ -107,7 +108,7 @@ export async function savePost(
   }
 
   refreshPublicPages();
-  redirect(`/admin/posts?saved=${slug}`);
+  redirect(`/manage/posts?saved=${slug}`);
 }
 
 // สร้างหน้าสาธารณะทุกหน้าใหม่ทันที (หน้าแรก แถบบน หน้ารายละเอียด) ไม่ต้องรอ 5 นาที
@@ -144,7 +145,7 @@ export async function deletePost(slug: string): Promise<SaveState> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (member?.role !== "committee")
+  if (!member || !can(member.perms, "posts.manage"))
     return { error: "เฉพาะกรรมการแล็บเท่านั้นที่ลบโพสต์ได้" };
   const supabase = await createSupabaseServer();
   const { data: before } = await supabase
@@ -165,5 +166,5 @@ export async function deletePost(slug: string): Promise<SaveState> {
     };
   await removeImages(supabase, imagesOf(before));
   refreshPublicPages();
-  redirect("/admin/posts?deleted=1");
+  redirect("/manage/posts?deleted=1");
 }

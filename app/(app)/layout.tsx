@@ -29,7 +29,7 @@ export default async function AppLayout({
             nick: member.nickname,
             profileHref: meId ? `/members/${meId}` : null,
             image: me.image,
-            committee: member.role === "committee",
+            perms: member.perms,
             sample: skipAuth
               ? "dev"
               : (await sampleOn())

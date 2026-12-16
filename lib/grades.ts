@@ -1,4 +1,5 @@
 import { getMember } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { sampleOn } from "@/lib/sample-mode";
 import type { Grade } from "@/lib/courses";
 import { hasSupabase } from "@/lib/supabase/env";
@@ -57,10 +58,19 @@ export async function getAllGradesForCommittee(): Promise<
   Record<string, Record<string, Grade>>
 > {
   const member = await getMember();
-  if (member?.role !== "committee") return {};
+  if (!can(member?.perms, "grades.view")) return {};
   if (await sampleOn()) return sampleAllGrades();
   if (!hasSupabase) return {};
   const supabase = await createSupabaseServer();
+  // 0022: ผูกเกรดกับ people.id ในฐานข้อมูล ผู้ที่มีสิทธิ์ดูเกรดไม่ต้องเห็นรหัสนักศึกษา
+  const overview = await supabase.rpc("grades_overview");
+  if (!overview.error) {
+    const out: Record<string, Record<string, Grade>> = {};
+    for (const g of (overview.data ?? []) as { person_id: number; course_code: string; grade: string }[])
+      (out[String(g.person_id)] ??= {})[g.course_code] = g.grade as Grade;
+    return out;
+  }
+  // ก่อนรัน 0022: อ่านจากตาราง members แบบเดิม (กรรมการเท่านั้นที่อ่านได้)
   const [{ data: grades }, { data: people }] = await Promise.all([
     supabase.from("member_grades").select("student_id, course_code, grade"),
     supabase.from("members").select("student_id, person_id"),

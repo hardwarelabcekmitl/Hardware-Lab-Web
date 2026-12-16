@@ -1,5 +1,6 @@
 "use server";
 
+import { can } from "@/lib/permissions";
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
 import { getMember } from "@/lib/auth";
@@ -19,7 +20,7 @@ type Result = { error?: string };
 async function allowed(key: string) {
   const member = await getMember();
   if (!member) return false;
-  if (member.role === "committee") return true;
+  if (can(member.perms, "catalog.edit")) return true;
   return key.startsWith("map:") && member.leadTracks.includes(key.slice(4));
 }
 function refresh() {

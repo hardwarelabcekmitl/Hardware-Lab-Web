@@ -1,7 +1,7 @@
 "use server";
 
 import { mockupBlock } from "@/lib/sample-mode";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { dbMessage } from "@/lib/db-error";
 import { ANNOUNCE } from "@/lib/notes";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -29,7 +29,7 @@ export async function addNote(input: {
   if (
     input.target === ANNOUNCE &&
     parent_id === null &&
-    member.role !== "committee"
+    !isCommittee(member)
   )
     return { error: "ตั้งประกาศได้เฉพาะกรรมการ" };
 

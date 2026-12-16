@@ -57,7 +57,7 @@ export function CatalogClient({
             <Link
               key={t.id}
               className={t.id === tab ? "subnav__link is-on" : "subnav__link"}
-              href={`/admin/catalog?tab=${t.id}`}
+              href={`/manage/catalog?tab=${t.id}`}
               aria-current={t.id === tab ? "page" : undefined}
             >
               {t.label}
@@ -635,7 +635,7 @@ function MapEditor({
                   disabled={dirty}
                   onChange={(e) =>
                     router.push(
-                      `/admin/catalog?tab=maps&track=${e.target.value}`,
+                      `/manage/catalog?tab=maps&track=${e.target.value}`,
                     )
                   }
                 >

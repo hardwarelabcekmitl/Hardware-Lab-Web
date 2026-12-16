@@ -8,7 +8,7 @@ import { Thai } from "@/components/thai";
 import { getPublicData } from "@/lib/public-data";
 
 // หน้ารายละเอียดของโพสต์หนึ่งรายการ (กิจกรรม ผลงาน หรือรางวัล) เปิดดูได้โดยไม่ต้องล็อกอิน
-// ข้อมูลมาจากตาราง activities ผ่าน lib/public-data.ts กรรมการสร้างและแก้ได้ที่ /admin/posts
+// ข้อมูลมาจากตาราง activities ผ่าน lib/public-data.ts กรรมการสร้างและแก้ได้ที่ /manage/posts
 type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 300;

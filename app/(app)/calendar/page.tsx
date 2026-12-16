@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { isMonth, monthGrid, monthOf, toCalItems } from "@/lib/calendar";
 import { getEvents } from "@/lib/events";
 import { getProjects } from "@/lib/projects";
@@ -27,7 +27,7 @@ export default async function CalendarPage({ searchParams }: Props) {
       month={month}
       now={sessions.now}
       items={toCalItems(events.items, sessions.items, projects.items)}
-      committee={member?.role === "committee"}
+      committee={isCommittee(member)}
       dbError={
         events.error
           ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0012_catalog_roles_calendar_projects.sql ใน Supabase ก่อน"

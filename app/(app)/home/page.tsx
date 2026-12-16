@@ -15,7 +15,7 @@ import {
   MoreLink,
   Ring,
 } from "@/components/ui";
-import { canReview, getMember } from "@/lib/auth";
+import { canReview, getMember, isCommittee } from "@/lib/auth";
 import { basicsOf, basicsDone, gapRows, level, trackName } from "@/lib/derive";
 import { getEvents } from "@/lib/events";
 import { EVENT_KIND } from "@/lib/event-format";
@@ -61,7 +61,7 @@ export default async function HomePage() {
   const catalog = await getCatalog();
   const { skills } = catalog;
   const BASICS = basicsOf(skills);
-  const committee = member?.role === "committee";
+  const committee = isCommittee(member);
   const profile = (await addSampleProfile([...people, ...hidden])).find(
     (p) => p.id === meId,
   )?.profile;
@@ -338,7 +338,7 @@ export default async function HomePage() {
         <section className="card">
           <CardHead title="ไปที่" />
           <div className="tiles">
-            {allPages(committee)
+            {allPages(member?.perms ?? [])
               .filter((n) => n.id !== "home")
               .map((n) => (
                 <Link key={n.id} className="tile" href={n.href}>

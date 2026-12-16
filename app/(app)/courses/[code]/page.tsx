@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { NotesThread } from "@/components/notes-thread";
 import { Avatar, CardHead } from "@/components/ui";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import {
   CURRICULA,
   GRADE_POINT,
@@ -46,7 +46,7 @@ export default async function CoursePage({ params }: Props) {
     getAllGradesForCommittee(),
     getRoster(),
   ]);
-  const committee = member?.role === "committee";
+  const committee = isCommittee(member);
   const ranked = committee
     ? members
         .map((m) => ({ m, g: all[m.id]?.[code] }))

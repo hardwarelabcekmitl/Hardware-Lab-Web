@@ -1,9 +1,10 @@
 "use server";
 
+import { can } from "@/lib/permissions";
 import { PROFILENAME_RE, PROFILENAME_RULE } from "@/lib/profilename";
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { ALL_TRACKS } from "@/lib/derive";
 import { dbMessage } from "@/lib/db-error";
 import { PUBLIC_DATA_TAG } from "@/lib/public-data";
@@ -58,7 +59,6 @@ export type MemberInput = {
   email: string;
   nickname: string;
   year: string;
-  role: string;
   labs: string[];
   handle: string; // ชื่อโปรไฟล์เริ่มต้นของการ์ด ใช้ตอนสร้างการ์ดเท่านั้น สมาชิกเปลี่ยนเองได้ภายหลัง
   isPublic: boolean;
@@ -70,7 +70,6 @@ function check(input: MemberInput, creating: boolean): string | null {
   if (!input.nickname.trim()) return "ใส่ชื่อเล่น";
   if (input.nickname.trim().length > 30) return "ชื่อเล่นยาวเกิน 30 ตัวอักษร";
   if (!YEARS.includes(input.year)) return "เลือกชั้นปี";
-  if (input.role !== "member" && input.role !== "committee") return "เลือกบทบาท";
   if (!input.labs.length || input.labs.some((l) => !LABS.includes(l)))
     return "เลือกแล็บอย่างน้อยหนึ่งแล็บ";
   if (creating) {
@@ -88,7 +87,7 @@ export async function addMember(input: MemberInput): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const me = await getMember();
-  if (me?.role !== "committee") return { error: "ทำได้เฉพาะกรรมการ" };
+  if (!me || !can(me.perms, "members.manage")) return { error: "ทำได้เฉพาะกรรมการ และผู้ที่มีสิทธิ์รับและแก้สมาชิก" };
   const bad = check(input, true);
   if (bad) return { error: bad };
   const supabase = await createSupabaseServer();
@@ -99,10 +98,11 @@ export async function addMember(input: MemberInput): Promise<Result> {
     p_year: input.year,
     p_handle: input.handle,
     p_labs: input.labs,
-    p_role: input.role,
+    p_role: "member", // ไม่ใช้แล้ว (0023) บทบาทตั้งที่หน้า role
   });
   if (error) return fail("เพิ่มสมาชิกไม่สำเร็จ", error);
-  const leads = input.leadTracks?.length
+  // ตั้งกรรมการและหัวหน้าสายได้เฉพาะกรรมการ ฐานข้อมูลบังคับบทบาทเป็นสมาชิกให้อีกชั้น (0022)
+  const leads = isCommittee(me) && input.leadTracks?.length
     ? await setLeads(input.studentId, input.leadTracks)
     : {};
   refresh();
@@ -113,7 +113,7 @@ export async function updateMember(input: MemberInput): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const me = await getMember();
-  if (me?.role !== "committee") return { error: "ทำได้เฉพาะกรรมการ" };
+  if (!me || !can(me.perms, "members.manage")) return { error: "ทำได้เฉพาะกรรมการ และผู้ที่มีสิทธิ์รับและแก้สมาชิก" };
   const bad = check(input, false);
   if (bad) return { error: bad };
   const supabase = await createSupabaseServer();
@@ -121,13 +121,14 @@ export async function updateMember(input: MemberInput): Promise<Result> {
     p_student_id: input.studentId,
     p_nickname: input.nickname.trim(),
     p_year: input.year,
-    p_role: input.role,
+    p_role: "member", // ไม่ใช้แล้ว (0023) บทบาทตั้งที่หน้า role
     p_labs: input.labs,
     p_public: input.isPublic,
     p_handle: input.handle,
   });
   if (error) return fail("บันทึกไม่สำเร็จ", error);
-  const leads = await setLeads(input.studentId, input.leadTracks);
+  const leads =
+    isCommittee(me) ? await setLeads(input.studentId, input.leadTracks) : {};
   refresh();
   return leads;
 }
@@ -136,7 +137,7 @@ export async function removeMember(studentId: string): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const me = await getMember();
-  if (me?.role !== "committee") return { error: "ทำได้เฉพาะกรรมการ" };
+  if (!me || !can(me.perms, "members.manage")) return { error: "ทำได้เฉพาะกรรมการ และผู้ที่มีสิทธิ์รับและแก้สมาชิก" };
   if (!/^\d{8}$/.test(studentId)) return { error: "ไม่พบสมาชิกคนนี้" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("admin_remove_member", {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
 import { getGuides } from "@/lib/guides";
 import { getNotes } from "@/lib/notes";
 import { getProject } from "@/lib/projects";
@@ -45,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
       notes={notes.filter((n) => n.target === `project:${project.id}`)}
       viewer={{
         userId: member?.userId ?? "",
-        committee: member?.role === "committee",
+        committee: isCommittee(member),
       }}
       now={now}
       lessons={guides.items

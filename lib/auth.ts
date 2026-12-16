@@ -2,6 +2,7 @@ import { cache } from "react";
 import { MEMBER_EMAIL_DOMAIN, hasSupabase, skipAuth } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { sampleMember } from "@/lib/dev-sample";
+import { ALL, can, cleanPerms } from "@/lib/permissions";
 import { MOCKUP_LEAD_TRACK, mockupView } from "@/lib/sample-mode";
 
 // สมาชิกที่ล็อกอินอยู่ ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
@@ -15,18 +16,22 @@ export type Member = {
   nickname: string;
   year: string; // '1' ถึง '4' หรือ 'grad'
   personId: string | null; // people.id ของการ์ดเป็นข้อความ ถ้ามี (0015)
-  role: "member" | "committee";
   leadTracks: string[]; // สายที่เป็นหัวหน้าสาย: ตรวจผลงานและแก้แผนที่ของสายนั้นได้ (0012)
+  perms: string[]; // สิทธิ์จาก role (0020, 0023) กรรมการได้ "all" เช็กด้วย can() หรือ isCommittee()
 };
+
+// อยู่ใน role กรรมการ (สิทธิ์ all) ใช้กับงานที่ยังไม่มีสิทธิ์แยกของตัวเอง งานที่มีสิทธิ์แยกแล้วให้ใช้ can()
+export const isCommittee = (m: { perms: readonly string[] } | null | undefined) =>
+  Boolean(m?.perms.includes(ALL));
 
 // ตรวจผลงานของเรื่องนี้ได้ไหม กฎเดียวกับฟังก์ชัน can_review ในฐานข้อมูล
 export const canReview = (m: Member | null, target: string) =>
   Boolean(m) &&
-  (m!.role === "committee" ||
+  (can(m!.perms, "reviews.all") ||
     (target.startsWith("track:") &&
       m!.leadTracks.includes(target.split(":")[1])));
 export const isReviewer = (m: Member | null) =>
-  Boolean(m) && (m!.role === "committee" || m!.leadTracks.length > 0);
+  Boolean(m) && (can(m!.perms, "reviews.all") || m!.leadTracks.length > 0);
 
 export const getMember = cache(async (): Promise<Member | null> => {
   // โหมดตัวอย่างในเครื่อง (ดู lib/dev-sample.ts)
@@ -47,15 +52,21 @@ export const getMember = cache(async (): Promise<Member | null> => {
   if (!row) return null;
   // Mockup เปิดอยู่: บทบาทเป็นไปตามมุมที่เลือก ไม่ใช่บทบาทจริง ข้อมูลที่เห็นเป็นข้อมูลสมมติและบันทึกไม่ได้ (lib/sample-mode.ts)
   const view = await mockupView();
-  const real: Pick<Member, "role" | "leadTracks"> = {
-    role: row.role === "committee" ? "committee" : "member",
+  // สิทธิ์ทั้งหมดมาจาก role (my_perms) ถ้าฐานข้อมูลยังไม่มีฟังก์ชันนี้ (ก่อน 0020) ใช้ members.role แบบเดิม
+  const res = await supabase.rpc("my_perms");
+  const perms = res.error
+    ? row.role === "committee"
+      ? [ALL]
+      : []
+    : cleanPerms(res.data);
+  const real: Pick<Member, "leadTracks" | "perms"> = {
     leadTracks: Array.isArray(row.lead_tracks) ? row.lead_tracks : [],
+    perms,
   };
   const shown = view
     ? {
-        role:
-          view === "committee" ? ("committee" as const) : ("member" as const),
         leadTracks: view === "lead" ? [MOCKUP_LEAD_TRACK] : [],
+        perms: view === "committee" ? [ALL] : [],
       }
     : real;
   return {
