@@ -12,3 +12,11 @@ export const MEDIA_PUBLIC_PREFIX = SUPABASE_URL
 export const isAllowedImage = (src: string) =>
   src.startsWith("/landing/") ||
   (MEDIA_PUBLIC_PREFIX ? src.startsWith(MEDIA_PUBLIC_PREFIX) : false);
+
+// รูปการ์ดของสมาชิกในตาราง people เก็บเป็นทางใน bucket เช่น "cards/y3-pentor.webp" (supabase/migrations/0014_card_photos.sql)
+// ไม่เก็บที่อยู่เต็ม เพื่อไม่ให้ที่อยู่ของโปรเจกต์ Supabase อยู่ใน SQL ส่วนค่าเก่าที่ขึ้นต้นด้วย / หรือ http ใช้ตามเดิม
+export const cardPhotoUrl = (s: string | null | undefined) => {
+  if (!s) return undefined;
+  if (s.startsWith("/") || s.startsWith("http")) return s;
+  return MEDIA_PUBLIC_PREFIX ? MEDIA_PUBLIC_PREFIX + s : undefined;
+};

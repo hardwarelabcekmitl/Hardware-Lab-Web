@@ -327,7 +327,7 @@ export default async function LandingPage() {
               sortPeople(allPeople.filter((m) => m.year === y)).map((m, i) => (
                 <li key={m.slug} data-jump={i === 0 ? String(y) : undefined}>
                   <PhotoCard
-                    href={`/people/${m.slug}`}
+                    href={`/profile/${m.slug}`}
                     tags={[yearLabel(m.year), labTag(m.labs)].filter(
                       (t): t is string => t !== null,
                     )}

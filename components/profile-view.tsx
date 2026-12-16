@@ -1,7 +1,7 @@
 import { Icon } from "@/components/icons";
 import { LINK_KINDS, hrefOf, shortLink, type Profile } from "@/lib/profiles";
 
-// แสดงโปรไฟล์แบบ CV ที่เจ้าของเขียนเอง ใช้ทั้งหน้าหลังล็อกอิน (/members/[id]) และหน้าสาธารณะ (/people/[slug])
+// แสดงโปรไฟล์แบบ CV ที่เจ้าของเขียนเอง ใช้ทั้งหน้าหลังล็อกอิน (/members/[id]) และหน้าสาธารณะ (/profile/[slug])
 // สีมาจาก class ของหน้าที่ครอบ: .cv ใช้โทนสว่างของหน้าในแอป, .pub .cv ใช้โทนมืด (landing.css)
 
 // ช่องทางติดต่อเรียงตาม LINK_KINDS กดแล้วเปิดแท็บใหม่ ยกเว้นอีเมล

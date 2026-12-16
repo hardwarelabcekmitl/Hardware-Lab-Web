@@ -5,6 +5,7 @@ import { getCatalog } from "@/lib/catalog-server";
 import type { Level, Member } from "@/lib/data";
 import { yearLabel, type Lab, type Person, type Year } from "@/lib/landing";
 import { toProfile } from "@/lib/profiles";
+import { cardPhotoUrl } from "@/lib/media";
 import { getPublicData } from "@/lib/public-data";
 import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -101,7 +102,7 @@ export const getRoster = cache(async (): Promise<Roster> => {
         labs: ((r.labs as string[] | null) ?? ["hardware"]).filter(
           (l): l is Lab => l === "hardware" || l === "smc",
         ),
-        image: profileOf.get(r.slug)?.photo ?? r.photo ?? undefined,
+        image: profileOf.get(r.slug)?.photo ?? cardPhotoUrl(r.photo),
         profile: profileOf.get(r.slug),
       }));
     }

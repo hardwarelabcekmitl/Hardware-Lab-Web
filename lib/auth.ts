@@ -14,7 +14,7 @@ export type Member = {
   email: string;
   nickname: string;
   year: string; // '1' ถึง '4' หรือ 'grad'
-  personSlug: string | null; // การ์ดในหน้าสาธารณะ /people/<slug> ถ้ามี
+  personSlug: string | null; // การ์ดในหน้าสาธารณะ /profile/<slug> ถ้ามี
   role: "member" | "committee";
   leadTracks: string[]; // สายที่เป็นหัวหน้าสาย: ตรวจผลงานและแก้แผนที่ของสายนั้นได้ (0012)
 };

@@ -11,6 +11,7 @@ import {
   type Work,
   type Year,
 } from "@/lib/landing";
+import { cardPhotoUrl } from "@/lib/media";
 import { toProfile } from "@/lib/profiles";
 import { SUPABASE_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/env";
 
@@ -165,7 +166,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         // รูปที่เจ้าของอัปโหลดเองมาก่อนรูปเดิมของการ์ด
         image:
           profileOf.get(fixSlug(r.slug))?.photo ??
-          (r.photo ? fixPhoto(r.photo) : undefined),
+          cardPhotoUrl(r.photo ? fixPhoto(r.photo) : null),
         profile: profileOf.get(fixSlug(r.slug)),
         certified: certifiedOf.get(fixSlug(r.slug)),
       })),

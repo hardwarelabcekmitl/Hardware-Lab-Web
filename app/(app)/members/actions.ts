@@ -156,7 +156,7 @@ export async function saveProfile(
   }
   // หน้าสาธารณะใช้ข้อมูลที่ cache ไว้ ล้างป้ายเพื่อให้เห็นของใหม่ทันที
   updateTag(PUBLIC_DATA_TAG);
-  revalidatePath(`/people/${slug}`);
+  revalidatePath(`/profile/${slug}`);
   revalidatePath("/members", "layout");
   return {};
 }

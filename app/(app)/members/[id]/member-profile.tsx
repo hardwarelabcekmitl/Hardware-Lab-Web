@@ -280,7 +280,7 @@ export function MemberProfile({
           <CardHead title="โปรไฟล์" id="cv-title">
             <span className="cv-head-acts">
               {isPublic ? (
-                <Link className="more-link" href={`/people/${member.id}`}>
+                <Link className="more-link" href={`/profile/${member.id}`}>
                   <Icon name="globe" className="icon--sm" />
                   ดูหน้าสาธารณะ
                 </Link>
