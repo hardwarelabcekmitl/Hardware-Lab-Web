@@ -37,9 +37,12 @@ const toProject = (r: Row): Project => ({
   partner: r.partner,
   lead: String(r.lead_id),
   due: r.due,
+  // ตรวจซ้ำตอนอ่าน: หัวหน้างานเขียนตารางตรงผ่าน API ได้ แสดงเฉพาะลิงก์ http(s)
   links: (Array.isArray(r.links) ? r.links : []).filter(
     (l): l is ProjectLink =>
-      typeof l?.url === "string" && typeof l?.label === "string",
+      typeof l?.url === "string" &&
+      /^https?:\/\//i.test(l.url) &&
+      typeof l?.label === "string",
   ),
   people: (r.project_people ?? []).map((p) => ({
     slug: String(p.person_id),

@@ -11,9 +11,9 @@ import {
   type Work,
   type Year,
 } from "@/lib/landing";
-import { cardPhotoUrl } from "@/lib/media";
 import { toProfile } from "@/lib/profiles";
 import { SUPABASE_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/env";
+import { mediaSrc } from "@/lib/media";
 
 // ข้อมูลของหน้าสาธารณะ (โพสต์และสมาชิก) ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
@@ -171,7 +171,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         // รูปที่เจ้าของอัปโหลดเองมาก่อนรูปเดิมของการ์ด
         image:
           profileOf.get(String(r.id))?.photo ??
-          cardPhotoUrl(r.photo ? fixPhoto(r.photo) : null),
+          mediaSrc(r.photo ? fixPhoto(r.photo) : null),
         profile: profileOf.get(String(r.id)),
         certified: certifiedOf.get(String(r.id)),
       })),

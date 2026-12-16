@@ -5,11 +5,11 @@ import { getCatalog } from "@/lib/catalog-server";
 import type { Level, Member } from "@/lib/data";
 import { yearLabel, type Lab, type Person, type Year } from "@/lib/landing";
 import { toProfile } from "@/lib/profiles";
-import { cardPhotoUrl } from "@/lib/media";
 import { getPublicData } from "@/lib/public-data";
 import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { applySampleSkills } from "@/lib/dev-sample";
+import { mediaSrc } from "@/lib/media";
 
 // รายชื่อสมาชิกจริงสำหรับหน้าหลังล็อกอิน ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
@@ -104,7 +104,7 @@ export const getRoster = cache(async (): Promise<Roster> => {
         labs: ((r.labs as string[] | null) ?? ["hardware"]).filter(
           (l): l is Lab => l === "hardware" || l === "smc",
         ),
-        image: profileOf.get(String(r.id))?.photo ?? cardPhotoUrl(r.photo),
+        image: profileOf.get(String(r.id))?.photo ?? mediaSrc(r.photo),
         profile: profileOf.get(String(r.id)),
       }));
     }

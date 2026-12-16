@@ -233,7 +233,7 @@ design.md                 ระบบออกแบบที่ล็อกแ
 2. **ให้กรรมการตรวจร่าง** พื้นฐาน 11 ข้อ ทักษะต่อปี และแผนที่ 20 สาย เป็นร่างของ Claude แก้ได้ที่ `/admin/catalog` สาย Business Analyst กับ Project Manager เขียนจากความรู้เรื่อง BABOK และ PMBOK โดยไม่ได้เปิดเล่มเทียบ
 3. **ยืมคืนอุปกรณ์** Pentor จะทำรายการอุปกรณ์ของแล็บตอนเปิดเทอม (ราว ม.ค. 2570) ทำเมื่อมีรายการแล้ว ฐานข้อมูลจริงมีตาราง `inv_items`, `inv_loans`, `inv_locations`, `lab_settings` ฟังก์ชัน `loan_*`, `inv_*`, `has_room_access`, `media_urls_ok` และช่อง `members.room_access`, `members.loan_blocked` อยู่แล้ว (พบ 16 ธ.ค. 2569) สร้างตรงในฐานข้อมูล ไม่มีไฟล์ migration และไม่มีโค้ดหน้าเว็บใน repo นี้ 0015 ย้ายส่วนนี้ไปใช้เลข id แล้ว (`inv_loans.borrower_id`, `requested_by`, `approved_by`, `received_by` เป็นเลข)
 4. **แจ้งเตือนออกนอกเว็บ** ยังไม่มี ตอนนี้มีกระดิ่งในเว็บ (Pentor เลือกเริ่มจากทางนี้ 25 พ.ย. 2569) ทางที่เหลือ: web push (iPhone ต้องเพิ่มเว็บลงหน้าจอโฮมก่อน) อีเมลสรุป (ต้องมีบัญชีบริการส่งอีเมล และ cron ของ Vercel แผนฟรีรันได้วันละครั้ง) LINE OA (LINE Notify ปิดแล้ว Pentor ต้องเปิด OA เอง) ปุ่มแชร์ไป LINE เคยทำแล้วเขาให้ลบ อย่าทำกลับมาเอง
-5. **รูปของสมาชิก** รูปการ์ดเดิม 73 รูปย่อเป็น WebP ด้านยาว 800px (หมุนตาม EXIF แล้ว) อยู่ใน bucket `media` ที่ `cards/` (0014 รันแล้ว) ช่อง `people.photo` เก็บทางในบัคเก็ต และ `cardPhotoUrl()` ใน `lib/media.ts` ต่อที่อยู่ให้ รูปใน `public/landing/people/` เก็บไว้เป็นข้อมูลสำรองของ `lib/landing.ts` (Pentor เลือก 15 ธ.ค. 2569)
+5. **รูปการ์ดของสมาชิก** IQNAJA ย้ายไป Storage แล้ว (15 ธ.ค. 2569): 73 รูปเป็น WebP 601x800 ที่ `media/cards/<slug>.webp` และช่อง `people.photo` เก็บเป็น path ใน bucket (เช่น `cards/y4-iq.webp`) ไม่ใช่ URL เต็ม โค้ดเติมที่อยู่ของ bucket ด้วย `mediaSrc()` ใน `lib/media.ts` (เรียกใน `lib/public-data.ts` และ `lib/roster.ts`) ซึ่งรับค่าได้สามแบบ จึงย้อนกลับได้ด้วย SQL อย่างเดียวโดยไม่ต้องแก้โค้ด รายละเอียดและ SQL ย้อนกลับอยู่ใน README หัวข้อ "บันทึกการย้ายรูปการ์ดสมาชิก" รูป JPG ชุดเดิม 73 รูปยังอยู่ใน `public/landing/people/` ห้ามลบจนกว่า Pentor กับ IQNAJA ตกลงว่าจะใช้ชุดไหน ที่ค้าง: รูปวงกลมเล็กโหลดไฟล์เต็มราว 28 KB ต่อรูป เพราะรูปจาก Storage ไม่ผ่านตัวย่อรูป และรูปขยายเต็มจอละเอียดน้อยกว่าชุดเดิม
 6. **งานเล็ก**: ใช้ `<Thai>` กับข้อความในหน้าหลังล็อกอิน, แก้ข้อความในห้องคุยไม่ได้ (ลบได้อย่างเดียว), transcript ทดสอบแค่ของ CE 2564, เรียงการ์ดสมาชิกในหน้าแล็บตาม skill set (Pentor เคยขอ)
 
 รอ Pentor ตัดสิน: ข้อความแนะนำแล็บและหน้าความเป็นส่วนตัว (ตอนนี้เป็นร่าง), รายการงานที่แล็บรับทำ, หน่วยงานที่เคยร่วมงาน
@@ -300,7 +300,20 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - ตรวจการล็อกอินด้วย `supabase.auth.getClaims()` (ตรวจลายเซ็นในเครื่อง) ไม่ใช้ `getUser()` ในเส้นทางที่รันทุกหน้า
 - `app/(app)/loading.tsx` แสดงโครงหน้าระหว่างรอข้อมูล
 
+### ความปลอดภัย (ตรวจ 15 ธ.ค. 2569 ก่อนเปิด repo ที่ deploy เป็น public)
+
+- ไม่มีความลับใน repo: เว็บใช้แค่ publishable key ซึ่งส่งให้เบราว์เซอร์อยู่แล้ว สิทธิ์จริงอยู่ที่กฎของตาราง (RLS) โค้ดฝั่งเซิร์ฟเวอร์ทุกจุดใช้ session ของคนที่ล็อกอิน ไม่มีส่วนไหนมีสิทธิ์มากกว่าผู้ใช้ ห้ามเพิ่ม secret key หรือ service role ในโค้ด
+- สมาชิกเขียนตารางของตัวเองตรงผ่าน API ของ Supabase ได้โดยไม่ผ่าน server action ดังนั้นค่าที่จะแสดงเป็นลิงก์หรือรูปต้องตรวจซ้ำตอนอ่าน (ตัวอย่าง: `toProfile` ใน `lib/profiles.ts`, `toProject` ใน `lib/projects.ts`, `toEvidence` ใน `lib/evidence.ts`) อย่าเชื่อค่าที่อ่านจากฐานข้อมูลว่าผ่าน server action มาแล้ว
+- ห้องคุยใหม่ที่ต้องจำกัดคนเห็น ต้องเพิ่มเงื่อนไขในกฎของตาราง `notes` แบบเดียวกับห้องของคู่มือ (`0014_security_fixes.sql`) และเพิ่มรูปแบบของ target ใน constraint `notes_target_format`
+- หัวข้อความปลอดภัยของทุกหน้าตั้งใน `next.config.ts` (กันการซ้อนหน้าใน iframe ของเว็บอื่น)
+- `0014_security_fixes.sql` รันแล้ว (ตรวจ 15 ธ.ค. 2569)
+- การเข้าสู่ระบบด้วยอีเมลและรหัสผ่านใน Supabase ปิดแล้ว (15 ธ.ค. 2569) เหลือ Google อย่างเดียว ห้ามเปิดกลับ เพราะสิทธิ์กรรมการผูกกับอีเมล ถ้าเปิดแล้วมีคนปิดการยืนยันอีเมล คนนอกจะสมัครด้วยอีเมลของกรรมการแล้วได้สิทธิ์ทันที
+
 ### กฎการ commit ของ repo นี้
+
+- repo หลักคือ https://github.com/hwlab-smartcity/Hardware-Lab-Web (private ของ Organization, Pentor ย้ายมา 15 ธ.ค. 2569) ทุกคนทำงานและ push ที่นี่ ในเครื่องเป็น remote ชื่อ `smartcity`
+- Vercel แผนฟรีผูกกับ repo private ของ Organization ไม่ได้ จึงยัง deploy จาก repo เดิม `hardwarelabcekmitl/Hardware-Lab-Web` (remote `origin`) ซึ่ง Pentor จะเปิดเป็น public
+- `.github/workflows/sync-deploy-repo.yml` ส่ง `main` ของ repo หลักไป repo ที่ deploy เองทุกครั้งที่มีคน push ต้องมี secret `DEPLOY_REPO_TOKEN` ใน repo หลัก (รายละเอียดอยู่ในหัวไฟล์) repo ที่ deploy เป็นแค่สำเนา ห้าม push ตรงเข้าไป ไม่งั้นการส่งต่อจะล้ม
 
 - Vercel แผนฟรี deploy จาก repo private ได้เฉพาะ commit ที่เจ้าของบัญชี Vercel เป็นคนเขียน บัญชี Vercel เป็นของแล็บ repo นี้จึงตั้งค่าเฉพาะที่ (`git config user.email`) ให้ commit ด้วยอีเมลของบัญชีแล็บ `hardwarelab.ce.kmitl@gmail.com` ห้ามเปลี่ยนกลับ ไม่งั้น deploy จะถูกบล็อก
 - ทุก commit ต้องลงท้ายด้วยบรรทัด `Co-authored-by: Pentor Henglee <pentorp7989@gmail.com>` เพื่อให้ชื่อ Pentor อยู่ในประวัติ

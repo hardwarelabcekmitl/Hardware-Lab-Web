@@ -13,10 +13,12 @@ export const isAllowedImage = (src: string) =>
   src.startsWith("/landing/") ||
   (MEDIA_PUBLIC_PREFIX ? src.startsWith(MEDIA_PUBLIC_PREFIX) : false);
 
-// รูปการ์ดของสมาชิกในตาราง people เก็บเป็นทางใน bucket เช่น "cards/y3-pentor.webp" (supabase/migrations/0014_card_photos.sql)
-// ไม่เก็บที่อยู่เต็ม เพื่อไม่ให้ที่อยู่ของโปรเจกต์ Supabase อยู่ใน SQL ส่วนค่าเก่าที่ขึ้นต้นด้วย / หรือ http ใช้ตามเดิม
-export const cardPhotoUrl = (s: string | null | undefined) => {
-  if (!s) return undefined;
-  if (s.startsWith("/") || s.startsWith("http")) return s;
-  return MEDIA_PUBLIC_PREFIX ? MEDIA_PUBLIC_PREFIX + s : undefined;
+// รูปการ์ดของสมาชิกในตาราง people เก็บได้สามแบบ: ไฟล์ในโค้ด (/landing/...), URL เต็ม, หรือ path ใน bucket ของแล็บ (เช่น cards/y4-iq.webp)
+// แบบสุดท้ายต้องเติมที่อยู่ของ bucket ก่อนใช้ ไม่เช่นนั้น next/image จะ error และทั้งหน้าเปิดไม่ได้ ค่าที่รูปแบบแปลกถือว่าไม่มีรูป
+export const mediaSrc = (src: string | null | undefined) => {
+  if (!src) return undefined;
+  if (src.startsWith("/") || /^https?:\/\//.test(src)) return src;
+  return MEDIA_PUBLIC_PREFIX && /^[A-Za-z0-9][A-Za-z0-9/_.-]*$/.test(src)
+    ? `${MEDIA_PUBLIC_PREFIX}${src}`
+    : undefined;
 };
