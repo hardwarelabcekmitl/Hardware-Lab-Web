@@ -1,5 +1,6 @@
 "use server";
 
+import { PROFILENAME_RE, PROFILENAME_RULE } from "@/lib/profilename";
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath, updateTag } from "next/cache";
 import { getMember } from "@/lib/auth";
@@ -14,6 +15,7 @@ import {
   type Profile,
 } from "@/lib/profiles";
 import { PUBLIC_DATA_TAG } from "@/lib/public-data";
+import { inOwnFolder, ownPhotoPrefixes } from "@/lib/own-folders";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // บันทึกทักษะของสมาชิกที่ล็อกอินอยู่ ลงตาราง member_skills
@@ -25,7 +27,7 @@ export async function saveSkills(input: {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
 
   const known = new Set((await getCatalog()).skills.map((s) => s.id));
   const skills: Record<string, number> = {};
@@ -37,7 +39,7 @@ export async function saveSkills(input: {
 
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("member_skills").upsert({
-    person_slug: member.personSlug,
+    person_id: Number(member.personId),
     skills,
     want,
     updated_at: new Date().toISOString(),
@@ -49,7 +51,11 @@ export async function saveSkills(input: {
 
 // บันทึกโปรไฟล์แบบ CV (ตาราง profiles ทุกคนเห็นในหน้าสาธารณะ) กับสายและ "ถามได้เรื่อง" (ตาราง member_skills เห็นเฉพาะคนในแล็บ)
 // รับค่าจากเบราว์เซอร์ จึงตรวจและตัดความยาวทุกช่องอีกรอบที่นี่
-export type ProfileInput = Profile & { track: string | null; consult: string };
+export type ProfileInput = Profile & {
+  track: string | null;
+  consult: string;
+  profilename?: string; // ชื่อในลิงก์หน้าสาธารณะ ไม่ส่ง = ไม่เปลี่ยน
+};
 
 export async function saveProfile(
   input: ProfileInput,
@@ -57,8 +63,8 @@ export async function saveProfile(
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
-  const slug = member.personSlug;
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  const personId = member.personId;
   const text = (v: unknown, n: number) =>
     typeof v === "string" ? v.replace(/\r/g, "").trim().slice(0, n) : "";
 
@@ -88,12 +94,11 @@ export async function saveProfile(
         .filter(Boolean),
     ),
   ].slice(0, LIMITS.specialties);
-  const own = MEDIA_PUBLIC_PREFIX
-    ? `${MEDIA_PUBLIC_PREFIX}people/${slug}/`
-    : null;
-  // รับเฉพาะรูปในโฟลเดอร์ของตัวเองใน bucket ของแล็บ
+  const supabase = await createSupabaseServer();
+  const own = await ownPhotoPrefixes(supabase, personId);
+  // รับเฉพาะรูปในโฟลเดอร์ของตัวเองใน bucket ของแล็บ (people/<id>/ หรือโฟลเดอร์เดิม people/<slug เดิม>/)
   const photo =
-    own && typeof input.photo === "string" && input.photo.startsWith(own)
+    typeof input.photo === "string" && inOwnFolder(input.photo, own)
       ? input.photo
       : null;
   const tracks = new Set(
@@ -101,14 +106,30 @@ export async function saveProfile(
   );
   const track = input.track && tracks.has(input.track) ? input.track : null;
 
-  const supabase = await createSupabaseServer();
+  // ชื่อโปรไฟล์ก่อน เพราะเป็นส่วนที่ไม่ผ่านได้บ่อยที่สุด (ซ้ำกับสมาชิกคนอื่น) ฐานข้อมูลตรวจซ้ำใน set_profilename
+  if (typeof input.profilename === "string") {
+    const name = input.profilename.trim().toLowerCase();
+    if (!PROFILENAME_RE.test(name)) return { error: `ชื่อโปรไฟล์${PROFILENAME_RULE}` };
+    const { error: nameError } = await supabase.rpc("set_profilename", {
+      p_person: Number(personId),
+      p_name: name,
+    });
+    if (nameError)
+      return {
+        error:
+          nameError.code === "P0001"
+            ? nameError.message
+            : dbMessage("บันทึกชื่อโปรไฟล์ไม่สำเร็จ", nameError),
+      };
+  }
+
   const { data: before } = await supabase
     .from("profiles")
     .select("photo")
-    .eq("person_slug", slug)
+    .eq("person_id", Number(personId))
     .maybeSingle();
   const row = {
-    person_slug: slug,
+    person_id: Number(personId),
     photo,
     headline: text(input.headline, LIMITS.headline),
     about: text(input.about, LIMITS.about),
@@ -129,7 +150,7 @@ export async function saveProfile(
   const [p, s] = await Promise.all([
     saveProfileRow(),
     supabase.from("member_skills").upsert({
-      person_slug: slug,
+      person_id: Number(personId),
       track,
       consult: text(input.consult, 200),
       updated_at: new Date().toISOString(),
@@ -143,20 +164,14 @@ export async function saveProfile(
 
   // เปลี่ยนรูปแล้ว ลบรูปเก่าของตัวเองออก ไม่ให้กินพื้นที่ (ลบไม่ได้ก็ไม่เป็นไร ไม่กระทบโปรไฟล์)
   const old = before?.photo as string | null | undefined;
-  if (
-    own &&
-    MEDIA_PUBLIC_PREFIX &&
-    old &&
-    old !== photo &&
-    old.startsWith(own)
-  ) {
+  if (MEDIA_PUBLIC_PREFIX && old && old !== photo && inOwnFolder(old, own)) {
     await supabase.storage
       .from(MEDIA_BUCKET)
       .remove([old.slice(MEDIA_PUBLIC_PREFIX.length)]);
   }
   // หน้าสาธารณะใช้ข้อมูลที่ cache ไว้ ล้างป้ายเพื่อให้เห็นของใหม่ทันที
   updateTag(PUBLIC_DATA_TAG);
-  revalidatePath(`/profile/${slug}`);
+  revalidatePath("/profile", "layout");
   revalidatePath("/members", "layout");
   return {};
 }
@@ -178,7 +193,7 @@ export async function adminSetSkill(input: {
   const member = await getMember();
   if (member?.role !== "committee")
     return { error: "ปรับระดับของสมาชิกได้เฉพาะกรรมการ" };
-  if (input.person === member.personSlug)
+  if (input.person === member.personId)
     return { error: "ปรับระดับของตัวเองไม่ได้ ต้องให้กรรมการคนอื่นทำ" };
   if (!(await getCatalog()).skills.some((s) => s.id === input.skill))
     return { error: "ไม่พบทักษะนี้" };
@@ -190,7 +205,7 @@ export async function adminSetSkill(input: {
   if (reason.length < 3) return { error: "ต้องใส่เหตุผลที่ปรับระดับ" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("admin_set_skill", {
-    p_person: String(input.person),
+    p_person: Number(input.person),
     p_skill: input.skill,
     p_level: level,
     p_reason: reason,
@@ -216,7 +231,7 @@ export async function saveSkillNote(input: {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   if (!(await getCatalog()).skills.some((s) => s.id === input.skill))
     return { error: "ไม่พบทักษะนี้" };
   const supabase = await createSupabaseServer();

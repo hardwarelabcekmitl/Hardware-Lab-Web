@@ -14,7 +14,7 @@ export type Member = {
   email: string;
   nickname: string;
   year: string; // '1' ถึง '4' หรือ 'grad'
-  personSlug: string | null; // การ์ดในหน้าสาธารณะ /profile/<slug> ถ้ามี
+  personId: string | null; // people.id ของการ์ดเป็นข้อความ ถ้ามี (0015)
   role: "member" | "committee";
   leadTracks: string[]; // สายที่เป็นหัวหน้าสาย: ตรวจผลงานและแก้แผนที่ของสายนั้นได้ (0012)
 };
@@ -64,7 +64,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
     email: row.email,
     nickname: row.nickname,
     year: row.year,
-    personSlug: row.person_slug,
+    personId: row.person_id == null ? null : String(row.person_id),
     ...shown,
   };
 });

@@ -23,7 +23,7 @@ export async function getSessions(): Promise<{
   const { data, error } = await supabase
     .from("sessions")
     .select(
-      "id, title, topic, detail, starts_at, minutes, place, seats, host_slug, status, session_people(person_slug, attended)",
+      "id, title, topic, detail, starts_at, minutes, place, seats, host_id, status, session_people(person_id, attended)",
     )
     .gte("starts_at", since)
     .order("starts_at", { ascending: true });
@@ -42,11 +42,11 @@ export async function getSessions(): Promise<{
       minutes: r.minutes,
       place: r.place,
       seats: r.seats,
-      host: r.host_slug,
+      host: String(r.host_id),
       status: r.status === "cancelled" ? "cancelled" : "open",
       people: (
-        (r.session_people ?? []) as { person_slug: string; attended: boolean }[]
-      ).map((p) => ({ slug: p.person_slug, attended: p.attended })),
+        (r.session_people ?? []) as { person_id: number; attended: boolean }[]
+      ).map((p) => ({ slug: String(p.person_id), attended: p.attended })),
     })),
   };
 }

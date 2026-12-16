@@ -45,7 +45,7 @@ export default async function GuidePage({ params }: Props) {
     getNotes(`guide:${guide.id}`),
   ]);
   const committee = member?.role === "committee";
-  const canEdit = committee || guide.author === member?.personSlug;
+  const canEdit = committee || guide.author === member?.personId;
   const nick = (slug: string | null) =>
     slug ? members.find((m) => m.id === slug)?.nick : undefined;
   const titles = Object.fromEntries(projects.items.map((p) => [p.id, p.title]));

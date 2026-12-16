@@ -28,7 +28,7 @@ import type { SkillEvent } from "@/lib/skill-log";
 // ตั้งค่าเพิ่มได้ใน .env.local (เฉพาะในเครื่อง):
 //   HWLAB_DEV_ROLE=committee (ค่าเริ่มต้น) | member | lead     บทบาทของ "ฉัน" (lead = หัวหน้าสาย Embedded)
 //   HWLAB_DEV_EMPTY=1                                        แล็บที่ยังไม่มีใครกรอกอะไร ใช้ตรวจหน้าจอตอนไม่มีข้อมูล
-//   HWLAB_DEV_SLUG=<slug ของการ์ด>                             ให้ "ฉัน" เป็นการ์ดไหน ไม่ตั้ง = คนแรกเมื่อเรียงชื่อ
+//   HWLAB_DEV_SLUG=<ชื่อโปรไฟล์หรือเลข id ของการ์ด>               ให้ "ฉัน" เป็นการ์ดไหน ไม่ตั้ง = คนแรกเมื่อเรียงชื่อ
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
 const hash = (t: string) =>
@@ -41,10 +41,10 @@ export const sampleWorld = cache(async () => {
   const { people } = await getPublicData();
   // ในเครื่อง: การ์ดที่ตั้งไว้หรือคนแรก  Mockup บนเว็บจริง: การ์ดของคนที่ล็อกอินอยู่
   const member = skipAuth ? null : await getMember();
-  const me = skipAuth ? pickDevMe(people) : (member?.personSlug ?? null);
+  const me = skipAuth ? pickDevMe(people) : (member?.personId ?? null);
   const others = [...people]
     .sort((a, b) => a.nick.localeCompare(b.nick, "th"))
-    .map((p) => p.slug)
+    .map((p) => p.id)
     .filter((s) => s !== me);
   return { me, others, userId: member?.userId ?? "dev" };
 });
@@ -57,7 +57,7 @@ export async function addSampleProfile<T extends Person>(
   if (sampleEmpty || !(await sampleOn())) return people;
   const { me } = await sampleWorld();
   return people.map((p) =>
-    p.slug === me && !p.profile
+    p.id === me && !p.profile
       ? { ...p, profile: SAMPLE_PROFILE, certified: SAMPLE_CERTIFIED }
       : p,
   );
@@ -73,7 +73,7 @@ export async function sampleMember(): Promise<AuthMember> {
     email: "dev@kmitl.ac.th",
     nickname: "ทดสอบ",
     year: "3",
-    personSlug: me,
+    personId: me,
     role: role === "member" || role === "lead" ? "member" : "committee",
     leadTracks: role === "lead" ? [MOCKUP_LEAD_TRACK] : [],
   };
@@ -316,8 +316,8 @@ export async function sampleNotes(prefix: string): Promise<Note[]> {
   const { me, others, userId } = await sampleWorld();
   const [a = "x"] = others;
   const { people } = await getPublicData();
-  const nick = (slug: string | null) =>
-    people.find((p) => p.slug === slug)?.nick ?? "สมาชิก";
+  const nick = (id: string | null) =>
+    people.find((p) => p.id === id)?.nick ?? "สมาชิก";
   const n = (
     id: number,
     target: string,
@@ -331,7 +331,7 @@ export async function sampleNotes(prefix: string): Promise<Note[]> {
     parent_id: parent,
     body,
     author: slug === me ? userId : `sample-${slug}`,
-    author_slug: slug,
+    author_id: slug,
     author_nick: nick(slug),
     created_at: iso(Date.now() - minutesAgo * 60000),
   });
@@ -441,8 +441,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
       email: `${String(10000000 + i).replace(/^1/, "0")}@kmitl.ac.th`,
       nickname: p.nick,
       year: String(p.year),
-      role: p.slug === me || i === 3 ? "committee" : "member",
-      slug: p.slug,
+      role: p.id === me || i === 3 ? "committee" : "member",
+      slug: p.id,
       labs: p.labs,
       isPublic: i !== 5,
       leadTracks: i === 4 ? ["embedded", "iot"] : [],

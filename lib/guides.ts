@@ -13,13 +13,13 @@ type Row = {
   about: string | null;
   summary: string;
   body?: string;
-  author_slug: string | null;
-  updated_by: string | null;
+  author_id: number | null;
+  updated_by: number | null;
   created_at: string;
   updated_at: string;
 };
 const LIST =
-  "id, title, kind, audience, about, summary, author_slug, updated_by, created_at, updated_at";
+  "id, title, kind, audience, about, summary, author_id, updated_by, created_at, updated_at";
 
 const toGuide = (r: Row): Guide => ({
   id: r.id,
@@ -29,8 +29,8 @@ const toGuide = (r: Row): Guide => ({
   about: r.about,
   summary: r.summary,
   body: r.body ?? "",
-  author: r.author_slug,
-  updatedBy: r.updated_by,
+  author: r.author_id == null ? null : String(r.author_id),
+  updatedBy: r.updated_by == null ? null : String(r.updated_by),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });

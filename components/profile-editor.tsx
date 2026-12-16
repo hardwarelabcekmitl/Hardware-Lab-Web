@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  PROFILENAME_MAX,
+  PROFILENAME_RE,
+  typingProfilename,
+} from "@/lib/profilename";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { saveProfile } from "@/app/(app)/members/actions";
@@ -17,17 +22,21 @@ import { uploadImage } from "@/lib/upload";
 
 // หน้าต่างแก้โปรไฟล์แบบ CV ของตัวเอง
 // ส่วนบน (รูป หัวข้อ เกี่ยวกับ ถนัด ผลงาน ช่องทางติดต่อ) ทุกคนเห็นในหน้าสาธารณะ ส่วนล่าง (สาย ถามได้เรื่อง) เห็นเฉพาะคนในแล็บ
-// รูปอัปโหลดลง Supabase Storage ที่ people/<slug>/ ทันทีที่เลือก ถ้ากดยกเลิกจะลบรูปที่เพิ่งอัปโหลดทิ้ง
-type Draft = Profile & { track: string | null; consult: string };
+// รูปอัปโหลดลง Supabase Storage ที่ people/<id>/ ทันทีที่เลือก ถ้ากดยกเลิกจะลบรูปที่เพิ่งอัปโหลดทิ้ง
+type Draft = Profile & {
+  track: string | null;
+  consult: string;
+  profilename: string; // ชื่อในลิงก์หน้าสาธารณะ /profile/<ชื่อ>
+};
 const EMPTY_WORK: ProfileWork = { title: "", detail: "", url: "", year: "" };
 
 export function ProfileEditor({
-  slug,
+  personId,
   initial,
   fallbackPhoto,
   onClose,
 }: {
-  slug: string;
+  personId: string;
   initial: Draft;
   fallbackPhoto?: string;
   onClose: () => void;
@@ -87,7 +96,7 @@ export function ProfileEditor({
     setUploading(true);
     try {
       // รูปโปรไฟล์ไม่ต้องใหญ่ ด้านยาว 1200 px พอสำหรับการ์ดและหน้าโปรไฟล์
-      const url = await uploadImage(f, `people/${slug}`, 1200);
+      const url = await uploadImage(f, `people/${personId}`, 1200);
       fresh.current.push(url);
       set("photo", url);
     } catch (e) {
@@ -199,6 +208,25 @@ export function ProfileEditor({
               onChange={(e) => pickPhoto(e.target.files?.[0])}
             />
           </div>
+
+          <label className="form__row">
+            <span className="form__label">ชื่อโปรไฟล์</span>
+            <input
+              className="input"
+              value={d.profilename}
+              maxLength={PROFILENAME_MAX}
+              required
+              pattern={PROFILENAME_RE.source}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-describedby="pe-name-help"
+              onChange={(e) => set("profilename", typingProfilename(e.target.value))}
+            />
+            <span className="field__help" id="pe-name-help">
+              ลิงก์หน้าโปรไฟล์ /profile/{d.profilename || "..."} ใช้ a ถึง z ตัวเลข และ -
+            </span>
+          </label>
 
           <label className="form__row">
             <span className="form__label">หัวข้อสั้น ๆ</span>

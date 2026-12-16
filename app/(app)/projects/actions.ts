@@ -87,13 +87,13 @@ export async function createProject(input: ProjectInput): Promise<Result> {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const parsed = toRow(input);
   if ("error" in parsed) return { error: parsed.error };
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("projects")
-    .insert({ ...parsed.row, lead_slug: member.personSlug })
+    .insert({ ...parsed.row, lead_id: Number(member.personId) })
     .select("id")
     .single();
   if (error) return fail("เสนองานไม่สำเร็จ", error);
@@ -115,7 +115,7 @@ export async function updateProject(
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("projects")
-    .update(lead ? { ...parsed.row, lead_slug: lead } : parsed.row)
+    .update(lead ? { ...parsed.row, lead_id: Number(lead) } : parsed.row)
     .eq("id", id)
     .select("id");
   if (error) return fail("บันทึกไม่สำเร็จ", error);
@@ -170,11 +170,11 @@ export async function setProjectMember(
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("project_people").upsert({
     project_id: id,
-    person_slug: opts.slug ?? member.personSlug,
+    person_id: Number(opts.slug ?? member.personId),
     role: String(opts.role ?? "")
       .trim()
       .slice(0, L.role),
@@ -191,13 +191,13 @@ export async function removeProjectMember(
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "ต้องเข้าสู่ระบบก่อน" };
+  if (!member?.personId) return { error: "ต้องเข้าสู่ระบบก่อน" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase
     .from("project_people")
     .delete()
     .eq("project_id", id)
-    .eq("person_slug", slug ?? member.personSlug);
+    .eq("person_id", Number(slug ?? member.personId));
   if (error) return fail("นำออกจากทีมไม่สำเร็จ", error);
   refresh(id);
   return { id };

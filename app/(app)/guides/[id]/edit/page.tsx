@@ -20,7 +20,7 @@ export default async function EditGuidePage({
     getProjects(),
   ]);
   const committee = member?.role === "committee";
-  if (!guide || !(committee || guide.author === member?.personSlug)) {
+  if (!guide || !(committee || guide.author === member?.personId)) {
     return (
       <section className="card stack--full">
         <div className="empty">

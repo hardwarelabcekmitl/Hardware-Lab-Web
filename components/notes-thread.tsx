@@ -205,8 +205,8 @@ export function NotesThread({
 
   const posts = shown.filter((n) => n.parent_id === null);
   const replies = (id: number) => shown.filter((n) => n.parent_id === id);
-  const imageOf = (slug: string | null) =>
-    slug ? members.find((m) => m.id === slug)?.image : undefined;
+  const imageOf = (id: string | null) =>
+    id ? members.find((m) => m.id === id)?.image : undefined;
 
   // เปิดมาแล้วเลื่อนไปข้อความล่าสุด เหมือนห้องแชต
   useEffect(() => {
@@ -224,7 +224,7 @@ export function NotesThread({
           parent_id: parentId,
           body,
           author: viewer.userId,
-          author_slug: meId,
+          author_id: meId,
           author_nick: me?.nick ?? "ฉัน",
           created_at: new Date().toISOString(),
         });
@@ -256,8 +256,8 @@ export function NotesThread({
     });
 
   const who = (n: Note) =>
-    n.author_slug ? (
-      <Link href={`/members/${n.author_slug}`} className="msg__who">
+    n.author_id ? (
+      <Link href={`/members/${n.author_id}`} className="msg__who">
         {n.author_nick || "สมาชิก"}
       </Link>
     ) : (
@@ -332,7 +332,7 @@ export function NotesThread({
                 <Avatar
                   member={{
                     nick: n.author_nick || "?",
-                    image: imageOf(n.author_slug),
+                    image: imageOf(n.author_id),
                   }}
                 />
               )}
@@ -375,7 +375,7 @@ export function NotesThread({
                             <Avatar
                               member={{
                                 nick: r.author_nick || "?",
-                                image: imageOf(r.author_slug),
+                                image: imageOf(r.author_id),
                               }}
                             />
                             <div className="msg__main">

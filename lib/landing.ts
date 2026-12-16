@@ -36,7 +36,9 @@ export type Work = {
 export type Year = 1 | 2 | 3 | 4 | "grad"; // grad = ป.โท
 export type Lab = "hardware" | "smc"; // smc = Smart City Research Center KMITL (ชื่อเดิม SML)
 export type Person = {
-  slug: string; // ใช้เป็นทางของหน้าโปรไฟล์ /profile/<slug>
+  id: string; // people.id เป็นข้อความ คีย์ที่ไม่เปลี่ยน ใช้ในลิงก์ /members/<id> (ข้อมูลสำรองในไฟล์นี้ใช้ slug แทน)
+  slug: string; // ชื่อโปรไฟล์ (people.profilename) ใช้เป็นทางของหน้าโปรไฟล์ /profile/<slug> สมาชิกเปลี่ยนเองได้
+  legacySlug?: string; // slug เดิมก่อนเปลี่ยนเป็นชื่อโปรไฟล์ ลิงก์เก่า /profile/<slug เดิม> ส่งต่อมาที่ชื่อปัจจุบัน
   nick: string;
   year: Year;
   labs: Lab[];
@@ -130,6 +132,7 @@ const p = (
 ): Person => {
   const id = `${year === "grad" ? "grad" : `y${year}`}-${slug}`;
   return {
+    id,
     slug: id,
     nick,
     year,

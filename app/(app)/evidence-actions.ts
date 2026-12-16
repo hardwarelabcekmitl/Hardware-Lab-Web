@@ -63,7 +63,7 @@ export async function submitEvidence(input: {
   const blocked = await mockupBlock();
   if (blocked) return blocked;
   const member = await getMember();
-  if (!member?.personSlug) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
+  if (!member?.personId) return { error: "บัญชีนี้ยังไม่มีโปรไฟล์ ติดต่อกรรมการแล็บ" };
   if (!validTarget(await getCatalog(), String(input.target)))
     return { error: "ไม่พบเรื่องที่จะส่งผลงาน" };
   const level = input.level === 3 ? 3 : 2;
@@ -71,7 +71,7 @@ export async function submitEvidence(input: {
     .trim()
     .slice(0, 600);
   const row: Record<string, unknown> = {
-    person_slug: member.personSlug,
+    person_id: Number(member.personId),
     target: input.target,
     level,
     note,
@@ -94,7 +94,7 @@ export async function submitEvidence(input: {
     } else row.url = null;
     // รูปต้องอยู่ในที่เก็บของแล็บ และอยู่ในโฟลเดอร์ของคนส่งเอง
     const photos = Array.isArray(input.photos) ? input.photos : [];
-    const own = `/people/${member.personSlug}/`;
+    const own = `/people/${member.personId}/`;
     if (
       photos.length > MAX_EVIDENCE_PHOTOS ||
       photos.some(
@@ -135,11 +135,11 @@ export async function certifyInPerson(input: {
   if (!validTarget(await getCatalog(), target))
     return { error: "ไม่พบเรื่องที่จะรับรอง" };
   if (!input.person) return { error: "เลือกสมาชิก" };
-  if (input.person === member?.personSlug)
+  if (input.person === member?.personId)
     return { error: "รับรองตัวเองไม่ได้ ต้องให้คนอื่นตรวจ" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("certify_in_person", {
-    p_person: String(input.person),
+    p_person: Number(input.person),
     p_target: target,
     p_level: input.level === 3 ? 3 : 2,
     p_note: String(input.note ?? "")

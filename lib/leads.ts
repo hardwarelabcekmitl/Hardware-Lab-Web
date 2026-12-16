@@ -12,7 +12,7 @@ export async function getTrackLeads(): Promise<Record<string, string[]>> {
   const { data, error } = await supabase.rpc("track_leads");
   if (error) return {};
   const out: Record<string, string[]> = {};
-  for (const r of (data ?? []) as { track: string; person_slug: string }[])
-    (out[r.track] ??= []).push(r.person_slug);
+  for (const r of (data ?? []) as { track: string; person_id: number }[])
+    (out[r.track] ??= []).push(String(r.person_id));
   return out;
 }

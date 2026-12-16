@@ -9,7 +9,7 @@ import { sampleEvidence } from "@/lib/dev-sample";
 // กฎของตาราง (0010) เป็นตัวกรอง: เจ้าของเห็นของตัวเอง กรรมการเห็นทุกอัน คนอื่นเห็นเฉพาะที่ผ่าน
 type Row = {
   id: number;
-  person_slug: string;
+  person_id: number;
   target: string;
   level: number;
   url: string | null;
@@ -19,14 +19,14 @@ type Row = {
   note: string;
   status: string;
   review_note: string;
-  reviewer_slug: string | null;
+  reviewer_id: number | null;
   created_at: string;
   reviewed_at: string | null;
 };
 
 const toEvidence = (r: Row): Evidence => ({
   id: r.id,
-  person: r.person_slug,
+  person: String(r.person_id),
   target: r.target,
   level: r.level === 3 ? 3 : 2,
   kind: r.kind === "inperson" ? "inperson" : "work",
@@ -39,7 +39,7 @@ const toEvidence = (r: Row): Evidence => ({
   status:
     r.status === "approved" || r.status === "rejected" ? r.status : "pending",
   reviewNote: r.review_note,
-  reviewer: r.reviewer_slug,
+  reviewer: r.reviewer_id == null ? null : String(r.reviewer_id),
   createdAt: r.created_at,
   reviewedAt: r.reviewed_at,
 });
@@ -57,7 +57,7 @@ export async function getEvidence(
     .select("*")
     .order("created_at", { ascending: false });
   if (opts.prefix) q = q.like("target", `${opts.prefix}%`);
-  if (opts.person) q = q.eq("person_slug", opts.person);
+  if (opts.person) q = q.eq("person_id", opts.person);
   if (opts.status) q = q.eq("status", opts.status);
   const { data, error } = await q;
   if (error) {

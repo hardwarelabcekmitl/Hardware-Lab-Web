@@ -63,7 +63,7 @@ export default async function HomePage() {
   const BASICS = basicsOf(skills);
   const committee = member?.role === "committee";
   const profile = (await addSampleProfile([...people, ...hidden])).find(
-    (p) => p.slug === meId,
+    (p) => p.id === meId,
   )?.profile;
   const inbox = await getInbox({
     meId,

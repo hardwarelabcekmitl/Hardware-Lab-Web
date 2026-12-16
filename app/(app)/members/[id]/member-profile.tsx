@@ -280,7 +280,7 @@ export function MemberProfile({
           <CardHead title="โปรไฟล์" id="cv-title">
             <span className="cv-head-acts">
               {isPublic ? (
-                <Link className="more-link" href={`/profile/${member.id}`}>
+                <Link className="more-link" href={`/profile/${member.slug}`}>
                   <Icon name="globe" className="icon--sm" />
                   ดูหน้าสาธารณะ
                 </Link>
@@ -443,11 +443,12 @@ export function MemberProfile({
 
       {editingProfile ? (
         <ProfileEditor
-          slug={member.id}
+          personId={member.id}
           initial={{
             ...profile,
             track: member.track,
             consult: member.consult,
+            profilename: member.slug,
           }}
           fallbackPhoto={cardPhoto}
           onClose={() => setEditingProfile(false)}

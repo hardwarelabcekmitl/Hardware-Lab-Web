@@ -98,11 +98,11 @@ export async function getSkillHistory(person: string): Promise<SkillHistory[]> {
   if (await sampleOn()) return sampleSkillHistory(person);
   if (!hasSupabase) return [];
   const supabase = await createSupabaseServer();
-  // select("*") เพราะช่อง note และ by_slug มาใน 0013
+  // select("*") เพราะช่อง note และ by_id มาใน 0013
   const { data, error } = await supabase
     .from("skill_log")
     .select("*")
-    .eq("person_slug", person)
+    .eq("person_id", person)
     .neq("source", "start")
     .order("created_at", { ascending: false })
     .limit(12);
@@ -113,7 +113,7 @@ export async function getSkillHistory(person: string): Promise<SkillHistory[]> {
     prev: r.prev,
     source: r.source,
     note: r.note ?? "",
-    by: r.by_slug ?? null,
+    by: r.by_id == null ? null : String(r.by_id),
     at: r.created_at,
   }));
 }

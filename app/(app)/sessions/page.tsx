@@ -25,7 +25,7 @@ export default async function SessionsPage() {
       now={now}
       ready={ready}
       committee={member?.role === "committee"}
-      canOpen={Boolean(member?.personSlug) || member?.role === "committee"}
+      canOpen={Boolean(member?.personId) || member?.role === "committee"}
       dbError={
         error
           ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0009_profiles_sessions.sql ใน Supabase ก่อน"
