@@ -46,6 +46,7 @@
 | กรรมการจัดการระดับของสมาชิกที่หน้าโปรไฟล์: รับรองหลังตรวจ หรือปรับระดับพร้อมเหตุผล (ระดับที่ปรับเป็นเพดานจนกว่าผลงานจะผ่าน) มีประวัติว่าใครแก้ | ทำแล้ว ยังไม่เคยลองบนฐานข้อมูลจริง |
 | หน้าของแต่ละทักษะ `/skills/<รหัส>`: เกณฑ์แยกระดับ (ทำได้เอง สอนได้) ระดับของฉัน สมาชิกที่ทำได้ คู่มือ รอบสอน ห้องคุย และบันทึกของสมาชิกต่อทักษะ | ทำแล้ว บันทึกของสมาชิกยังไม่เคยลองบนฐานข้อมูลจริง |
 | แถวและช่องบนการ์ดมีเส้นขอบ (ดูหัวข้อดีไซน์) | ทำแล้ว |
+| คลังบอร์ดเกม: หน้าสาธารณะ `/games` และ `/games/<id>` (ไม่ต้องเข้าสู่ระบบ กรองตามจำนวนผู้เล่น เวลา แนวเกม) หน้าจัดการ `/manage/games` พร้อม QR สำหรับพิมพ์ (ตาราง `board_games`, สิทธิ์ `games.manage` ใน 0025) | เขียน 19 ธ.ค. 2569 รัน 0025 แล้ว (ตรวจ 19 ธ.ค. 2569 ตารางว่าง คนนอกอ่านได้) **ยังไม่มีข้อมูลจริง** ตรวจหน้าจอด้วยเกมสมมติที่ 320, 390 และจอคอมแล้ว ยังไม่เคยบันทึกหรืออัปโหลดรูปบนฐานข้อมูลจริง |
 
 ของที่อยู่นอกโค้ด
 - GitHub: `hardwarelabcekmitl/Hardware-Lab-Web` (private) push ขึ้น `main` แล้ว Vercel deploy เอง
@@ -148,6 +149,7 @@ app/
   layout.tsx              html, ฟอนต์ Prompt, โหลด tokens.css และ app.css
   page.tsx                หน้าแล็บสำหรับคนนอก ( / ) พื้นเข้ม
   activities/[slug]/      หน้ารายละเอียดโพสต์ (กิจกรรม ผลงาน รางวัล)
+  games/, games/[id]/      คลังบอร์ดเกมสาธารณะ และหน้าของแต่ละเกม (ตัวกรองอยู่ที่ games/games-client.tsx)
   profile/[slug]/         โปรไฟล์สาธารณะของสมาชิก (ทางเดิม /people/ ส่งต่อมาที่นี่ด้วย redirects ใน next.config.ts)
   privacy/                นโยบายความเป็นส่วนตัว
   login/                  หน้าเข้าสู่ระบบ และปุ่มล็อกอิน Google
@@ -309,6 +311,16 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - `0014_security_fixes.sql` รันแล้ว (ตรวจ 15 ธ.ค. 2569)
 - การเข้าสู่ระบบด้วยอีเมลและรหัสผ่านใน Supabase ปิดแล้ว (15 ธ.ค. 2569) เหลือ Google อย่างเดียว ห้ามเปิดกลับ เพราะสิทธิ์กรรมการผูกกับอีเมล ถ้าเปิดแล้วมีคนปิดการยืนยันอีเมล คนนอกจะสมัครด้วยอีเมลของกรรมการแล้วได้สิทธิ์ทันที
 
+### คลังบอร์ดเกม `/games` (เขียน 19 ธ.ค. 2569)
+
+- Pentor ต้องการหน้าที่คนสแกน QR ที่แล็บแล้วเห็นว่ามีเกมอะไร เล่นกี่คน แนวไหน รุ่นนี้เป็นแค็ตตาล็อกอย่างเดียว **ยังไม่มีการยืม** (Pentor เลือกทำส่วนดูก่อน) กติกายืมเกมยังไม่ได้ตัดสิน: ใครยืมได้ ยืมออกนอกห้องได้ไหม ต้องมีคนอนุมัติหรือไม่
+- หน้านี้ไม่มีลิงก์จากหน้าแล็บ ( / ) และไม่อยู่ใน `pubNav` โดยตั้งใจ เพราะหน้าแล็บมีไว้ให้คนนอกและลูกค้าดูงานของแล็บ ทางเข้าคือ QR และลิงก์ในหน้าจัดการ ถ้าจะเพิ่มลิงก์ ให้ถาม Pentor ก่อน
+- คนนอกอ่านได้เฉพาะเกมที่ `is_public` กฎของตารางแยกเป็นสองข้อ (anon กับ authenticated) เพราะ anon เรียก `has_perm()` ไม่ได้ (บทเรียนเดียวกับ 0024) ตารางไม่มีข้อมูลของบุคคล
+- ตัวกรองทำในเบราว์เซอร์ (`matchGame` ใน `lib/game-format.ts`) แนวเกมเป็นข้อความอิสระ ฟอร์มจึงแสดงแนวที่เกมอื่นใช้อยู่ให้กดเลือก กันสะกดไม่ตรงกัน
+- รูปกล่องเก็บที่ `media/games/` ย่อด้านยาว 1200 px ต้องเป็นรูปที่แล็บถ่ายเอง เพราะหน้านี้เปิดสาธารณะ
+- QR ในหน้าจัดการสร้างจากที่อยู่เว็บที่เปิดอยู่ (หัว `x-forwarded-host`) ด้วยไลบรารี `qrcode` ไฟล์ที่ดาวน์โหลดเป็น SVG ดำบนขาว ถ้าเว็บเปลี่ยนโดเมนต้องพิมพ์ใหม่ หน้าของแต่ละเกม `/games/<id>` ใช้เป็นปลายทางของ QR บนกล่องได้ แต่ยังไม่มีปุ่มสร้าง QR รายเกม
+- โหมดตัวอย่างในเครื่อง (`HWLAB_SKIP_AUTH=1`) หน้า `/games` ใช้เกมสมมติจาก `sampleGames` ส่วนบนเว็บจริงหน้าสาธารณะไม่มีข้อมูลสมมติ
+
 ### กฎการ commit ของ repo นี้
 
 - repo หลักคือ https://github.com/hwlab-smartcity/Hardware-Lab-Web (private ของ Organization, Pentor ย้ายมา 15 ธ.ค. 2569) ทุกคนทำงานและ push ที่นี่ ในเครื่องเป็น remote ชื่อ `smartcity`
@@ -321,3 +333,13 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - push ขึ้น `main` แล้ว Vercel deploy เอง เว็บจริงคือ https://hardware-lab-web.vercel.app
 
 ประวัติการตั้งค่า Vercel, Supabase และ Google ทีละขั้นอยู่ใน `docs/go-live.md`
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

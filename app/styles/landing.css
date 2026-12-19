@@ -730,6 +730,99 @@ a.fame:focus-visible {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
 }
+/* ── Board games (/games): filter pills, a grid of box photos, and one game's page ── */
+.pub-filter {
+  display: grid;
+  gap: var(--space-md);
+}
+.pub-filter__group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.pub-filter__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-on-night-2);
+}
+.pub-jump__btn[aria-pressed="true"] {
+  background: var(--color-on-night);
+  border-color: var(--color-on-night);
+  color: var(--color-night);
+}
+.pub-filter__q {
+  max-width: 24rem;
+}
+.pub-filter__count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  color: var(--color-on-night-2);
+  font-variant-numeric: tabular-nums;
+}
+.pub-filter__clear {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-night);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.pub-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-md);
+}
+.pub-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+.pub-game__info {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.pub-game__info h1 {
+  overflow-wrap: anywhere;
+}
+.pub-game__info .pub-meta {
+  margin: 0;
+}
+.pub-game__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-sm) var(--space-lg);
+  width: 100%;
+  margin: 0;
+}
+.pub-game__facts dt {
+  font-size: var(--text-sm);
+  color: var(--color-on-night-2);
+}
+.pub-game__facts dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+.pub-game__sum {
+  max-width: 60ch;
+  line-height: var(--leading-body);
+  color: var(--color-on-night-2);
+}
+@media (min-width: 48rem) {
+  .pub-game {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+}
+
 /* Event description written with the small markdown set (components/rich-text.tsx), on the night canvas */
 .pub .prose {
   max-width: 65ch;

@@ -9,6 +9,7 @@ export const PERMS = {
   "tab.manage": "เข้าหน้าจัดการแล็บ",
   "events.manage": "จัดการอีเวนต์และใบสมัคร",
   "posts.manage": "จัดการโพสต์ ผลงาน รางวัล",
+  "games.manage": "จัดการคลังบอร์ดเกม",
   "members.manage": "รับและแก้สมาชิก",
   "reviews.all": "ตรวจผลงานทุกสาย",
   "catalog.edit": "แก้รายการทักษะ รายปี และแผนที่",
@@ -19,9 +20,11 @@ export const PERMS = {
 // คำอธิบายเพิ่มในหน้าต่างแก้ role บอกสิ่งที่ต้องระวัง
 export const PERM_NOTE: Partial<Record<keyof typeof PERMS, string>> = {
   "tab.manage": "เห็นไอคอนจัดการแล็บในเมนู งานในหน้านั้นต้องมีสิทธิ์ของงานนั้นด้วย",
-  "members.manage": "เห็นรหัสนักศึกษาและอีเมลของทุกคน ตั้งหรือแก้กรรมการไม่ได้ ตั้งหัวหน้าสายไม่ได้",
+  "members.manage":
+    "เห็นรหัสนักศึกษาและอีเมลของทุกคน ตั้งหรือแก้กรรมการไม่ได้ ตั้งหัวหน้าสายไม่ได้",
   "grades.view": "เห็นเกรดของสมาชิกทุกคน",
-  export: "ข้อมูลในไฟล์มีเฉพาะส่วนที่ผู้ดาวน์โหลดมีสิทธิ์อ่าน เช่น รหัสนักศึกษาต้องมีสิทธิ์รับและแก้สมาชิกด้วย",
+  export:
+    "ข้อมูลในไฟล์มีเฉพาะส่วนที่ผู้ดาวน์โหลดมีสิทธิ์อ่าน เช่น รหัสนักศึกษาต้องมีสิทธิ์รับและแก้สมาชิกด้วย",
 };
 
 export type Perm = keyof typeof PERMS;
@@ -34,5 +37,7 @@ export const can = (perms: readonly string[] | undefined, perm: Perm) =>
 // ค่าจากฐานข้อมูลตรวจอีกครั้ง เก็บเฉพาะสิทธิ์ที่รู้จัก
 export const cleanPerms = (v: unknown): string[] =>
   Array.isArray(v)
-    ? v.filter((p): p is string => p === ALL || (typeof p === "string" && p in PERMS))
+    ? v.filter(
+        (p): p is string => p === ALL || (typeof p === "string" && p in PERMS),
+      )
     : [];

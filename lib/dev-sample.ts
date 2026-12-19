@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { Game } from "@/lib/game-format";
 import type { Member as AuthMember } from "@/lib/auth";
 import type { Grade } from "@/lib/courses";
 import type { Level, Member, Skill } from "@/lib/data";
@@ -82,7 +83,10 @@ export async function sampleMember(): Promise<AuthMember> {
         ? []
         : role === "manage"
           ? // HWLAB_DEV_PERMS=events.manage,posts.manage เพิ่มสิทธิ์ให้มุมนี้ ใช้ลองว่าแต่ละสิทธิ์เห็นอะไร
-            ["tab.manage", ...(process.env.HWLAB_DEV_PERMS ?? "").split(",").filter(Boolean)]
+            [
+              "tab.manage",
+              ...(process.env.HWLAB_DEV_PERMS ?? "").split(",").filter(Boolean),
+            ]
           : ["all"],
   };
 }
@@ -450,7 +454,12 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
       nickname: p.nick,
       year: String(p.year),
       committee: p.id === me || i === 3,
-      roles: p.id === me || i === 3 ? ["กรรมการ"] : i < 2 ? ["ตัวอย่าง: ผู้ช่วยกรรมการ"] : [],
+      roles:
+        p.id === me || i === 3
+          ? ["กรรมการ"]
+          : i < 2
+            ? ["ตัวอย่าง: ผู้ช่วยกรรมการ"]
+            : [],
       slug: p.id,
       labs: p.labs,
       isPublic: i !== 5,
@@ -814,10 +823,35 @@ export function sampleOpenEvents(): (OpenEvent & { responses: number })[] {
       gallery: [],
       links: [],
       fields: [
-        { id: "fname01", type: "short", label: "ชื่อเล่น", column: "ชื่อเล่น", required: true },
-        { id: "fyear01", type: "choice", label: "ชั้นปี", column: "ชั้นปี", required: true, options: ["ปี 1", "ปี 2", "ปี 3", "ปี 4"] },
-        { id: "fwhy001", type: "long", label: "เหตุผลที่สมัคร", column: "เหตุผล", required: false },
-        { id: "fwork01", type: "file", label: "ผลงาน (ไม่บังคับ)", column: "ไฟล์ผลงาน", required: false },
+        {
+          id: "fname01",
+          type: "short",
+          label: "ชื่อเล่น",
+          column: "ชื่อเล่น",
+          required: true,
+        },
+        {
+          id: "fyear01",
+          type: "choice",
+          label: "ชั้นปี",
+          column: "ชั้นปี",
+          required: true,
+          options: ["ปี 1", "ปี 2", "ปี 3", "ปี 4"],
+        },
+        {
+          id: "fwhy001",
+          type: "long",
+          label: "เหตุผลที่สมัคร",
+          column: "เหตุผล",
+          required: false,
+        },
+        {
+          id: "fwork01",
+          type: "file",
+          label: "ผลงาน (ไม่บังคับ)",
+          column: "ไฟล์ผลงาน",
+          required: false,
+        },
       ],
       closesAt: iso(now + 14 * DAY),
       accepting: true,
@@ -892,4 +926,55 @@ export async function sampleRoles(): Promise<Role[]> {
       members: [],
     },
   ];
+}
+
+// บอร์ดเกมสมมติของหน้าจัดการบอร์ดเกม (/manage/games) ชื่อเป็นคำอธิบายแนวเกม ไม่ใช่เกมที่แล็บมีจริง
+export function sampleGames(): Game[] {
+  if (sampleEmpty) return [];
+  const rows: [
+    string,
+    number,
+    number,
+    number,
+    string[],
+    Game["level"],
+    string,
+  ][] = [
+    ["เกมปาร์ตี้ทายคำ (ตัวอย่าง)", 4, 10, 20, ["ปาร์ตี้", "ทายคำ"], "easy", "ไทย"],
+    ["เกมวางแผนสร้างเมือง (ตัวอย่าง)", 2, 4, 60, ["วางแผน"], "medium", "อังกฤษ"],
+    [
+      "เกมร่วมมือกันหนีออกจากห้อง (ตัวอย่าง)",
+      1,
+      5,
+      45,
+      ["ร่วมมือ", "ไขปริศนา"],
+      "medium",
+      "ไม่ต้องอ่าน",
+    ],
+    ["เกมไพ่สองคน (ตัวอย่าง)", 2, 2, 15, ["ไพ่"], "easy", "ไม่ต้องอ่าน"],
+    [
+      "เกมจัดการทรัพยากร (ตัวอย่าง)",
+      3,
+      5,
+      120,
+      ["วางแผน", "เศรษฐกิจ"],
+      "hard",
+      "อังกฤษ",
+    ],
+  ];
+  return rows.map(
+    ([name, playersMin, playersMax, minutes, tags, level, language], i) => ({
+      id: i + 1,
+      name,
+      playersMin,
+      playersMax,
+      minutes,
+      tags,
+      level,
+      language,
+      copies: i === 0 ? 2 : 1,
+      summary: "ข้อความตัวอย่าง: สรุปสั้น ๆ ว่าเกมนี้เล่นอย่างไร และเหมาะกับวงแบบไหน",
+      isPublic: i !== 4,
+    }),
+  );
 }

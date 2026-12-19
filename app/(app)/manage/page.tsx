@@ -44,6 +44,7 @@ export default async function AdminPage() {
       "reviews.all",
       "posts.manage",
       "events.manage",
+      "games.manage",
       "catalog.edit",
       "export",
     ] as Perm[]
@@ -183,10 +184,7 @@ export default async function AdminPage() {
                   จัดการรายชื่อ
                 </Link>
               </CardHead>
-              <p>
-                รับสมาชิกใหม่ แก้ชั้นปี ซ่อนการ์ดจากหน้าสาธารณะ
-                และนำสมาชิกออก
-              </p>
+              <p>รับสมาชิกใหม่ แก้ชั้นปี ซ่อนการ์ดจากหน้าสาธารณะ และนำสมาชิกออก</p>
             </section>
           ) : null}
           {committee ? (
@@ -196,9 +194,7 @@ export default async function AdminPage() {
                   จัดการ role
                 </Link>
               </CardHead>
-              <p>
-                แต่งตั้งหรือถอดกรรมการ สร้าง role อื่น และเลือกสิทธิ์ให้สมาชิก
-              </p>
+              <p>แต่งตั้งหรือถอดกรรมการ สร้าง role อื่น และเลือกสิทธิ์ให้สมาชิก</p>
             </section>
           ) : null}
           {has("reviews.all") ? (
@@ -239,6 +235,19 @@ export default async function AdminPage() {
               <p>
                 สร้างอีเวนต์ที่เปิดรับสมัคร เช่น รับสมาชิกใหม่ หรือค่าย พร้อมฟอร์มสมัคร
                 และดาวน์โหลดใบสมัครเป็นไฟล์ Excel
+              </p>
+            </section>
+          ) : null}
+          {has("games.manage") ? (
+            <section className="card">
+              <CardHead title="คลังบอร์ดเกม">
+                <Link className="btn" href="/manage/games">
+                  จัดการบอร์ดเกม
+                </Link>
+              </CardHead>
+              <p>
+                เพิ่มและแก้บอร์ดเกมของแล็บ พร้อมรูปกล่อง จำนวนผู้เล่น และเวลาเล่น
+                หน้าบอร์ดเกมเปิดดูได้โดยไม่ต้องเข้าสู่ระบบ และมี QR ให้พิมพ์
               </p>
             </section>
           ) : null}
