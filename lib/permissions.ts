@@ -10,6 +10,7 @@ export const PERMS = {
   "events.manage": "จัดการอีเวนต์และใบสมัคร",
   "posts.manage": "จัดการโพสต์ ผลงาน รางวัล",
   "games.manage": "จัดการคลังบอร์ดเกม",
+  "inventory.manage": "จัดการทะเบียนอุปกรณ์และผังห้อง 503",
   "members.manage": "รับและแก้สมาชิก",
   "reviews.all": "ตรวจผลงานทุกสาย",
   "catalog.edit": "แก้รายการทักษะ รายปี และแผนที่",

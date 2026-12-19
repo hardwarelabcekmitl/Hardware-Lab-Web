@@ -53,5 +53,6 @@ export const config = {
     "/guides/:path*",
     "/skills/:path*",
     "/features/:path*",
+    "/inventory/:path*",
   ],
 };

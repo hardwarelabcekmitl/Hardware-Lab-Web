@@ -293,21 +293,34 @@ function SkillsEditor({
 }) {
   const [saved, setSaved] = useState(initial);
   const [list, setList] = useState<SkillDraft[]>(() => initial.map(toDraft));
+  // แถวย่อไว้ทั้งหมด เปิดแก้ทีละข้อ ค้นหาได้ รายการจึงสั้นพอจะกวาดตาดูทั้งชุด
+  const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState("");
   const value = list.map(fromDraft);
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
   const removed = saved.filter((s) => !list.some((x) => x.id === s.id));
   const patch = (i: number, p: Partial<SkillDraft>) =>
     setList((l) => l.map((x, k) => (k === i ? { ...x, ...p } : x)));
-  const add = (group: Skill["group"]) =>
-    setList((l) => [
-      ...l,
-      {
-        id: makeId("skill", new Set(l.map((x) => x.id))),
-        name: "",
-        group,
-        coursesText: "",
-      },
-    ]);
+  const add = (group: Skill["group"]) => {
+    const id = makeId("skill", new Set(list.map((x) => x.id)));
+    setList((l) => [...l, { id, name: "", group, coursesText: "" }]);
+    setQ("");
+    setOpen(id);
+  };
+  const shown = (d: SkillDraft) => {
+    const text = q.trim().toLowerCase();
+    return (
+      !text ||
+      d.id === open ||
+      [d.name, d.verify ?? "", d.teach ?? ""].some((x) =>
+        x.toLowerCase().includes(text),
+      )
+    );
+  };
+  // ข้อที่ต่างจากที่บันทึกไว้ (รวมข้อที่เพิ่มใหม่)
+  const changed = (d: SkillDraft) =>
+    JSON.stringify(fromDraft(d)) !==
+    JSON.stringify(saved.find((x) => x.id === d.id));
   const unnamed = list.some((s) => !s.name.trim());
   // เลื่อนขึ้นลงภายในกลุ่มเดียวกัน (สองกลุ่มอยู่ในรายการเดียว จึงต้องหาตัวถัดไปที่อยู่กลุ่มเดียวกัน)
   const neighbour = (i: number, by: number) => {
@@ -333,35 +346,31 @@ function SkillsEditor({
       <ul className="ce-list">
         {list.map((s, i) =>
           s.group === group ? (
-            <li key={s.id} className="ce-row">
-              <div className="ce-row__top">
-                <input
-                  className="input"
-                  value={s.name}
-                  maxLength={LIMITS.name}
-                  placeholder="ชื่อทักษะ"
-                  aria-label="ชื่อทักษะ"
-                  onChange={(e) => patch(i, { name: e.target.value })}
-                />
-                <label className="pick ce-row__group">
-                  <span className="visually-hidden">
-                    กลุ่มของ {s.name || "ทักษะนี้"}
+            <li
+              key={s.id}
+              className={open === s.id ? "ce-row is-open" : "ce-row"}
+              hidden={!shown(s)}
+            >
+              <div className="ce-row__head">
+                <button
+                  type="button"
+                  className="ce-row__toggle"
+                  aria-expanded={open === s.id}
+                  onClick={() => setOpen(open === s.id ? null : s.id)}
+                >
+                  <span className="ce-row__title">
+                    {s.name || "ยังไม่ได้ตั้งชื่อ"}
+                    {changed(s) ? (
+                      <span className="chip chip--teach">แก้แล้ว</span>
+                    ) : null}
                   </span>
-                  <select
-                    className="select"
-                    value={s.group}
-                    onChange={(e) =>
-                      patch(i, {
-                        group:
-                          e.target.value === "special" ? "special" : "basic",
-                      })
-                    }
-                  >
-                    <option value="basic">พื้นฐาน</option>
-                    <option value="special">เฉพาะทาง</option>
-                  </select>
-                  <Icon name="chevron" />
-                </label>
+                  <span className="ce-row__meta">
+                    {s.verify || "ยังไม่มีเกณฑ์ของระดับทำได้เอง"}
+                  </span>
+                </button>
+                <span className="ce-row__state">
+                  {open === s.id ? "กำลังแก้" : ""}
+                </span>
                 <RowTools
                   label={s.name || "ทักษะนี้"}
                   first={neighbour(i, -1) < 0}
@@ -371,32 +380,87 @@ function SkillsEditor({
                   onDelete={() => setList((l) => l.filter((_, k) => k !== i))}
                 />
               </div>
-              <textarea
-                className="textarea"
-                rows={2}
-                value={s.verify ?? ""}
-                maxLength={LIMITS.verify}
-                placeholder="เกณฑ์ของระดับทำได้เอง: ทำอะไรให้ดูได้"
-                aria-label={`เกณฑ์ทำได้เองของ ${s.name || "ทักษะนี้"}`}
-                onChange={(e) => patch(i, { verify: e.target.value })}
-              />
-              <textarea
-                className="textarea"
-                rows={2}
-                value={s.teach ?? ""}
-                maxLength={LIMITS.verify}
-                placeholder="เกณฑ์ของระดับสอนได้ (ไม่ใส่ = ใช้เกณฑ์กลาง)"
-                aria-label={`เกณฑ์สอนได้ของ ${s.name || "ทักษะนี้"}`}
-                onChange={(e) => patch(i, { teach: e.target.value })}
-              />
-              <input
-                className="input"
-                value={s.coursesText}
-                inputMode="numeric"
-                placeholder="รหัสวิชาที่สอนเรื่องนี้ คั่นด้วยจุลภาค (ไม่บังคับ)"
-                aria-label={`รหัสวิชาของ ${s.name || "ทักษะนี้"}`}
-                onChange={(e) => patch(i, { coursesText: e.target.value })}
-              />
+              {open === s.id ? (
+                <div className="form ce-row__body">
+                  <div className="form__two ce-row__two">
+                    <label className="form__row">
+                      <span className="form__label">ชื่อทักษะ</span>
+                      <input
+                        className="input"
+                        value={s.name}
+                        maxLength={LIMITS.name}
+                        onChange={(e) => patch(i, { name: e.target.value })}
+                      />
+                    </label>
+                    <label className="form__row">
+                      <span className="form__label">กลุ่ม</span>
+                      <span className="pick">
+                        <select
+                          className="select"
+                          value={s.group}
+                          onChange={(e) =>
+                            patch(i, {
+                              group:
+                                e.target.value === "special"
+                                  ? "special"
+                                  : "basic",
+                            })
+                          }
+                        >
+                          <option value="basic">พื้นฐาน</option>
+                          <option value="special">เฉพาะทาง</option>
+                        </select>
+                        <Icon name="chevron" />
+                      </span>
+                    </label>
+                  </div>
+                  <label className="form__row">
+                    <span className="form__label">เกณฑ์ของระดับทำได้เอง</span>
+                    <textarea
+                      className="textarea"
+                      rows={2}
+                      value={s.verify ?? ""}
+                      maxLength={LIMITS.verify}
+                      onChange={(e) => patch(i, { verify: e.target.value })}
+                    />
+                    <span className="field__help">
+                      สิ่งที่สมาชิกต้องทำให้ดู จึงนับว่าทำเรื่องนี้ได้เอง
+                    </span>
+                  </label>
+                  <label className="form__row">
+                    <span className="form__label">
+                      เกณฑ์ของระดับสอนได้ (ไม่บังคับ)
+                    </span>
+                    <textarea
+                      className="textarea"
+                      rows={2}
+                      value={s.teach ?? ""}
+                      maxLength={LIMITS.verify}
+                      onChange={(e) => patch(i, { teach: e.target.value })}
+                    />
+                    <span className="field__help">
+                      เว้นว่างไว้จะใช้เกณฑ์กลางของแล็บ
+                    </span>
+                  </label>
+                  <label className="form__row">
+                    <span className="form__label">
+                      รหัสวิชาที่สอนเรื่องนี้ (ไม่บังคับ)
+                    </span>
+                    <input
+                      className="input"
+                      value={s.coursesText}
+                      inputMode="numeric"
+                      onChange={(e) =>
+                        patch(i, { coursesText: e.target.value })
+                      }
+                    />
+                    <span className="field__help">
+                      รหัส 8 หลัก คั่นด้วยจุลภาค ดูรหัสได้ที่หน้าวิชา ตอนนี้อ่านได้{" "}
+                      {fromDraft(s).courses?.length ?? 0} วิชา
+                    </span>
+                  </label>
+                </div>
+              ) : null}
             </li>
           ) : null,
         )}
@@ -415,17 +479,27 @@ function SkillsEditor({
 
   return (
     <>
+      <label className="searchbox ce-search">
+        <Icon name="search" />
+        <span className="visually-hidden">ค้นหาทักษะ</span>
+        <input
+          type="search"
+          placeholder="ค้นหาทักษะจากชื่อหรือเกณฑ์"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </label>
       {block(
         "basic",
         "ทักษะพื้นฐาน",
-        "เรื่องที่สมาชิกทุกคนควรทำได้เอง วิธีตรวจคือสิ่งที่ต้องทำให้ดู รหัสวิชาดูได้ที่หน้าวิชา",
+        "เรื่องที่สมาชิกทุกคนควรทำได้เอง กดที่แถวเพื่อเปิดแก้ชื่อ เกณฑ์ และรหัสวิชา",
       )}
       {block(
         "special",
         "ทักษะเฉพาะทาง",
         "เรื่องที่ไม่ได้บังคับทุกคน ใช้ระบุว่าสมาชิกสอนเรื่องใดได้และอยากเรียนเรื่องใด",
       )}
-      <section className="card">
+      <section className="card ce-savecard">
         <SaveBar
           configKey="skills"
           value={value}
@@ -544,7 +618,7 @@ function YearsEditor({
           </div>
         </section>
       ))}
-      <section className="card">
+      <section className="card ce-savecard">
         <SaveBar
           configKey="years"
           value={years}
@@ -756,7 +830,7 @@ function MapEditor({
         )}
       </section>
 
-      <section className="card">
+      <section className="card ce-savecard">
         <SaveBar
           configKey={`map:${track}`}
           value={value}

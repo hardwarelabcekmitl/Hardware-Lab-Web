@@ -22,6 +22,7 @@ import { EVENT_KIND } from "@/lib/event-format";
 import { getEvidence } from "@/lib/evidence";
 import { getMyGrades } from "@/lib/grades";
 import { getInbox } from "@/lib/inbox";
+import { getLoanInbox } from "@/lib/inventory";
 import { allPages } from "@/lib/nav";
 import { ANNOUNCE, getNotes } from "@/lib/notes";
 import { hasProfile } from "@/lib/profiles";
@@ -74,6 +75,12 @@ export default async function HomePage() {
     now,
     catalog,
     projects: projects.items,
+    loans: await getLoanInbox({
+      meId,
+      roomAccess: Boolean(member?.roomAccess),
+      committee,
+      memberIds: members.map((m) => m.id),
+    }),
   });
 
   const missing = BASICS.filter((s) => level(user, s.id) < 2);

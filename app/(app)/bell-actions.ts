@@ -1,9 +1,10 @@
 "use server";
 
-import { canReview, getMember } from "@/lib/auth";
+import { canReview, getMember, isCommittee } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
 import { getEvidence } from "@/lib/evidence";
 import { getInbox, type InboxItem } from "@/lib/inbox";
+import { getLoanInbox } from "@/lib/inventory";
 import { ANNOUNCE, getNotes } from "@/lib/notes";
 import { getProjects } from "@/lib/projects";
 import { getRoster } from "@/lib/roster";
@@ -16,15 +17,21 @@ const ANNOUNCE_DAYS = 14;
 export async function getBell(): Promise<InboxItem[]> {
   const member = await getMember();
   if (!member) return [];
-  const [{ meId }, { items, now }, evidence, catalog, projects, announce] =
-    await Promise.all([
-      getRoster(),
-      getSessions(),
-      getEvidence(),
-      getCatalog(),
-      getProjects(),
-      getNotes(ANNOUNCE),
-    ]);
+  const [
+    { meId, members },
+    { items, now },
+    evidence,
+    catalog,
+    projects,
+    announce,
+  ] = await Promise.all([
+    getRoster(),
+    getSessions(),
+    getEvidence(),
+    getCatalog(),
+    getProjects(),
+    getNotes(ANNOUNCE),
+  ]);
   const inbox = await getInbox({
     meId,
     userId: member.userId,
@@ -34,6 +41,12 @@ export async function getBell(): Promise<InboxItem[]> {
     now,
     catalog,
     projects: projects.items,
+    loans: await getLoanInbox({
+      meId,
+      roomAccess: member.roomAccess,
+      committee: isCommittee(member),
+      memberIds: members.map((m) => m.id),
+    }),
   });
   const since = new Date(now - ANNOUNCE_DAYS * 864e5).toISOString();
   const news: InboxItem[] = announce

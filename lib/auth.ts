@@ -18,11 +18,14 @@ export type Member = {
   personId: string | null; // people.id ของการ์ดเป็นข้อความ ถ้ามี (0015)
   leadTracks: string[]; // สายที่เป็นหัวหน้าสาย: ตรวจผลงานและแก้แผนที่ของสายนั้นได้ (0012)
   perms: string[]; // สิทธิ์จาก role (0020, 0023) กรรมการได้ "all" เช็กด้วย can() หรือ isCommittee()
+  roomAccess: boolean; // มีสิทธิ์เข้าห้อง 503: ยืนยันการยืม รับคืน และบันทึกให้ผู้ที่ไม่ใช่สมาชิกได้ (0027) กรรมการมีเสมอ
+  loanBlocked: boolean; // ถูกระงับสิทธิ์ยืมอุปกรณ์ (0027)
 };
 
 // อยู่ใน role กรรมการ (สิทธิ์ all) ใช้กับงานที่ยังไม่มีสิทธิ์แยกของตัวเอง งานที่มีสิทธิ์แยกแล้วให้ใช้ can()
-export const isCommittee = (m: { perms: readonly string[] } | null | undefined) =>
-  Boolean(m?.perms.includes(ALL));
+export const isCommittee = (
+  m: { perms: readonly string[] } | null | undefined,
+) => Boolean(m?.perms.includes(ALL));
 
 // ตรวจผลงานของเรื่องนี้ได้ไหม กฎเดียวกับฟังก์ชัน can_review ในฐานข้อมูล
 export const canReview = (m: Member | null, target: string) =>
@@ -77,5 +80,8 @@ export const getMember = cache(async (): Promise<Member | null> => {
     year: row.year,
     personId: row.person_id == null ? null : String(row.person_id),
     ...shown,
+    // ช่องนี้มาจาก 0027 ถ้ายังไม่มี ถือว่ามีสิทธิ์
+    roomAccess: row.room_access !== false || shown.perms.includes(ALL),
+    loanBlocked: row.loan_blocked === true,
   };
 });

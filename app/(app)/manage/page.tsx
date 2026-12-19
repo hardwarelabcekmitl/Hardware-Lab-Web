@@ -45,6 +45,7 @@ export default async function AdminPage() {
       "posts.manage",
       "events.manage",
       "games.manage",
+      "inventory.manage",
       "catalog.edit",
       "export",
     ] as Perm[]
@@ -209,6 +210,19 @@ export default async function AdminPage() {
                 {waiting.length
                   ? `มีผลงาน ${waiting.length} ชิ้นรอตรวจ เมื่อผ่าน ระดับทักษะของเจ้าของผลงานจะปรับขึ้นอัตโนมัติ`
                   : "ยังไม่มีผลงานรอตรวจ สมาชิกส่งผลงานได้จากแผนที่ทักษะของแต่ละสาย และจากหน้าพื้นฐาน"}
+              </p>
+            </section>
+          ) : null}
+          {has("inventory.manage") ? (
+            <section className="card">
+              <CardHead title="อุปกรณ์ห้อง 503">
+                <Link className="btn" href="/manage/inventory">
+                  จัดการทะเบียน
+                </Link>
+              </CardHead>
+              <p>
+                เพิ่มและแก้รายการอุปกรณ์ นำเข้าทะเบียนจากไฟล์ ตั้งตำแหน่งจัดเก็บ
+                และตั้งจำนวนวันที่ยืมได้ การอนุมัติการยืมและการรับคืนทำที่หน้ารายการยืมคืน
               </p>
             </section>
           ) : null}

@@ -31,12 +31,14 @@ const LABS: Lab[] = ["hardware", "smc"];
 
 export function MembersAdminClient({
   items,
+  holding,
   myStudentId,
   emailDomain,
   dbError,
   iAmCommittee,
 }: {
   items: AdminMember[];
+  holding: Record<string, number>; // slug กับจำนวนรายการอุปกรณ์ที่ยืมอยู่
   myStudentId: string;
   emailDomain: string;
   dbError?: string;
@@ -145,6 +147,9 @@ export function MembersAdminClient({
                       {m.leadTracks.length ? (
                         <span className="chip">หัวหน้าสาย</span>
                       ) : null}
+                      {m.loanBlocked ? (
+                        <span className="chip chip--want">ระงับสิทธิ์ยืม</span>
+                      ) : null}
                     </span>
                     <span className="adm-row__meta">
                       {yearLabel(m.year)} รหัส {m.studentId}
@@ -178,6 +183,9 @@ export function MembersAdminClient({
           isMe={editing !== "new" && editing.studentId === myStudentId}
           emailDomain={emailDomain}
           iAmCommittee={iAmCommittee}
+          held={
+            editing !== "new" && editing.slug ? (holding[editing.slug] ?? 0) : 0
+          }
           onClose={(msg) => {
             setEditing(null);
             if (msg) setDone(msg);
@@ -193,12 +201,14 @@ function MemberForm({
   isMe,
   emailDomain,
   iAmCommittee,
+  held,
   onClose,
 }: {
   member: AdminMember | null;
   isMe: boolean;
   emailDomain: string;
   iAmCommittee: boolean;
+  held: number; // จำนวนรายการอุปกรณ์ที่สมาชิกคนนี้ยืมอยู่
   onClose: (done?: string) => void;
 }) {
   const router = useRouter();
@@ -213,6 +223,8 @@ function MemberForm({
     handle: "",
     isPublic: member ? member.isPublic || !member.slug : true,
     leadTracks: member?.leadTracks ?? [],
+    roomAccess: member?.roomAccess ?? true,
+    loanBlocked: member?.loanBlocked ?? false,
   });
   // อีเมลของสถาบันคือรหัสนักศึกษาตามด้วยโดเมน เติมให้จนกว่าคนกรอกจะแก้เอง
   const [emailTouched, setEmailTouched] = useState(false);
@@ -446,6 +458,31 @@ function MemberForm({
 
             </>
           ) : null}
+          {iAmCommittee ? (
+            <fieldset className="form__row mf__set">
+              <legend className="form__label">ห้อง 503 และการยืมอุปกรณ์</legend>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={f.roomAccess}
+                  onChange={(e) => set("roomAccess", e.target.checked)}
+                />
+                มีสิทธิ์เข้าห้อง 503
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={f.loanBlocked}
+                  onChange={(e) => set("loanBlocked", e.target.checked)}
+                />
+                ระงับสิทธิ์ยืมอุปกรณ์
+              </label>
+              <span className="field__help">
+                สมาชิกที่มีสิทธิ์เข้าห้อง 503 อนุมัติการยืม รับคืน และบันทึกการยืมของผู้ที่ไม่ใช่สมาชิกได้
+                สมาชิกที่ถูกระงับสิทธิ์ส่งคำขอยืมและเบิกไม่ได้
+              </span>
+            </fieldset>
+          ) : null}
 
           {!creating && member.slug ? (
             <label className="check">
@@ -467,6 +504,12 @@ function MemberForm({
                     สมาชิกคนนี้จะเข้าสู่ระบบไม่ได้ เกรดที่นำเข้าจะถูกลบ
                     และการ์ดจะไม่แสดงในทุกหน้า
                   </p>
+                  {held ? (
+                    <p className="form__error" role="alert">
+                      สมาชิกคนนี้ยังยืมอุปกรณ์อยู่ {held} รายการ
+                      ควรรับคืนที่หน้ารายการยืมคืนก่อนนำออก
+                    </p>
+                  ) : null}
                   <div className="danger__act">
                     <button
                       type="button"

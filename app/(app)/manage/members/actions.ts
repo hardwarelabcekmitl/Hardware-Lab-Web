@@ -54,6 +54,29 @@ async function setLeads(studentId: string, tracks: string[]): Promise<Result> {
   return fail("ตั้งหัวหน้าสายไม่สำเร็จ", error);
 }
 
+// สิทธิ์เข้าห้อง 503 และการระงับสิทธิ์ยืม (ฟังก์ชัน admin_set_room ใน 0027) ก่อนรัน 0027 จะข้ามไปถ้าค่ายังเป็นค่าตั้งต้น
+async function setRoom(
+  studentId: string,
+  roomAccess: boolean,
+  loanBlocked: boolean,
+): Promise<Result> {
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("admin_set_room", {
+    p_student_id: studentId,
+    p_room_access: roomAccess,
+    p_loan_blocked: loanBlocked,
+  });
+  if (!error) return {};
+  if (error.code === "PGRST202")
+    return roomAccess && !loanBlocked
+      ? {}
+      : {
+          error:
+            "บันทึกข้อมูลอื่นแล้ว แต่ตั้งสิทธิ์ห้อง 503 ยังไม่ได้ ต้องรัน 0027_inventory_loans.sql ก่อน",
+        };
+  return fail("ตั้งสิทธิ์ห้อง 503 ไม่สำเร็จ", error);
+}
+
 export type MemberInput = {
   studentId: string;
   email: string;
@@ -63,6 +86,8 @@ export type MemberInput = {
   handle: string; // ชื่อโปรไฟล์เริ่มต้นของการ์ด ใช้ตอนสร้างการ์ดเท่านั้น สมาชิกเปลี่ยนเองได้ภายหลัง
   isPublic: boolean;
   leadTracks: string[]; // สายที่ให้เป็นหัวหน้าสาย
+  roomAccess: boolean; // มีสิทธิ์เข้าห้อง 503
+  loanBlocked: boolean; // ระงับสิทธิ์ยืมอุปกรณ์
 };
 
 function check(input: MemberInput, creating: boolean): string | null {
@@ -105,8 +130,16 @@ export async function addMember(input: MemberInput): Promise<Result> {
   const leads = isCommittee(me) && input.leadTracks?.length
     ? await setLeads(input.studentId, input.leadTracks)
     : {};
+  // สิทธิ์ห้อง 503 ตั้งได้เฉพาะกรรมการ คนอื่นเพิ่มสมาชิกแล้วได้ค่าตั้งต้น (มีสิทธิ์เข้าห้อง ไม่ถูกระงับ)
+  const room = isCommittee(me)
+    ? await setRoom(
+        input.studentId,
+        input.roomAccess !== false,
+        input.loanBlocked === true,
+      )
+    : {};
   refresh();
-  return leads;
+  return leads.error ? leads : room;
 }
 
 export async function updateMember(input: MemberInput): Promise<Result> {
@@ -129,8 +162,16 @@ export async function updateMember(input: MemberInput): Promise<Result> {
   if (error) return fail("บันทึกไม่สำเร็จ", error);
   const leads =
     isCommittee(me) ? await setLeads(input.studentId, input.leadTracks) : {};
+  // สิทธิ์ห้อง 503 และการระงับสิทธิ์ยืม ตั้งได้เฉพาะกรรมการ (ฟังก์ชัน admin_set_room ในฐานข้อมูลตรวจซ้ำ)
+  const room = isCommittee(me)
+    ? await setRoom(
+        input.studentId,
+        input.roomAccess !== false,
+        input.loanBlocked === true,
+      )
+    : {};
   refresh();
-  return leads;
+  return leads.error ? leads : room;
 }
 
 export async function removeMember(studentId: string): Promise<Result> {

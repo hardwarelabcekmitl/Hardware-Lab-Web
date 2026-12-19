@@ -224,6 +224,19 @@ export function Shell({
                   }
                   href={p.href}
                   aria-current={p.id === page?.id ? "page" : undefined}
+                  // บนจอแคบแถบนี้เลื่อนแนวนอน เลื่อนให้เห็นหน้าที่เปิดอยู่ (เลื่อนเฉพาะแถบ ไม่เลื่อนทั้งหน้า)
+                  ref={
+                    p.id === page?.id
+                      ? (el) => {
+                          const bar = el?.parentElement;
+                          if (!el || !bar) return;
+                          const over =
+                            el.getBoundingClientRect().right -
+                            bar.getBoundingClientRect().right;
+                          if (over > 0) bar.scrollLeft += over + 8;
+                        }
+                      : undefined
+                  }
                 >
                   {p.label}
                 </Link>

@@ -1,4 +1,10 @@
 import { cache } from "react";
+import {
+  DEFAULT_LOAN_SETTINGS,
+  type InvItem,
+  type Loan,
+} from "@/lib/inventory-format";
+import { EMPTY_ROOM, type RoomDoc, type RoomItem } from "@/lib/room-format";
 import type { WebFeature } from "@/lib/feature-format";
 import type { Game } from "@/lib/game-format";
 import type { Member as AuthMember } from "@/lib/auth";
@@ -78,6 +84,8 @@ export async function sampleMember(): Promise<AuthMember> {
     nickname: "ทดสอบ",
     year: "3",
     personId: me,
+    roomAccess: true,
+    loanBlocked: false,
     leadTracks: role === "lead" ? [MOCKUP_LEAD_TRACK] : [],
     perms:
       role === "member" || role === "lead"
@@ -465,6 +473,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
       labs: p.labs,
       isPublic: i !== 5,
       leadTracks: i === 4 ? ["embedded", "iot"] : [],
+      roomAccess: i !== 6,
+      loanBlocked: i === 7,
     }));
   list.push({
     studentId: "00000099",
@@ -474,6 +484,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
     committee: false,
     roles: [],
     slug: null,
+    roomAccess: true,
+    loanBlocked: false,
     labs: ["hardware"],
     isPublic: false,
     leadTracks: [],
@@ -998,4 +1010,270 @@ export function sampleFeatures(): WebFeature[] {
     href,
     owner: i === 2 ? "กัตจัง" : "",
   }));
+}
+
+// ทะเบียนอุปกรณ์และการยืมคืนตัวอย่าง รหัสตำแหน่งในนี้เป็นตัวอย่างเท่านั้น รูปแบบจริงแล็บเป็นคนกำหนด
+const SAMPLE_ITEMS: InvItem[] = [
+  ["MM-01", "มัลติมิเตอร์ดิจิทัล (ตัวอย่าง)", "เครื่องมือวัด", "tool", 4, "เครื่อง", "A-1"],
+  [
+    "SC-01",
+    "ออสซิลโลสโคป 2 ช่อง (ตัวอย่าง)",
+    "เครื่องมือวัด",
+    "tool",
+    1,
+    "เครื่อง",
+    "A-2",
+  ],
+  ["SD-01", "หัวแร้งบัดกรี 60W (ตัวอย่าง)", "เครื่องมือช่าง", "tool", 6, "ด้าม", "B-1"],
+  [
+    "NU-01",
+    "บอร์ด Nucleo-F411RE (ตัวอย่าง)",
+    "บอร์ดพัฒนา",
+    "tool",
+    8,
+    "บอร์ด",
+    "C-1",
+  ],
+  ["JW-01", "สาย jumper ผู้-ผู้ (ตัวอย่าง)", "ชิ้นส่วน", "tool", 200, "เส้น", "C-2"],
+  [null, "ตัวต้านทาน 10k 1/4W (ตัวอย่าง)", "ชิ้นส่วน", "consumable", 340, "ตัว", "D-3"],
+  [
+    null,
+    "ตะกั่วบัดกรี 0.8 มม. (ตัวอย่าง)",
+    "ของสิ้นเปลือง",
+    "consumable",
+    3,
+    "ม้วน",
+    "B-1",
+  ],
+  [
+    "PS-01",
+    "แหล่งจ่ายไฟปรับค่าได้ (ตัวอย่าง)",
+    "เครื่องมือวัด",
+    "tool",
+    2,
+    "เครื่อง",
+    "A-2",
+  ],
+].map(([code, name, category, kind, qty, unit, location], i) => ({
+  id: i + 1,
+  code: code as string | null,
+  name: name as string,
+  category: category as string,
+  kind: kind as InvItem["kind"],
+  qty: qty as number,
+  unit: unit as string,
+  location: location as string,
+  status: i === 7 ? "repair" : "ok",
+  outsidersOk: i !== 1 && i !== 3,
+  inRoomOnly: i === 1,
+  note: "",
+}));
+
+export async function sampleLoans(now: number): Promise<Loan[]> {
+  if (sampleEmpty) return [];
+  const { me, others } = await sampleWorld();
+  const [a = "x", b = "x", c = "x"] = others;
+  const mine = me ?? a;
+  const at = (days: number) => iso(now + days * DAY);
+  const base = {
+    ext: null,
+    projectId: null,
+    purpose: "",
+    approvedBy: null,
+    decisionNote: "",
+    outPhotos: [],
+    dueAt: null,
+    renewals: 0,
+    returnedAt: null,
+    receivedBy: null,
+    returnQty: null,
+    returnState: null,
+    returnNote: "",
+    returnPhotos: [],
+  } satisfies Partial<Loan>;
+  return [
+    {
+      ...base,
+      id: 1,
+      itemId: 4,
+      kind: "borrow",
+      qty: 1,
+      borrower: mine,
+      status: "out",
+      requestedAt: at(-2),
+      approvedBy: a,
+      dueAt: at(1),
+      projectId: 1,
+      purpose: "ทำบอร์ดวัดคุณภาพอากาศ (ตัวอย่าง)",
+    },
+    {
+      ...base,
+      id: 2,
+      itemId: 1,
+      kind: "borrow",
+      qty: 1,
+      borrower: mine,
+      status: "requested",
+      requestedAt: at(-0.1),
+      purpose: "วัดวงจรโปรเจกต์วิชา (ตัวอย่าง)",
+    },
+    {
+      ...base,
+      id: 3,
+      itemId: 3,
+      kind: "borrow",
+      qty: 2,
+      borrower: a,
+      status: "requested",
+      requestedAt: at(-0.2),
+      purpose: "ใช้ในรอบสอนบัดกรี (ตัวอย่าง)",
+    },
+    {
+      ...base,
+      id: 4,
+      itemId: 6,
+      kind: "issue",
+      qty: 20,
+      borrower: b,
+      status: "requested",
+      requestedAt: at(-0.3),
+    },
+    {
+      ...base,
+      id: 5,
+      itemId: 5,
+      kind: "borrow",
+      qty: 20,
+      borrower: b,
+      status: "out",
+      requestedAt: at(-6),
+      approvedBy: a,
+      dueAt: at(-2),
+      outPhotos: ["/landing/hero-bench.jpg"],
+    },
+    {
+      ...base,
+      id: 6,
+      itemId: 1,
+      kind: "borrow",
+      qty: 1,
+      borrower: null,
+      ext: {
+        name: "สมชาย ตัวอย่าง",
+        studentId: "00000001",
+        contact: "LINE: example",
+        cardHeld: true,
+      },
+      status: "out",
+      requestedAt: at(-1),
+      approvedBy: a,
+      dueAt: at(2),
+    },
+    {
+      ...base,
+      id: 7,
+      itemId: 3,
+      kind: "borrow",
+      qty: 1,
+      borrower: c,
+      status: "returned",
+      requestedAt: at(-9),
+      approvedBy: a,
+      dueAt: at(-6),
+      returnedAt: at(-7),
+      receivedBy: b,
+      returnQty: 1,
+      returnState: "ok",
+    },
+    {
+      ...base,
+      id: 8,
+      itemId: 7,
+      kind: "issue",
+      qty: 1,
+      borrower: c,
+      status: "issued",
+      requestedAt: at(-4),
+      approvedBy: a,
+    },
+  ];
+}
+
+export async function sampleInventory(now: number) {
+  if (sampleEmpty)
+    return {
+      items: [],
+      locations: [],
+      holders: [],
+      settings: DEFAULT_LOAN_SETTINGS,
+    };
+  const loans = await sampleLoans(now);
+  return {
+    items: SAMPLE_ITEMS,
+    locations: [
+      ["A", "ตู้เหล็กสูง ฝั่งหน้าต่าง (ตัวอย่าง)", null],
+      ["A-1", "ชั้น 1", "A"],
+      ["A-2", "ชั้น 2", "A"],
+      ["B", "ชั้นเครื่องมือข้างโต๊ะบัดกรี (ตัวอย่าง)", null],
+      ["B-1", "ชั้น 1", "B"],
+      ["C", "ตู้กระจกเตี้ย (ตัวอย่าง)", null],
+      ["C-1", "ชั้น 1", "C"],
+      ["C-2", "ชั้น 2", "C"],
+      ["D", "ตู้ลิ้นชักชิ้นส่วน (ตัวอย่าง)", null],
+      ["D-3", "ลิ้นชักแถว 3", "D"],
+    ].map(([code, name, parent]) => ({
+      code: code as string,
+      name: name as string,
+      parent: parent as string | null,
+      note: "",
+    })),
+    holders: loans
+      .filter((l) => l.status === "out")
+      .map((l) => ({
+        itemId: l.itemId,
+        qty: l.qty,
+        borrower: l.borrower,
+        external: l.borrower === null,
+        dueAt: l.dueAt,
+      })),
+    settings: DEFAULT_LOAN_SETTINGS,
+  };
+}
+
+// ผังห้องตัวอย่าง: ของสมมติที่ผูกกับรหัสตำแหน่งตัวอย่างด้านบน ไม่ใช่ผังจริงของห้อง 503
+export function sampleRoom(): RoomDoc {
+  if (sampleEmpty) return EMPTY_ROOM;
+  const rows: [
+    RoomItem["type"],
+    string,
+    string,
+    number,
+    number,
+    number,
+    number,
+  ][] = [
+    ["door", "ประตูทางเข้า (ตัวอย่าง)", "", 0, 60, 10, 160],
+    ["window", "หน้าต่าง (ตัวอย่าง)", "", 330, 590, 560, 10],
+    ["tall", "ตู้เหล็กสูง ฝั่งหน้าต่าง (ตัวอย่าง)", "A", 10, 8, 90, 45],
+    ["low", "ชั้นเครื่องมือข้างโต๊ะบัดกรี (ตัวอย่าง)", "B", 120, 8, 120, 45],
+    ["glass", "ตู้กระจกเตี้ย (ตัวอย่าง)", "C", 260, 8, 90, 45],
+    ["parts", "ตู้ลิ้นชักชิ้นส่วน (ตัวอย่าง)", "D", 370, 8, 90, 45],
+    ["bench", "โต๊ะบัดกรี (ตัวอย่าง)", "", 985, 100, 60, 120],
+    ["bigtable", "โต๊ะใหญ่ (ตัวอย่าง)", "", 470, 250, 180, 90],
+    ["table", "โต๊ะทำงาน (ตัวอย่าง)", "", 700, 380, 150, 75],
+    ["board", "ไวท์บอร์ด (ตัวอย่าง)", "", 220, 220, 60, 180],
+    ["pile", "กองของรอคัดแยก (ตัวอย่าง)", "", 60, 420, 140, 120],
+  ];
+  const current = rows.map(([type, name, code, x, y, w, h], i) => ({
+    id: i + 1,
+    type,
+    name,
+    code,
+    x,
+    y,
+    w,
+    h,
+    note: "",
+  }));
+  return { current, plan: [] };
 }

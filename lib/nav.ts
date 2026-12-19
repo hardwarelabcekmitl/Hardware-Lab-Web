@@ -49,6 +49,8 @@ export const NAV: NavItem[] = [
       { id: "calendar", href: "/calendar", label: "ปฏิทิน" },
       { id: "projects", href: "/projects", label: "งาน" },
       { id: "showcase", href: "/showcase", label: "ผลงาน" },
+      // ทะเบียนอุปกรณ์ห้อง 503 และโต๊ะยืมคืน (/inventory/desk)
+      { id: "inventory", href: "/inventory", label: "อุปกรณ์" },
     ],
   },
   { id: "dashboard", href: "/dashboard", icon: "chart", label: "ภาพรวม" },

@@ -17,6 +17,8 @@ export type AdminMember = {
   labs: Lab[];
   isPublic: boolean;
   leadTracks: string[]; // สายที่เป็นหัวหน้าสาย
+  roomAccess: boolean; // มีสิทธิ์เข้าห้อง 503 (0027)
+  loanBlocked: boolean; // ถูกระงับสิทธิ์ยืมอุปกรณ์ (0027)
 };
 
 export async function getAdminMembers(): Promise<{
@@ -68,6 +70,8 @@ export async function getAdminMembers(): Promise<{
         ),
         isPublic: card ? Boolean(card.is_public) : false,
         leadTracks: Array.isArray(r.lead_tracks) ? r.lead_tracks : [],
+        roomAccess: r.room_access !== false,
+        loanBlocked: r.loan_blocked === true,
       };
     }),
   };

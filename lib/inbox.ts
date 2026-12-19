@@ -92,6 +92,7 @@ export async function getInbox(opts: {
   now: number;
   catalog: Catalog;
   projects: Project[];
+  loans?: InboxItem[]; // เรื่องยืมคืนอุปกรณ์ จาก getLoanInbox (lib/inventory.ts)
 }): Promise<InboxItem[]> {
   const { meId, userId, sessions, evidence, now, catalog } = opts;
   const since = new Date(now - RECENT_DAYS * 864e5).toISOString();
@@ -130,6 +131,8 @@ export async function getInbox(opts: {
       tone: "warn",
     });
   }
+
+  out.push(...(opts.loans ?? []));
 
   // งานของแล็บที่ฉันอยู่ในทีมและกำลังทำ
   for (const p of opts.projects) {
