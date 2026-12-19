@@ -195,6 +195,14 @@ export function IconSprite() {
       <symbol id="i-plus" viewBox="0 0 24 24">
         <path d="M12 5v14M5 12h14" />
       </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="m4 6.5 1.6 1.6L8.5 5" />
+        <path d="M11.5 6.5H20" />
+        <path d="m4 12.5 1.6 1.6 2.9-3.1" />
+        <path d="M11.5 12.5H20" />
+        <circle cx="6" cy="18.5" r="1.6" />
+        <path d="M11.5 18.5H20" />
+      </symbol>
       <symbol id="i-bell" viewBox="0 0 24 24">
         <path d="M6.5 16.5v-5.2a5.5 5.5 0 0 1 11 0v5.2l1.5 2H5l1.5-2Z" />
         <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />

@@ -52,5 +52,6 @@ export const config = {
     "/mockup/:path*",
     "/guides/:path*",
     "/skills/:path*",
+    "/features/:path*",
   ],
 };

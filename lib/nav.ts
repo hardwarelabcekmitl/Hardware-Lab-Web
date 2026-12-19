@@ -18,6 +18,7 @@ export type NavItem = {
   wide?: boolean;
   sep?: boolean;
   perm?: Perm;
+  top?: boolean; // เป็นปุ่มบนแถบบน ไม่อยู่ในแถบไอคอนของหมวด
 };
 
 export const NAV: NavItem[] = [
@@ -59,6 +60,14 @@ export const NAV: NavItem[] = [
     wide: true,
     sep: true,
     perm: "tab.manage",
+  },
+  // รายการว่าเว็บทำอะไรได้แล้วและกำลังจะทำอะไร (ตาราง web_features) เข้าจากปุ่มบนแถบบน
+  {
+    id: "features",
+    href: "/features",
+    icon: "list",
+    label: "ฟีเจอร์ของเว็บ",
+    top: true,
   },
   // ดูเว็บด้วยข้อมูลสมมติ ใช้สาธิตให้กรรมการดู (lib/sample-mode.ts) สมาชิกทุกคนเปิดได้
   { id: "mockup", href: "/mockup", icon: "eye", label: "Mockup", wide: true },

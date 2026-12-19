@@ -125,6 +125,15 @@ export function Shell({
         </nav>
         <div className="top__end">
           <Search perms={user.perms} />
+          <Link
+            className={item.id === "features" ? "ibtn is-active" : "ibtn"}
+            href="/features"
+            aria-label="ฟีเจอร์ของเว็บ: มีอะไรแล้ว และกำลังจะทำอะไร"
+            title="ฟีเจอร์ของเว็บ: มีอะไรแล้ว และกำลังจะทำอะไร"
+            aria-current={item.id === "features" ? "page" : undefined}
+          >
+            <Icon name="list" />
+          </Link>
           <Bell />
           {user.profileHref ? (
             <Link
@@ -173,33 +182,35 @@ export function Shell({
       <div className="page">
         <nav className="rail" aria-label="เมนูหลัก">
           <ul className="rail__list">
-            {visibleNav(user.perms).flatMap((n) => [
-              n.sep ? (
-                <li
-                  key={`${n.id}-sep`}
-                  className="rail__sep rail__wide"
-                  role="separator"
-                />
-              ) : null,
-              <li key={n.id} className={n.wide ? "rail__wide" : undefined}>
-                <Link
-                  className={
-                    n.id === item.id ? "rail__item is-active" : "rail__item"
-                  }
-                  href={n.href}
-                  aria-current={
-                    n.id === item.id
-                      ? item.pages
-                        ? "true"
-                        : "page"
-                      : undefined
-                  }
-                >
-                  <Icon name={n.icon} />
-                  <span className="rail__label">{n.label}</span>
-                </Link>
-              </li>,
-            ])}
+            {visibleNav(user.perms)
+              .filter((n) => !n.top)
+              .flatMap((n) => [
+                n.sep ? (
+                  <li
+                    key={`${n.id}-sep`}
+                    className="rail__sep rail__wide"
+                    role="separator"
+                  />
+                ) : null,
+                <li key={n.id} className={n.wide ? "rail__wide" : undefined}>
+                  <Link
+                    className={
+                      n.id === item.id ? "rail__item is-active" : "rail__item"
+                    }
+                    href={n.href}
+                    aria-current={
+                      n.id === item.id
+                        ? item.pages
+                          ? "true"
+                          : "page"
+                        : undefined
+                    }
+                  >
+                    <Icon name={n.icon} />
+                    <span className="rail__label">{n.label}</span>
+                  </Link>
+                </li>,
+              ])}
           </ul>
         </nav>
         <main id="main" className="board">

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { WebFeature } from "@/lib/feature-format";
 import type { Game } from "@/lib/game-format";
 import type { Member as AuthMember } from "@/lib/auth";
 import type { Grade } from "@/lib/courses";
@@ -977,4 +978,24 @@ export function sampleGames(): Game[] {
       isPublic: i !== 4,
     }),
   );
+}
+
+// รายการฟีเจอร์ของเว็บสมมติ สำหรับหน้า /features ในโหมดตัวอย่าง
+export function sampleFeatures(): WebFeature[] {
+  if (sampleEmpty) return [];
+  const rows: [string, string, WebFeature["status"], string?][] = [
+    ["รอบสอน (ตัวอย่าง)", "เปิดรอบสอน ลงชื่อ และเช็กชื่อ", "live", "/sessions"],
+    ["ปฏิทินแล็บ (ตัวอย่าง)", "กิจกรรมและกำหนดส่งในปฏิทินเดียว", "live", "/calendar"],
+    ["ยืมคืนอุปกรณ์ (ตัวอย่าง)", "ขอยืมและอนุมัติผ่านเว็บ เขียนแล้ว รอนำขึ้นเว็บ", "building"],
+    ["จองคิวเครื่องพิมพ์ 3 มิติ (ตัวอย่าง)", "จองช่วงเวลาใช้เครื่อง", "planned"],
+    ["ควบคุมอุปกรณ์ในห้อง (ตัวอย่าง)", "เปิดปิดไฟจากเว็บ ยังไม่ได้ตัดสินใจ", "idea"],
+  ];
+  return rows.map(([title, detail, status, href], i) => ({
+    id: i + 1,
+    title,
+    detail,
+    status,
+    href,
+    owner: i === 2 ? "กัตจัง" : "",
+  }));
 }

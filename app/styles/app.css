@@ -5941,3 +5941,55 @@ a.sess__topic:hover {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
+
+/* ── Web feature list (/features) ───────────────────── */
+/* แถวของฟีเจอร์: ชื่อกับคำอธิบายซ้าย ปุ่มเปิดหน้าและปุ่มแก้ขวา คั่นด้วยเส้นบาง */
+.feat__help {
+  margin-block: calc(var(--space-xs) * -1) var(--space-sm);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.feats {
+  display: grid;
+}
+.feat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding-block: var(--space-sm);
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+}
+.feat:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+.feat:first-child {
+  padding-block-start: 0;
+}
+.feat__main {
+  display: grid;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+.feat__title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.feat__detail {
+  max-width: 70ch;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--color-muted);
+}
+.feat__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+/* ปุ่มกลมบนแถบบนของหน้าที่เปิดอยู่ */
+a.ibtn.is-active {
+  background: var(--color-current);
+  border-color: var(--color-current);
+  color: var(--color-current-ink);
+}
