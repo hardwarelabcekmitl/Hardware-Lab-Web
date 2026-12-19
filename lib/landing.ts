@@ -65,7 +65,8 @@ export const HERO = {
   titleAccent: "Hardware Laboratory",
   title: "วิศวะคอม สจล.",
   lede: "ที่นี่ลงมือทำฮาร์ดแวร์จริง มีเรื่องฮาร์ดแวร์อยากถาม ทักมาได้",
-  // รูปจากโฟลเดอร์ Hardware Training 2026 ที่ Pentor ส่งมา (IMG_2847, IMG_2790) Claude เลือกให้ก่อน เปลี่ยนได้
+  // รูปจากโฟลเดอร์ Hardware Training 2026 ที่ Pentor ส่งมา (IMG_2847, IMG_2790)
+  // 19 ธ.ค. 2569: ลองเปลี่ยนเป็นรูปรวมสมาชิกหลังประชุมแล็บ และลองวางรูปนั้นใต้หัวข้อสมาชิก Pentor เลือกรูปนี้เป็นรูปหลักต่อ และไม่เพิ่มรูปในหน้าแรกเพราะจะรก
   image: "/landing/hero-training-room.jpg" as string | undefined, // สัดส่วน 16:9
   sideImage: "/landing/hero-bench.jpg" as string | undefined, // สัดส่วน 3:4 แสดงเฉพาะจอกว้าง
 };
