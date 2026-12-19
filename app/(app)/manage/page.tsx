@@ -180,7 +180,7 @@ export default async function AdminPage() {
         <div className="stack">
           {has("members.manage") ? (
             <section className="card">
-              <CardHead title="สมาชิกและสิทธิ์">
+              <CardHead title="รายชื่อสมาชิก">
                 <Link className="btn" href="/manage/members">
                   จัดการรายชื่อ
                 </Link>

@@ -459,7 +459,7 @@ function SettingsCard({
       <p className="ia-note">
         ใช้กับการยืมครั้งถัดไป รายการที่ยืมอยู่แล้วใช้กำหนดคืนเดิม สิทธิ์เข้าห้อง 503
         และการระงับสิทธิ์ยืมของสมาชิกแต่ละคน ตั้งได้ที่{" "}
-        <Link href="/manage/members">สมาชิกและสิทธิ์</Link>
+        <Link href="/manage/members">รายชื่อสมาชิก</Link>
       </p>
       <form className="ia-add ia-add--tight" onSubmit={save}>
         <label className="form__row">

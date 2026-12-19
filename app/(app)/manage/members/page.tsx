@@ -7,7 +7,7 @@ import { getAdminMembers } from "@/lib/members-admin";
 import { MEMBER_EMAIL_DOMAIN } from "@/lib/supabase/env";
 import { MembersAdminClient } from "./members-admin-client";
 
-export const metadata: Metadata = { title: "สมาชิกและสิทธิ์" };
+export const metadata: Metadata = { title: "รายชื่อสมาชิก" };
 
 // กรรมการรับสมาชิกใหม่ ตั้งกรรมการ แก้ชั้นปี ซ่อนการ์ด และนำสมาชิกออก
 export default async function AdminMembersPage() {

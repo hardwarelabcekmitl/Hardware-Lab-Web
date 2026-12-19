@@ -64,7 +64,7 @@ export function MembersAdminClient({
       <section className="card hero">
         <div className="hero__id">
           <div>
-            <h1>สมาชิกและสิทธิ์</h1>
+            <h1>รายชื่อสมาชิก</h1>
             <p className="lede">
               สมาชิกในรายชื่อนี้เข้าสู่ระบบได้ ตอนนี้มี {items.length} คน เป็นกรรมการ{" "}
               {committee} คน
