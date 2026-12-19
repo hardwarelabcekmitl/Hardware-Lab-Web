@@ -4123,6 +4123,11 @@ a.cal__day:focus-visible {
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
+.idle__year a {
+  display: inline-block;
+  padding-block: 0.3125rem;
+  margin-block: -0.3125rem;
+}
 .idle__label {
   display: inline-block;
   min-width: 3rem;
@@ -4297,6 +4302,8 @@ a.dist__name:hover {
 
 /* Heatmap as a real table: skill by year */
 .heat-wrap {
+  /* relative: ข้อความ visually-hidden ในตารางเป็น absolute ถ้ากล่องนี้ไม่เป็นฐาน มันจะดันความกว้างของทั้งหน้าบนจอแคบ */
+  position: relative;
   overflow-x: auto;
   margin-block-start: var(--space-sm);
 }
@@ -5595,7 +5602,8 @@ a.sess__topic:hover {
   .textarea {
     font-size: var(--text-base);
   }
-  .chip--more {
+  .chip--more,
+  .chip--link {
     line-height: 1.75rem;
     padding-inline: var(--space-sm);
   }

@@ -487,6 +487,8 @@ a.work:focus-visible {
   border-radius: 50%;
   background: var(--color-on-night);
   color: var(--color-night);
+  /* วงขอบเข้ม ให้ปุ่มยังเห็นบนรูปที่พื้นสว่าง (เช่น ท้องฟ้าขาว) */
+  box-shadow: 0 0 0 var(--rule-hair) var(--color-scrim);
   transition: transform var(--dur-micro) var(--ease-out);
 }
 a.work:active .work__go {

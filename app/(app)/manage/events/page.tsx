@@ -26,7 +26,7 @@ export default async function AdminEventsPage({
   return (
     <div className="stack stack--full">
       <section className="card">
-        <CardHead title="อีเวนต์รับสมัคร">
+        <CardHead page title="อีเวนต์รับสมัคร">
           <Link className="btn btn--primary" href="/manage/events/new">
             <Icon name="plus" />
             สร้างอีเวนต์

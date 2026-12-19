@@ -101,18 +101,22 @@ export function Stub({ children }: { children: ReactNode }) {
   );
 }
 
+// page = การ์ดใบนี้เป็นหัวของหน้า ชื่อจึงเป็น h1 (ทุกหน้าต้องมี h1 หนึ่งตัว) ไม่ใส่ = หัวของส่วนย่อย เป็น h2
 export function CardHead({
   title,
   id,
+  page,
   children,
 }: {
   title: ReactNode;
   id?: string;
+  page?: boolean;
   children?: ReactNode;
 }) {
+  const Tag = page ? "h1" : "h2";
   return (
     <div className="card__head">
-      <h2 id={id}>{title}</h2>
+      <Tag id={id}>{title}</Tag>
       {children}
     </div>
   );

@@ -52,7 +52,7 @@ export default async function ManageGamesPage({
   return (
     <div className="stack stack--full">
       <section className="card">
-        <CardHead title="คลังบอร์ดเกม">
+        <CardHead page title="คลังบอร์ดเกม">
           <span className="gf__acts gf__acts--head">
             <Link className="btn" href="/games">
               ดูหน้าบอร์ดเกม

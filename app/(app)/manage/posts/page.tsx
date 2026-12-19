@@ -44,7 +44,7 @@ export default async function PostsPage({
   return (
     <div className="stack stack--full">
       <section className="card">
-        <CardHead title="โพสต์">
+        <CardHead page title="โพสต์">
           <Link className="btn btn--primary" href="/manage/posts/new">
             <Icon name="pencil" />
             สร้างโพสต์

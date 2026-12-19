@@ -12,9 +12,20 @@ const prompt = Prompt({
   display: "swap",
 });
 
+// ที่อยู่ของเว็บสำหรับลิงก์เต็มในหัวหน้า (รูปตัวอย่างตอนแชร์ลิงก์) Vercel ใส่ค่าโดเมนจริงให้เอง ในเครื่องใช้ localhost
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3220";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: "HW LAB", template: "%s | HW LAB" },
   description: "ระบบสมาชิกและทักษะของ Hardware Laboratory, KMITL",
+  // รูปที่ขึ้นเมื่อส่งลิงก์ในไลน์หรือโซเชียล ใช้รูปเดียวกับส่วนบนของหน้าแล็บ
+  openGraph: {
+    siteName: "HW LAB",
+    images: [{ url: "/landing/hero-training-room.jpg" }],
+  },
 };
 
 export default function RootLayout({
