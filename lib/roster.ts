@@ -10,6 +10,7 @@ import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { applySampleSkills } from "@/lib/dev-sample";
 import { mediaSrc } from "@/lib/media";
+import { fullNameOf, type NameRow } from "@/lib/person-name";
 
 // รายชื่อสมาชิกจริงสำหรับหน้าหลังล็อกอิน ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
@@ -47,10 +48,12 @@ export const getRoster = cache(async (): Promise<Roster> => {
   const rows = new Map<string, SkillRow>();
   const verified: Record<string, Record<string, 2 | 3>> = {};
   let hidden: Person[] = [];
+  // ชื่อและนามสกุลของสมาชิก (0028) อ่านด้วยบัญชีที่ล็อกอิน จึงได้ของทุกคน ไม่ใช่เฉพาะคนที่เปิดแสดงสาธารณะ
+  const names = new Map<string, { full: string; pub: boolean }>();
   const sample = await sampleOn();
   if (hasSupabase && !sample) {
     const supabase = await createSupabaseServer();
-    const [skills, hid, approved] = await Promise.all([
+    const [skills, hid, approved, nameRows] = await Promise.all([
       // select("*") เพราะช่อง caps และ notes มาใน 0013 ถ้าระบุชื่อช่องที่ยังไม่มี จะอ่านไม่ได้ทั้งตาราง
       supabase.from("member_skills").select("*"),
       // ก่อนรัน 0011 ช่อง left_at ยังไม่มี คำถามนี้จะ error แล้วถูกข้ามไป
@@ -65,7 +68,16 @@ export const getRoster = cache(async (): Promise<Roster> => {
         .select("person_id, target, level")
         .eq("status", "approved")
         .like("target", "skill:%"),
+      // ก่อนรัน 0028 ตารางนี้ยังไม่มี คำถามนี้จะ error แล้วถูกข้ามไป
+      supabase
+        .from("person_names")
+        .select("person_id, first_name, last_name, show_public"),
     ]);
+    for (const r of ((nameRows.error ? [] : nameRows.data) ?? []) as NameRow[])
+      names.set(String(r.person_id), {
+        full: fullNameOf(r),
+        pub: r.show_public === true,
+      });
     for (const r of (approved.data ?? []) as {
       person_id: number;
       target: string;
@@ -126,6 +138,8 @@ export const getRoster = cache(async (): Promise<Roster> => {
         id: p.id,
         slug: p.slug,
         nick: p.nick,
+        fullName: names.get(p.id)?.full || undefined,
+        namePublic: names.get(p.id)?.pub,
         year: yearLabel(p.year),
         track: r?.track ?? null,
         consult: r?.consult ?? "",
@@ -147,7 +161,17 @@ export const getRoster = cache(async (): Promise<Roster> => {
     })
     .sort((a, b) => a.nick.localeCompare(b.nick, "th"));
 
-  if (sample) applySampleSkills(members, catalog.skills);
+  if (sample) {
+    applySampleSkills(members, catalog.skills);
+    // โหมดตัวอย่างไม่อ่านชื่อจริง ใส่ข้อความตัวอย่างให้ครึ่งหนึ่งของรายชื่อ เพื่อให้เห็นทั้งแบบมีและไม่มีชื่อ
+    // คนที่กำลังดูได้ชื่อตัวอย่างเสมอ จะได้เห็นสวิตช์เปิดปิดในหน้าแก้โปรไฟล์
+    members.forEach((m, i) => {
+      if (i % 2 === 0 || m.id === member?.personId) {
+        m.fullName = "ชื่อจริง นามสกุล (ตัวอย่าง)";
+        m.namePublic = i % 4 === 0;
+      }
+    });
+  }
 
   const meId = member?.personId ?? null;
   // สมาชิกที่ล็อกอินได้แต่ยังไม่มีการ์ด จะเห็นหน้าได้ แต่ยังไม่มีโปรไฟล์ให้แก้

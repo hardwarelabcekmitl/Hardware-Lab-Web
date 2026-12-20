@@ -74,6 +74,7 @@ export function MembersClient({ initial }: { initial: Filters }) {
       if (q) {
         const hay = [
           m.nick,
+          m.fullName ?? "",
           trackName(m.track),
           ...skills
             .filter((s) => level(m, s.id) >= 2 || m.want.includes(s.id))
@@ -240,7 +241,12 @@ export function MembersClient({ initial }: { initial: Filters }) {
                     <Link className="who" href={`/members/${m.id}`}>
                       <Avatar member={m} />
                       <span>
-                        <span className="who__name">{m.nick}</span>
+                        <span className="who__name">
+                          {m.nick}
+                          {m.fullName ? (
+                            <span className="who__real">{m.fullName}</span>
+                          ) : null}
+                        </span>
                         <span className="who__meta">
                           <span>{m.year}</span>
                           <span>{trackName(m.track)}</span>

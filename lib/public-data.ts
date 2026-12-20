@@ -14,6 +14,7 @@ import {
 import { toProfile } from "@/lib/profiles";
 import { SUPABASE_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/env";
 import { mediaSrc } from "@/lib/media";
+import { fullNameOf, type NameRow } from "@/lib/person-name";
 
 // ข้อมูลของหน้าสาธารณะ (โพสต์และสมาชิก) ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
 //
@@ -96,7 +97,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
           }),
       },
     });
-    const [posts, people, profiles, certified] = await Promise.all([
+    const [posts, people, profiles, certified, names] = await Promise.all([
       // select("*") เพื่อให้ใช้ได้ทั้งก่อนและหลังเพิ่มช่อง kind
       db
         .from("activities")
@@ -113,6 +114,8 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
       // ฟังก์ชันนี้มาใน 0012 คืนเฉพาะชื่อเรื่องกับระดับของคนที่การ์ดเป็นสาธารณะและไม่ได้ปิดการแสดง
       // get: true = เรียกแบบ GET เพื่อให้ Next.js เก็บคำตอบใน cache ได้เหมือนคำถามอื่นในหน้านี้
       db.rpc("certified_skills", {}, { get: true }),
+      // ชื่อและนามสกุล (0028) กฎของตารางคืนเฉพาะคนที่เปิดแสดงสาธารณะ ถ้ายังไม่ได้รัน จะได้ error แล้วข้ามไป
+      db.from("person_names").select("person_id, first_name, last_name"),
     ]);
     // คีย์ของสมาชิกคือ people.id (0015) แปลงเป็นข้อความ เพื่อให้ทั้งเว็บเทียบ id แบบเดียวกัน
     const certifiedOf = new Map<string, { target: string; level: 2 | 3 }[]>();
@@ -126,6 +129,12 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
       list.push({ target: r.target, level: r.level === 3 ? 3 : 2 });
       certifiedOf.set(id, list);
     }
+    const nameOf = new Map(
+      (((names.error ? [] : names.data) ?? []) as NameRow[]).map((r) => [
+        String(r.person_id),
+        fullNameOf(r),
+      ]),
+    );
     const profileOf = new Map(
       ((profiles.error ? [] : profiles.data) ?? []).map((r) => [
         String(r.person_id),
@@ -164,6 +173,7 @@ export const getPublicData = cache(async (): Promise<PublicData> => {
         slug: r.profilename,
         legacySlug: r.legacy_slug,
         nick: r.nickname,
+        fullName: nameOf.get(String(r.id)) || undefined,
         year: toYear(r.year),
         labs: (r.labs ?? ["hardware"]).filter(
           (l): l is Lab => l === "hardware" || l === "smc",

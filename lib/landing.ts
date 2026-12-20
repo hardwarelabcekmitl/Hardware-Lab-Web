@@ -40,6 +40,7 @@ export type Person = {
   slug: string; // ชื่อโปรไฟล์ (people.profilename) ใช้เป็นทางของหน้าโปรไฟล์ /profile/<slug> สมาชิกเปลี่ยนเองได้
   legacySlug?: string; // slug เดิมก่อนเปลี่ยนเป็นชื่อโปรไฟล์ ลิงก์เก่า /profile/<slug เดิม> ส่งต่อมาที่ชื่อปัจจุบัน
   nick: string;
+  fullName?: string; // ชื่อและนามสกุล มีเฉพาะคนที่เปิดแสดงในหน้าสาธารณะเอง (person_names ใน 0028)
   year: Year;
   labs: Lab[];
   image?: string; // ไม่มีรูปจะแสดงตัวอักษรแรกของชื่อเล่นแทน

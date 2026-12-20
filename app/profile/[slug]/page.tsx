@@ -91,6 +91,9 @@ export default async function PersonPage({ params }: Props) {
               ))}
             </p>
             <h1>{person.nick}</h1>
+            {person.fullName ? (
+              <p className="pub-profile__realname">{person.fullName}</p>
+            ) : null}
             {profile.headline ? (
               <p className="pub-profile__headline">{profile.headline}</p>
             ) : null}

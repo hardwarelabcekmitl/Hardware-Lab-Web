@@ -979,6 +979,16 @@ a.chip--more:focus-visible {
   font-size: var(--text-base);
   line-height: var(--leading-head);
 }
+/* ชื่อและนามสกุล ต่อท้ายชื่อเล่นในรายชื่อ และใต้ชื่อเล่นในหน้าโปรไฟล์ */
+.who__real {
+  margin-inline-start: var(--space-xs);
+  font-weight: 400;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.realname {
+  color: var(--color-neutral);
+}
 .who__meta {
   display: flex;
   flex-wrap: wrap;

@@ -1071,6 +1071,10 @@ a.fame:focus-visible {
 .pub-profile .pub-note {
   margin-block-start: var(--space-md);
 }
+.pub-profile__realname {
+  margin-block-start: var(--space-2xs);
+  color: var(--color-on-night-2);
+}
 .pub-profile__headline {
   margin-block-start: var(--space-xs);
   font-size: var(--text-lg);

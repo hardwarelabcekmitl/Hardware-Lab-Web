@@ -223,6 +223,8 @@ function MemberForm({
     handle: "",
     isPublic: member ? member.isPublic || !member.slug : true,
     leadTracks: member?.leadTracks ?? [],
+    firstName: member?.firstName ?? "",
+    lastName: member?.lastName ?? "",
     roomAccess: member?.roomAccess ?? true,
     loanBlocked: member?.loanBlocked ?? false,
   });
@@ -258,7 +260,16 @@ function MemberForm({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     run(
-      () => (creating ? addMember(f) : updateMember(f)),
+      () => {
+        // ส่งชื่อและนามสกุลเฉพาะเมื่อแก้จริง กันชื่อหายถ้าหน้านี้โหลดชื่อเดิมมาไม่ได้
+        const nameChanged =
+          (f.firstName ?? "") !== (member?.firstName ?? "") ||
+          (f.lastName ?? "") !== (member?.lastName ?? "");
+        const input = nameChanged
+          ? f
+          : { ...f, firstName: undefined, lastName: undefined };
+        return creating ? addMember(input) : updateMember(input);
+      },
       creating
         ? `เพิ่ม ${f.nickname} แล้ว เข้าสู่ระบบด้วย ${f.email} ได้ทันที`
         : `บันทึก ${f.nickname} แล้ว`,
@@ -371,6 +382,33 @@ function MemberForm({
               </span>
             </label>
           </div>
+
+          <div className="form__two">
+            <label className="form__row">
+              <span className="form__label">ชื่อ</span>
+              <input
+                className="input"
+                maxLength={60}
+                autoComplete="off"
+                value={f.firstName ?? ""}
+                onChange={(e) => set("firstName", e.target.value)}
+              />
+            </label>
+            <label className="form__row">
+              <span className="form__label">นามสกุล</span>
+              <input
+                className="input"
+                maxLength={60}
+                autoComplete="off"
+                value={f.lastName ?? ""}
+                onChange={(e) => set("lastName", e.target.value)}
+              />
+            </label>
+          </div>
+          <p className="field__help">
+            ชื่อและนามสกุลเห็นเฉพาะสมาชิกที่เข้าสู่ระบบ
+            คนนอกจะเห็นเมื่อเจ้าของเปิดแสดงเองในหน้าแก้โปรไฟล์ เว้นว่างได้
+          </p>
 
           {creating || !member.slug ? (
             <label className="form__row">

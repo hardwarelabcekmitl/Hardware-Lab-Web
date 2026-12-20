@@ -10,6 +10,7 @@ import { dbMessage } from "@/lib/db-error";
 import { PUBLIC_DATA_TAG } from "@/lib/public-data";
 import { MEMBER_EMAIL_DOMAIN } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { NAME_MAX } from "@/lib/person-name";
 
 // รับสมาชิกใหม่ แก้ และนำออก ทำผ่านฟังก์ชันในฐานข้อมูล (0011) ซึ่งตรวจสิทธิ์กรรมการอีกชั้น
 const MIGRATION = "0011_member_admin.sql";
@@ -33,6 +34,44 @@ const refresh = () => {
   updateTag(PUBLIC_DATA_TAG);
   revalidatePath("/", "layout");
 };
+
+// ชื่อและนามสกุลของสมาชิก (ตาราง person_names ใน 0028) ผูกกับการ์ด คนที่ยังไม่มีการ์ดจึงยังใส่ไม่ได้
+// บันทึกเฉพาะช่องชื่อ ไม่แตะ show_public ที่เจ้าของตั้งเอง ชื่อว่าง = ลบแถวออก ก่อนรัน 0028 จะข้ามไปถ้าไม่ได้กรอกชื่อ
+async function setName(
+  studentId: string,
+  first: string | undefined,
+  last: string | undefined,
+): Promise<Result> {
+  if (first === undefined) return {};
+  const firstName = first.trim();
+  const lastName = (last ?? "").trim();
+  const supabase = await createSupabaseServer();
+  const { data: row } = await supabase
+    .from("members")
+    .select("person_id")
+    .eq("student_id", studentId)
+    .maybeSingle();
+  const personId = row?.person_id as number | null | undefined;
+  if (personId == null)
+    return firstName
+      ? { error: "บันทึกข้อมูลอื่นแล้ว แต่สมาชิกคนนี้ยังไม่มีการ์ด จึงยังใส่ชื่อและนามสกุลไม่ได้" }
+      : {};
+  const { error } = firstName
+    ? await supabase.from("person_names").upsert({
+        person_id: personId,
+        first_name: firstName,
+        last_name: lastName,
+        updated_at: new Date().toISOString(),
+      })
+    : await supabase.from("person_names").delete().eq("person_id", personId);
+  if (!error) return {};
+  // PGRST205 = ยังไม่มีตาราง (ยังไม่ได้รัน 0028)
+  if (error.code === "PGRST205" || error.code === "42P01")
+    return firstName
+      ? { error: "บันทึกข้อมูลอื่นแล้ว แต่ใส่ชื่อและนามสกุลยังไม่ได้ ต้องรัน 0028_person_names.sql ก่อน" }
+      : {};
+  return fail("บันทึกข้อมูลอื่นแล้ว แต่บันทึกชื่อและนามสกุลไม่สำเร็จ", error);
+}
 
 // ตั้งสายที่เป็นหัวหน้าสาย (ฟังก์ชัน admin_set_leads ใน 0012) ก่อนรัน 0012 จะข้ามไปถ้าไม่ได้เลือกสายไหน
 async function setLeads(studentId: string, tracks: string[]): Promise<Result> {
@@ -86,6 +125,8 @@ export type MemberInput = {
   handle: string; // ชื่อโปรไฟล์เริ่มต้นของการ์ด ใช้ตอนสร้างการ์ดเท่านั้น สมาชิกเปลี่ยนเองได้ภายหลัง
   isPublic: boolean;
   leadTracks: string[]; // สายที่ให้เป็นหัวหน้าสาย
+  firstName?: string; // ชื่อและนามสกุล (0028) ไม่ส่ง = ไม่เปลี่ยน ส่งชื่อว่าง = ลบชื่อออก
+  lastName?: string;
   roomAccess: boolean; // มีสิทธิ์เข้าห้อง 503
   loanBlocked: boolean; // ระงับสิทธิ์ยืมอุปกรณ์
 };
@@ -94,6 +135,13 @@ function check(input: MemberInput, creating: boolean): string | null {
   if (!/^\d{8}$/.test(input.studentId)) return "รหัสนักศึกษาต้องเป็นตัวเลข 8 หลัก";
   if (!input.nickname.trim()) return "ใส่ชื่อเล่น";
   if (input.nickname.trim().length > 30) return "ชื่อเล่นยาวเกิน 30 ตัวอักษร";
+  if (
+    (input.firstName ?? "").trim().length > NAME_MAX ||
+    (input.lastName ?? "").trim().length > NAME_MAX
+  )
+    return `ชื่อและนามสกุลยาวได้ช่องละไม่เกิน ${NAME_MAX} ตัวอักษร`;
+  if (!(input.firstName ?? "").trim() && (input.lastName ?? "").trim())
+    return "ใส่ชื่อด้วย หรือเว้นว่างทั้งชื่อและนามสกุล";
   if (!YEARS.includes(input.year)) return "เลือกชั้นปี";
   if (!input.labs.length || input.labs.some((l) => !LABS.includes(l)))
     return "เลือกแล็บอย่างน้อยหนึ่งแล็บ";
@@ -138,8 +186,9 @@ export async function addMember(input: MemberInput): Promise<Result> {
         input.loanBlocked === true,
       )
     : {};
+  const name = await setName(input.studentId, input.firstName, input.lastName);
   refresh();
-  return leads.error ? leads : room;
+  return leads.error ? leads : room.error ? room : name;
 }
 
 export async function updateMember(input: MemberInput): Promise<Result> {
@@ -170,8 +219,9 @@ export async function updateMember(input: MemberInput): Promise<Result> {
         input.loanBlocked === true,
       )
     : {};
+  const name = await setName(input.studentId, input.firstName, input.lastName);
   refresh();
-  return leads.error ? leads : room;
+  return leads.error ? leads : room.error ? room : name;
 }
 
 export async function removeMember(studentId: string): Promise<Result> {

@@ -27,6 +27,8 @@ type Draft = Profile & {
   track: string | null;
   consult: string;
   profilename: string; // ชื่อในลิงก์หน้าสาธารณะ /profile/<ชื่อ>
+  fullName?: string; // ชื่อและนามสกุลที่กรรมการใส่ให้ (แก้ที่นี่ไม่ได้) ไม่มี = ยังไม่ได้ใส่
+  namePublic: boolean; // แสดงชื่อและนามสกุลในหน้าสาธารณะ
 };
 const EMPTY_WORK: ProfileWork = { title: "", detail: "", url: "", year: "" };
 
@@ -125,6 +127,8 @@ export function ProfileEditor({
     const res = await saveProfile({
       ...d,
       works: d.works.filter((w) => w.title.trim()),
+      // ส่งค่านี้เฉพาะเมื่อมีชื่อในระบบแล้ว ไม่มีชื่อก็ไม่มีอะไรให้เปิดปิด
+      namePublic: d.fullName ? d.namePublic : undefined,
     }).catch(() => ({ error: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง" }));
     setSaving(false);
     if (res.error) return setError(res.error);
@@ -388,6 +392,23 @@ export function ProfileEditor({
             />
             แสดงทักษะที่กรรมการรับรองในหน้าสาธารณะ (แสดงเฉพาะชื่อเรื่องกับระดับ)
           </label>
+
+          {d.fullName ? (
+            <div className="form__row">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={d.namePublic}
+                  onChange={(e) => set("namePublic", e.target.checked)}
+                />
+                แสดงชื่อและนามสกุลในหน้าสาธารณะ
+              </label>
+              <span className="field__help">
+                ชื่อในระบบคือ {d.fullName} สมาชิกที่เข้าสู่ระบบเห็นอยู่แล้ว
+                ถ้าไม่เลือกข้อนี้ คนนอกจะเห็นเฉพาะชื่อเล่น ชื่อสะกดผิดแจ้งกรรมการแล็บ
+              </span>
+            </div>
+          ) : null}
 
           <div className="form__row">
             <span className="form__label">ช่องทางติดต่อ</span>

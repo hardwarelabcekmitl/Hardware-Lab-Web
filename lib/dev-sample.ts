@@ -473,6 +473,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
       labs: p.labs,
       isPublic: i !== 5,
       leadTracks: i === 4 ? ["embedded", "iot"] : [],
+      firstName: i % 2 === 0 ? "ชื่อจริง" : "",
+      lastName: i % 2 === 0 ? "นามสกุล (ตัวอย่าง)" : "",
       roomAccess: i !== 6,
       loanBlocked: i === 7,
     }));
@@ -484,6 +486,8 @@ export async function sampleAdminMembers(): Promise<AdminMember[]> {
     committee: false,
     roles: [],
     slug: null,
+    firstName: "",
+    lastName: "",
     roomAccess: true,
     loanBlocked: false,
     labs: ["hardware"],

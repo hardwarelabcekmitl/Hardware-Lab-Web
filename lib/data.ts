@@ -17,6 +17,8 @@ export type Member = {
   id: string; // people.id ของการ์ดเป็นข้อความ คีย์ที่ไม่เปลี่ยน ใช้ในลิงก์ /members/<id>
   slug: string; // ชื่อโปรไฟล์ ใช้ในลิงก์หน้าสาธารณะ /profile/<slug>
   nick: string;
+  fullName?: string; // ชื่อและนามสกุล สมาชิกที่เข้าสู่ระบบเห็นของทุกคน (person_names ใน 0028) ไม่มี = ยังไม่ได้ใส่
+  namePublic?: boolean; // เจ้าของเปิดแสดงชื่อและนามสกุลในหน้าสาธารณะ
   year: string;
   track: string | null; // track id, null = ยังไม่แน่ใจ
   consult: string;

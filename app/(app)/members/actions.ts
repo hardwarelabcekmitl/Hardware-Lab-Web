@@ -55,6 +55,7 @@ export type ProfileInput = Profile & {
   track: string | null;
   consult: string;
   profilename?: string; // ชื่อในลิงก์หน้าสาธารณะ ไม่ส่ง = ไม่เปลี่ยน
+  namePublic?: boolean; // แสดงชื่อและนามสกุลในหน้าสาธารณะ ไม่ส่ง = ไม่เปลี่ยน (0028)
 };
 
 export async function saveProfile(
@@ -120,6 +121,24 @@ export async function saveProfile(
           nameError.code === "P0001"
             ? nameError.message
             : dbMessage("บันทึกชื่อโปรไฟล์ไม่สำเร็จ", nameError),
+      };
+  }
+
+  // เปิดปิดการแสดงชื่อและนามสกุลของตัวเอง ฟังก์ชันแก้ได้เฉพาะแถวของคนที่เรียก (0028)
+  if (typeof input.namePublic === "boolean") {
+    const { error: showError } = await supabase.rpc("set_name_public", {
+      p_show: input.namePublic,
+    });
+    if (showError)
+      return {
+        error:
+          showError.code === "P0001"
+            ? showError.message
+            : dbMessage(
+                "บันทึกการแสดงชื่อไม่สำเร็จ",
+                showError,
+                "0028_person_names.sql",
+              ),
       };
   }
 

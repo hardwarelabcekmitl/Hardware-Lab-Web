@@ -242,6 +242,9 @@ export function MemberProfile({
             </PhotoZoom>
             <div>
               <h1>{member.nick}</h1>
+              {member.fullName ? (
+                <p className="realname">{member.fullName}</p>
+              ) : null}
               {profile.headline ? (
                 <p className="lede">{profile.headline}</p>
               ) : null}
@@ -449,6 +452,8 @@ export function MemberProfile({
             track: member.track,
             consult: member.consult,
             profilename: member.slug,
+            fullName: member.fullName,
+            namePublic: member.namePublic === true,
           }}
           fallbackPhoto={cardPhoto}
           onClose={() => setEditingProfile(false)}
