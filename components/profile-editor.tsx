@@ -27,7 +27,8 @@ type Draft = Profile & {
   track: string | null;
   consult: string;
   profilename: string; // ชื่อในลิงก์หน้าสาธารณะ /profile/<ชื่อ>
-  fullName?: string; // ชื่อและนามสกุลที่กรรมการใส่ให้ (แก้ที่นี่ไม่ได้) ไม่มี = ยังไม่ได้ใส่
+  firstName: string; // ชื่อและนามสกุลของตัวเอง แก้เองได้ (0029) ว่าง = ยังไม่มีในระบบ
+  lastName: string;
   namePublic: boolean; // แสดงชื่อและนามสกุลในหน้าสาธารณะ
 };
 const EMPTY_WORK: ProfileWork = { title: "", detail: "", url: "", year: "" };
@@ -122,13 +123,21 @@ export function ProfileEditor({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const nameChanged =
+      d.firstName.trim() !== initial.firstName.trim() ||
+      d.lastName.trim() !== initial.lastName.trim();
+    if (nameChanged && !d.firstName.trim())
+      return setError("ใส่ชื่อ หรือกดยกเลิกเพื่อใช้ชื่อเดิม");
     setSaving(true);
     setError("");
     const res = await saveProfile({
       ...d,
       works: d.works.filter((w) => w.title.trim()),
-      // ส่งค่านี้เฉพาะเมื่อมีชื่อในระบบแล้ว ไม่มีชื่อก็ไม่มีอะไรให้เปิดปิด
-      namePublic: d.fullName ? d.namePublic : undefined,
+      // ส่งชื่อเฉพาะเมื่อแก้จริง คนที่ไม่ได้แตะช่องชื่อจึงบันทึกได้แม้ยังไม่ได้รัน 0029
+      firstName: nameChanged ? d.firstName : undefined,
+      lastName: nameChanged ? d.lastName : undefined,
+      // เปิดปิดการแสดงได้เมื่อมีชื่อแล้วเท่านั้น
+      namePublic: d.firstName.trim() ? d.namePublic : undefined,
     }).catch(() => ({ error: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง" }));
     setSaving(false);
     if (res.error) return setError(res.error);
@@ -393,22 +402,43 @@ export function ProfileEditor({
             แสดงทักษะที่กรรมการรับรองในหน้าสาธารณะ (แสดงเฉพาะชื่อเรื่องกับระดับ)
           </label>
 
-          {d.fullName ? (
-            <div className="form__row">
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={d.namePublic}
-                  onChange={(e) => set("namePublic", e.target.checked)}
-                />
-                แสดงชื่อและนามสกุลในหน้าสาธารณะ
-              </label>
-              <span className="field__help">
-                ชื่อในระบบคือ {d.fullName} สมาชิกที่เข้าสู่ระบบเห็นอยู่แล้ว
-                ถ้าไม่เลือกข้อนี้ คนนอกจะเห็นเฉพาะชื่อเล่น ชื่อสะกดผิดแจ้งกรรมการแล็บ
-              </span>
-            </div>
-          ) : null}
+          <div className="form__two">
+            <label className="form__row">
+              <span className="form__label">ชื่อ</span>
+              <input
+                className="input"
+                maxLength={60}
+                autoComplete="given-name"
+                value={d.firstName}
+                onChange={(e) => set("firstName", e.target.value)}
+              />
+            </label>
+            <label className="form__row">
+              <span className="form__label">นามสกุล</span>
+              <input
+                className="input"
+                maxLength={60}
+                autoComplete="family-name"
+                value={d.lastName}
+                onChange={(e) => set("lastName", e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="form__row">
+            <span className="field__help">
+              สมาชิกที่เข้าสู่ระบบเห็นชื่อและนามสกุลนี้ สะกดผิดแก้ได้ที่นี่
+              คนนอกจะเห็นเมื่อเลือกข้อด้านล่าง
+            </span>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={d.namePublic}
+                disabled={!d.firstName.trim()}
+                onChange={(e) => set("namePublic", e.target.checked)}
+              />
+              แสดงชื่อและนามสกุลในหน้าสาธารณะ
+            </label>
+          </div>
 
           <div className="form__row">
             <span className="form__label">ช่องทางติดต่อ</span>

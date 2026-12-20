@@ -18,6 +18,8 @@ export type Member = {
   slug: string; // ชื่อโปรไฟล์ ใช้ในลิงก์หน้าสาธารณะ /profile/<slug>
   nick: string;
   fullName?: string; // ชื่อและนามสกุล สมาชิกที่เข้าสู่ระบบเห็นของทุกคน (person_names ใน 0028) ไม่มี = ยังไม่ได้ใส่
+  firstName?: string; // ชื่อและนามสกุลแยกช่อง ใช้ในหน้าแก้โปรไฟล์ของเจ้าของ
+  lastName?: string;
   namePublic?: boolean; // เจ้าของเปิดแสดงชื่อและนามสกุลในหน้าสาธารณะ
   year: string;
   track: string | null; // track id, null = ยังไม่ได้เลือกสาย

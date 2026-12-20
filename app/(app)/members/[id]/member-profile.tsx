@@ -455,7 +455,8 @@ export function MemberProfile({
             track: member.track,
             consult: member.consult,
             profilename: member.slug,
-            fullName: member.fullName,
+            firstName: member.firstName ?? "",
+            lastName: member.lastName ?? "",
             namePublic: member.namePublic === true,
           }}
           fallbackPhoto={cardPhoto}

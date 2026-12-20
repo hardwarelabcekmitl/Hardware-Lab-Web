@@ -49,7 +49,10 @@ export const getRoster = cache(async (): Promise<Roster> => {
   const verified: Record<string, Record<string, 2 | 3>> = {};
   let hidden: Person[] = [];
   // ชื่อและนามสกุลของสมาชิก (0028) อ่านด้วยบัญชีที่ล็อกอิน จึงได้ของทุกคน ไม่ใช่เฉพาะคนที่เปิดแสดงสาธารณะ
-  const names = new Map<string, { full: string; pub: boolean }>();
+  const names = new Map<
+    string,
+    { full: string; first: string; last: string; pub: boolean }
+  >();
   const sample = await sampleOn();
   if (hasSupabase && !sample) {
     const supabase = await createSupabaseServer();
@@ -76,6 +79,8 @@ export const getRoster = cache(async (): Promise<Roster> => {
     for (const r of ((nameRows.error ? [] : nameRows.data) ?? []) as NameRow[])
       names.set(String(r.person_id), {
         full: fullNameOf(r),
+        first: r.first_name.trim(),
+        last: (r.last_name ?? "").trim(),
         pub: r.show_public === true,
       });
     for (const r of (approved.data ?? []) as {
@@ -139,6 +144,8 @@ export const getRoster = cache(async (): Promise<Roster> => {
         slug: p.slug,
         nick: p.nick,
         fullName: names.get(p.id)?.full || undefined,
+        firstName: names.get(p.id)?.first,
+        lastName: names.get(p.id)?.last,
         namePublic: names.get(p.id)?.pub,
         year: yearLabel(p.year),
         track: r?.track ?? null,
@@ -168,6 +175,8 @@ export const getRoster = cache(async (): Promise<Roster> => {
     members.forEach((m, i) => {
       if (i % 2 === 0 || m.id === member?.personId) {
         m.fullName = "ชื่อจริง นามสกุล (ตัวอย่าง)";
+        m.firstName = "ชื่อจริง";
+        m.lastName = "นามสกุล (ตัวอย่าง)";
         m.namePublic = i % 4 === 0;
       }
     });

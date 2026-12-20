@@ -17,6 +17,7 @@ import {
 import { PUBLIC_DATA_TAG } from "@/lib/public-data";
 import { inOwnFolder, ownPhotoPrefixes } from "@/lib/own-folders";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { NAME_MAX } from "@/lib/person-name";
 
 // บันทึกทักษะของสมาชิกที่ล็อกอินอยู่ ลงตาราง member_skills
 // แก้ได้เฉพาะของตัวเอง ตรวจที่นี่และที่กฎของตาราง (0007_member_skills.sql)
@@ -55,6 +56,8 @@ export type ProfileInput = Profile & {
   track: string | null;
   consult: string;
   profilename?: string; // ชื่อในลิงก์หน้าสาธารณะ ไม่ส่ง = ไม่เปลี่ยน
+  firstName?: string; // ชื่อและนามสกุลของตัวเอง ไม่ส่ง = ไม่เปลี่ยน (0029)
+  lastName?: string;
   namePublic?: boolean; // แสดงชื่อและนามสกุลในหน้าสาธารณะ ไม่ส่ง = ไม่เปลี่ยน (0028)
 };
 
@@ -121,6 +124,27 @@ export async function saveProfile(
           nameError.code === "P0001"
             ? nameError.message
             : dbMessage("บันทึกชื่อโปรไฟล์ไม่สำเร็จ", nameError),
+      };
+  }
+
+  // แก้ชื่อและนามสกุลของตัวเอง ฟังก์ชันตรวจความยาวและแก้ได้เฉพาะแถวของคนที่เรียก (0029)
+  // ทำก่อนการเปิดปิดการแสดง เพราะคนที่เพิ่งใส่ชื่อครั้งแรกยังไม่มีแถวให้เปิดปิด
+  if (typeof input.firstName === "string") {
+    const first = input.firstName.trim().slice(0, NAME_MAX);
+    const last = (input.lastName ?? "").trim().slice(0, NAME_MAX);
+    if (!first) return { error: "ใส่ชื่อ" };
+    const { error: saveNameError } = await supabase.rpc("set_my_name", {
+      p_first: first,
+      p_last: last,
+    });
+    if (saveNameError)
+      return {
+        error:
+          saveNameError.code === "P0001"
+            ? saveNameError.message
+            : saveNameError.code === "PGRST202"
+              ? "ยังแก้ชื่อไม่ได้ กรรมการต้องรัน 0029_set_my_name.sql ใน Supabase ก่อน"
+              : dbMessage("บันทึกชื่อและนามสกุลไม่สำเร็จ", saveNameError, "0029_set_my_name.sql"),
       };
   }
 
