@@ -100,9 +100,10 @@ function Distribution({
 }
 
 function DistLegend() {
+  // แถบคิดจากคนที่ระบุระดับแล้ว จึงไม่มีส่วน "ยังไม่ได้ระบุ" ให้อธิบาย
   return (
     <ul className="legend dist-legend">
-      {SEGMENTS.map((g) => (
+      {SEGMENTS.filter((g) => g.key !== "u").map((g) => (
         <li key={g.key}>
           <span className={`dist__key dist__seg--${g.key}`} />
           {g.label}
@@ -116,7 +117,8 @@ function Bars({
   rows,
   total,
 }: {
-  rows: { key: string; label: string; n: number; href?: string }[];
+  // of = ตัวหารของแถวนั้น ถ้ามี แท่งจะยาวตามสัดส่วน n ต่อ of และป้ายเขียนว่า "n จาก of"
+  rows: { key: string; label: string; n: number; of?: number; href?: string }[];
   total: number;
 }) {
   const max = Math.max(1, ...rows.map((r) => r.n));
@@ -132,12 +134,22 @@ function Bars({
             <span className="hbar__name">{r.label}</span>
           )}
           <span className="hbar__track" aria-hidden="true">
-            <i style={{ inlineSize: `${(100 * r.n) / max}%` }} />
+            <i
+              style={{
+                inlineSize: `${(100 * r.n) / (r.of ? Math.max(r.of, 1) : max)}%`,
+              }}
+            />
           </span>
-          <span className="hbar__n">
-            {r.n}
-            <span className="visually-hidden"> จาก {total} คน</span>
-          </span>
+          {r.of ? (
+            <span className="hbar__n hbar__n--of">
+              {r.n} จาก {r.of}
+            </span>
+          ) : (
+            <span className="hbar__n">
+              {r.n}
+              <span className="visually-hidden"> จาก {total} คน</span>
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -153,10 +165,12 @@ const BANDS: { key: string; label: string; grades: Grade[] }[] = [
 ];
 // ต่ำกว่านี้ไม่แสดง เพราะเดาได้ว่าเกรดเป็นของใคร
 const MIN_GRADES = 3;
+// สัดส่วนขั้นต่ำของคนที่ระบุระดับแล้ว ก่อนจะถือว่ากราฟบอกภาพของกลุ่มนั้นได้
+const LOW_COVERAGE = 0.3;
 
 export default async function DashboardPage() {
   const [
-    { members },
+    { members, me },
     member,
     { items: sessions, now },
     { items: evidence },
@@ -180,11 +194,21 @@ export default async function DashboardPage() {
   const total = members.length;
   const begun = members.filter(started);
 
+  // ชั้นปีละกี่คนที่ระบุระดับแล้ว จากสมาชิกของชั้นปีนั้น
   const byYear = YEARS.map((y) => ({
     key: y,
     label: y,
-    n: members.filter((m) => m.year === y).length,
-  })).filter((r) => r.n);
+    n: begun.filter((m) => m.year === y).length,
+    of: members.filter((m) => m.year === y).length,
+  })).filter((r) => r.of);
+  // ข้อมูลจากคนส่วนน้อยบอกภาพของทั้งแล็บไม่ได้ ต่ำกว่าเกณฑ์นี้หน้าจะบอกตรง ๆ และไม่วาดตารางแยกชั้นปี
+  const lowCoverage = begun.length < total * LOW_COVERAGE;
+  // ชั้นปีที่มีคนระบุระดับมากพอจะเทียบกันได้ (อย่างน้อย 3 คน และไม่น้อยกว่า 30% ของชั้นปี)
+  const heatYears = YEARS.filter((y) => {
+    const r = byYear.find((b) => b.key === y);
+    return r ? r.n >= 3 && r.n >= r.of * LOW_COVERAGE : false;
+  });
+  const meStarted = me.id ? started(me) : true;
   const byTrack = ALL_TRACKS.map((t) => ({
     key: t.id,
     label: t.name,
@@ -245,12 +269,21 @@ export default async function DashboardPage() {
         <div className="hero__id">
           <div>
             <h1>ภาพรวมแล็บ</h1>
+            <p className="bignum">
+              <strong>{begun.length}</strong> จาก {total} คน ระบุระดับทักษะแล้ว
+            </p>
             <p className="lede">
-              สมาชิก {total} คน ระบุระดับทักษะแล้ว {begun.length} คน
-              ตัวเลขทั้งหมดเป็นยอดรวม ไม่มีชื่อคนและไม่จัดอันดับ
+              {lowCoverage && begun.length
+                ? `กราฟทักษะในหน้านี้คิดจาก ${begun.length} คนนี้เท่านั้น ยังบอกภาพของทั้งแล็บไม่ได้ จนกว่าจะมีคนระบุระดับมากขึ้น`
+                : "ตัวเลขทั้งหมดเป็นยอดรวม ไม่มีชื่อคนและไม่จัดอันดับ"}
             </p>
           </div>
         </div>
+        {me.id && !meStarted ? (
+          <Link className="btn btn--primary" href={`/members/${me.id}?edit=1`}>
+            ระบุระดับของฉัน
+          </Link>
+        ) : null}
       </section>
 
       {/* ยังไม่มีสมาชิกระบุระดับ: ไม่วาดกราฟเปล่า บอกครั้งเดียวว่าจะมีอะไรและเริ่มจากตรงไหน */}
@@ -267,13 +300,15 @@ export default async function DashboardPage() {
       ) : (
         <>
           <section className="card" aria-labelledby="d-basics">
-            <CardHead title="ระดับทักษะพื้นฐานของทั้งแล็บ" id="d-basics" />
+            <CardHead title="ระดับทักษะพื้นฐาน" id="d-basics">
+              <span className="count">{begun.length} คน</span>
+            </CardHead>
             <DistLegend />
-            <Distribution skills={BASICS} members={members} />
+            <Distribution skills={BASICS} members={begun} />
             <p className="hint">
-              ตัวเลขในแถบคือจำนวนคน ขวาสุดคือคนที่ทำได้เองหรือสอนได้
-              และจำนวนที่กรรมการรับรองแล้วในนั้น ดูรายข้อและเกณฑ์ที่หน้า{" "}
-              <Link href="/basics">พื้นฐาน</Link>
+              คิดจากสมาชิก {begun.length} คนที่ระบุระดับแล้ว ตัวเลขในแถบคือจำนวนคน
+              ขวาสุดคือคนที่ทำได้เองหรือสอนได้ และจำนวนที่กรรมการรับรองแล้วในนั้น
+              ดูรายข้อและเกณฑ์ที่หน้า <Link href="/basics">พื้นฐาน</Link>
             </p>
           </section>
 
@@ -352,63 +387,72 @@ export default async function DashboardPage() {
             )}
           </section>
 
-          <section className="card" aria-labelledby="d-heat">
-            <CardHead title="พื้นฐานแยกตามชั้นปี" id="d-heat" />
-            <p className="hint">
-              แต่ละช่องคือจำนวนคนที่ทำได้เองหรือสอนได้ จากสมาชิกในชั้นปีนั้นที่ระบุระดับแล้ว
-              ช่องยิ่งเข้มยิ่งมีสัดส่วนมาก
-            </p>
-            <div className="heat-wrap">
-              <table className="heat">
-                <thead>
-                  <tr>
-                    <th scope="col">ทักษะ</th>
-                    {YEARS.map((y) => (
-                      <th key={y} scope="col">
-                        {y}
-                        <span className="heat__sub">
-                          {begun.filter((m) => m.year === y).length} คน
-                        </span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {BASICS.map((s) => (
-                    <tr key={s.id}>
-                      <th scope="row">{s.name}</th>
-                      {YEARS.map((y) => {
-                        const group = begun.filter((m) => m.year === y);
-                        const n = group.filter(
-                          (m) => level(m, s.id) >= 2,
-                        ).length;
-                        if (!group.length)
+          {/* ชั้นปีที่มีคนตอบน้อยจะได้ช่องเต็มทุกช่อง (เช่น 1 จาก 1) ซึ่งอ่านผิดได้ว่าทั้งชั้นปีทำได้ จึงแสดงเฉพาะชั้นปีที่ข้อมูลพอ */}
+          {heatYears.length ? (
+            <section className="card" aria-labelledby="d-heat">
+              <CardHead title="พื้นฐานแยกตามชั้นปี" id="d-heat" />
+              <p className="hint">
+                แต่ละช่องคือจำนวนคนที่ทำได้เองหรือสอนได้ จากสมาชิกในชั้นปีนั้นที่ระบุระดับแล้ว
+                ช่องยิ่งเข้มยิ่งมีสัดส่วนมาก แสดงเฉพาะชั้นปีที่มีคนระบุระดับอย่างน้อย 3 คน
+                และไม่น้อยกว่า 30% ของชั้นปี
+              </p>
+              <div className="heat-wrap">
+                <table className="heat">
+                  <thead>
+                    <tr>
+                      <th scope="col">ทักษะ</th>
+                      {heatYears.map((y) => (
+                        <th key={y} scope="col">
+                          {y}
+                          <span className="heat__sub">
+                            {begun.filter((m) => m.year === y).length} คน
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {BASICS.map((s) => (
+                      <tr key={s.id}>
+                        <th scope="row">{s.name}</th>
+                        {heatYears.map((y) => {
+                          const group = begun.filter((m) => m.year === y);
+                          const n = group.filter(
+                            (m) => level(m, s.id) >= 2,
+                          ).length;
+                          if (!group.length)
+                            return (
+                              <td
+                                key={y}
+                                className="heat__cell heat__cell--none"
+                              >
+                                <span aria-hidden="true">-</span>
+                                <span className="visually-hidden">
+                                  ยังไม่มีข้อมูล
+                                </span>
+                              </td>
+                            );
+                          const pct = Math.round((100 * n) / group.length);
+                          // ครึ่งล่างใช้โทนอ่อน (ตัวหนังสือเข้ม) ครึ่งบนใช้โทนเข้ม (ตัวหนังสือขาว) ข้ามช่วงกลางที่ตัวหนังสืออ่านยากทั้งสองสี
+                          const mix =
+                            pct < 50 ? pct * 0.7 : 65 + (pct - 50) * 0.7;
                           return (
-                            <td key={y} className="heat__cell heat__cell--none">
-                              <span aria-hidden="true">-</span>
-                              <span className="visually-hidden">ยังไม่มีข้อมูล</span>
+                            <td
+                              key={y}
+                              className={`heat__cell${pct >= 50 ? " is-dark" : ""}`}
+                              style={{ "--heat": mix } as CSSProperties}
+                            >
+                              {n}/{group.length}
                             </td>
                           );
-                        const pct = Math.round((100 * n) / group.length);
-                        // ครึ่งล่างใช้โทนอ่อน (ตัวหนังสือเข้ม) ครึ่งบนใช้โทนเข้ม (ตัวหนังสือขาว) ข้ามช่วงกลางที่ตัวหนังสืออ่านยากทั้งสองสี
-                        const mix =
-                          pct < 50 ? pct * 0.7 : 65 + (pct - 50) * 0.7;
-                        return (
-                          <td
-                            key={y}
-                            className={`heat__cell${pct >= 50 ? " is-dark" : ""}`}
-                            style={{ "--heat": mix } as CSSProperties}
-                          >
-                            {n}/{group.length}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : null}
         </>
       )}
 
@@ -444,7 +488,7 @@ export default async function DashboardPage() {
             weight: 1 + byYear.length * 0.8,
             node: (
               <section className="card" aria-labelledby="d-year">
-                <CardHead title="สมาชิกตามชั้นปี" id="d-year" />
+                <CardHead title="ระบุระดับแล้ว แยกตามชั้นปี" id="d-year" />
                 <Bars rows={byYear} total={total} />
               </section>
             ),
@@ -471,54 +515,74 @@ export default async function DashboardPage() {
 
       {begun.length ? (
         <section className="card" aria-labelledby="d-special">
-          <CardHead title="ระดับทักษะเฉพาะทาง" id="d-special" />
+          <CardHead title="ระดับทักษะเฉพาะทาง" id="d-special">
+            <span className="count">{begun.length} คน</span>
+          </CardHead>
           <DistLegend />
-          <Distribution skills={SPECIALS} members={members} />
+          <Distribution skills={SPECIALS} members={begun} />
         </section>
       ) : null}
 
       <div className="duo">
         <section className="card" aria-labelledby="d-sess">
           <CardHead title="รอบสอน" id="d-sess" />
-          <dl className="facts">
-            <div>
-              <dt>กำลังจะมา</dt>
-              <dd>{upcoming.length} รอบ</dd>
-            </div>
-            <div>
-              <dt>สอนไปแล้วใน 60 วัน</dt>
-              <dd>{held.length} รอบ</dd>
-            </div>
-            <div>
-              <dt>ลงชื่อรวม</dt>
-              <dd>{signups} ครั้ง</dd>
-            </div>
-            <div>
-              <dt>มาเรียนจริง</dt>
-              <dd>
-                {attended} ครั้ง
-                {signups ? ` (${Math.round((100 * attended) / signups)}%)` : ""}
-              </dd>
-            </div>
-          </dl>
+          {upcoming.length + held.length === 0 ? (
+            <p className="dash">
+              ยังไม่มีรอบสอนที่กำลังจะมา และยังไม่มีรอบที่สอนไปใน 60 วันนี้{" "}
+              <Link href="/sessions">เปิดรอบสอน</Link>
+            </p>
+          ) : (
+            <dl className="facts">
+              <div>
+                <dt>กำลังจะมา</dt>
+                <dd>{upcoming.length} รอบ</dd>
+              </div>
+              <div>
+                <dt>สอนไปแล้วใน 60 วัน</dt>
+                <dd>{held.length} รอบ</dd>
+              </div>
+              <div>
+                <dt>ลงชื่อรวม</dt>
+                <dd>{signups} ครั้ง</dd>
+              </div>
+              <div>
+                <dt>มาเรียนจริง</dt>
+                <dd>
+                  {attended} ครั้ง
+                  {signups
+                    ? ` (${Math.round((100 * attended) / signups)}%)`
+                    : ""}
+                </dd>
+              </div>
+            </dl>
+          )}
         </section>
         <section className="card" aria-labelledby="d-ev">
           <CardHead title="ผลงานที่ส่งให้กรรมการตรวจ" id="d-ev" />
-          <dl className="facts">
-            <div>
-              <dt>กรรมการรับรองแล้ว</dt>
-              <dd>{approved} ชิ้น</dd>
-            </div>
-            {reviews ? (
+          {approved + pending === 0 ? (
+            <p className="dash">
+              ยังไม่มีผลงานที่ส่งให้กรรมการตรวจ ส่งได้จากหน้า{" "}
+              <Link href="/basics">พื้นฐาน</Link> และแผนที่ทักษะของแต่ละสาย
+            </p>
+          ) : (
+            <dl className="facts">
               <div>
-                <dt>รอตรวจ</dt>
-                <dd>
-                  {pending} ชิ้น{" "}
-                  {pending ? <Link href="/manage/reviews">ไปตรวจ</Link> : null}
-                </dd>
+                <dt>กรรมการรับรองแล้ว</dt>
+                <dd>{approved} ชิ้น</dd>
               </div>
-            ) : null}
-          </dl>
+              {reviews ? (
+                <div>
+                  <dt>รอตรวจ</dt>
+                  <dd>
+                    {pending} ชิ้น{" "}
+                    {pending ? (
+                      <Link href="/manage/reviews">ไปตรวจ</Link>
+                    ) : null}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          )}
         </section>
       </div>
 
@@ -526,8 +590,8 @@ export default async function DashboardPage() {
         <section className="card" aria-labelledby="d-grade">
           <CardHead title="เกรดในวิชาที่ผูกกับทักษะ" id="d-grade" />
           <p className="hint">
-            เห็นเฉพาะกรรมการและผู้ที่มีสิทธิ์ดูเกรด นับจากเกรดที่สมาชิกนำเข้าเอง วิชาที่มีไม่ถึง {MIN_GRADES}{" "}
-            คนไม่แสดง เพื่อไม่ให้ระบุตัวเจ้าของเกรดได้
+            เห็นเฉพาะกรรมการและผู้ที่มีสิทธิ์ดูเกรด นับจากเกรดที่สมาชิกนำเข้าเอง วิชาที่มีไม่ถึง{" "}
+            {MIN_GRADES} คนไม่แสดง เพื่อไม่ให้ระบุตัวเจ้าของเกรดได้
           </p>
           <ul className="legend dist-legend">
             {BANDS.map((b) => (

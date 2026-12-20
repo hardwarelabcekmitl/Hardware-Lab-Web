@@ -6684,3 +6684,22 @@ a.ibtn.is-active {
     min-height: 2.75rem;
   }
 }
+
+/* ── หน้าภาพรวม: ตัวเลขนำของหน้า (เลขเดียวที่ต้องรู้ก่อนอ่านกราฟ) ─── */
+.bignum {
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-lg);
+  line-height: var(--leading-head);
+}
+.bignum strong {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+/* แถวที่ป้ายท้ายแท่งเป็นแบบ "3 จาก 26" ต้องการช่องป้ายกว้างกว่าช่องตัวเลขเดี่ยว */
+.hbar:has(.hbar__n--of) {
+  grid-template-columns: minmax(3rem, 5rem) minmax(0, 1fr) 5rem;
+}
+.hbar__n--of {
+  white-space: nowrap;
+}
