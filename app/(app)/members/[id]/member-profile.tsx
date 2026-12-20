@@ -426,7 +426,7 @@ export function MemberProfile({
             .filter((x) => x.id !== member.id && level(x, s.id) === 3)
             .sort(byNick);
           return (
-            <div key={s.id}>
+            <div key={s.id} className="side__group">
               <h3>
                 <span className="chip chip--want">
                   <Icon name="heart" className="icon--sm" />

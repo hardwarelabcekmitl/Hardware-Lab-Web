@@ -203,6 +203,10 @@ export function IconSprite() {
         <circle cx="6" cy="18.5" r="1.6" />
         <path d="M11.5 18.5H20" />
       </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24">
+        <path d="M6 20.5v-16" />
+        <path d="M6 5.5h11l-2.2 3.5 2.2 3.5H6" />
+      </symbol>
       <symbol id="i-bell" viewBox="0 0 24 24">
         <path d="M6.5 16.5v-5.2a5.5 5.5 0 0 1 11 0v5.2l1.5 2H5l1.5-2Z" />
         <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />

@@ -70,6 +70,11 @@ export const NAV: NavItem[] = [
     icon: "list",
     label: "ฟีเจอร์ของเว็บ",
     top: true,
+    // แจ้งปัญหาอยู่หมวดเดียวกัน จะได้ไม่ต้องเพิ่มปุ่มบนแถบบน (แถบบนบนมือถือเต็มแล้ว)
+    pages: [
+      { id: "features", href: "/features", label: "ฟีเจอร์ของเว็บ" },
+      { id: "report", href: "/report", label: "แจ้งปัญหา" },
+    ],
   },
   // ดูเว็บด้วยข้อมูลสมมติ ใช้สาธิตให้กรรมการดู (lib/sample-mode.ts) สมาชิกทุกคนเปิดได้
   { id: "mockup", href: "/mockup", icon: "eye", label: "Mockup", wide: true },

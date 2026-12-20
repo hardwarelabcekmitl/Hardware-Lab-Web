@@ -254,7 +254,13 @@ export function MembersClient({ initial }: { initial: Filters }) {
                       </span>
                     </Link>
                   </td>
-                  <td className="cell-list">
+                  <td
+                    className={
+                      teaches(skills, m).length
+                        ? "cell-list"
+                        : "cell-list is-empty"
+                    }
+                  >
                     <span className="cell-ico ico-teach">
                       <Icon name="cap" className="icon--sm" />
                       <span className="visually-hidden">สอนได้</span>
@@ -266,7 +272,13 @@ export function MembersClient({ initial }: { initial: Filters }) {
                       member={m}
                     />
                   </td>
-                  <td className="cell-list">
+                  <td
+                    className={
+                      wants(skills, m).length
+                        ? "cell-list"
+                        : "cell-list is-empty"
+                    }
+                  >
                     <span className="cell-ico ico-want">
                       <Icon name="heart" className="icon--sm" />
                       <span className="visually-hidden">อยากเรียน</span>

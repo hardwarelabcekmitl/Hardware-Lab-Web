@@ -9,6 +9,7 @@ import { ANNOUNCE, getNotes } from "@/lib/notes";
 import { getProjects } from "@/lib/projects";
 import { getRoster } from "@/lib/roster";
 import { getSessions } from "@/lib/sessions";
+import { getReportInbox } from "@/lib/reports";
 
 // รายการของกระดิ่งแจ้งเตือนบนแถบบน: ชุดเดียวกับ "รายการของฉัน" ในหน้าแรก บวกประกาศใหม่ของกรรมการ
 // อ่านอย่างเดียว ไม่มีตารางแจ้งเตือนแยก สถานะ "เห็นแล้ว" เก็บในเบราว์เซอร์ของแต่ละเครื่อง (components/bell.tsx)
@@ -41,12 +42,15 @@ export async function getBell(): Promise<InboxItem[]> {
     now,
     catalog,
     projects: projects.items,
-    loans: await getLoanInbox({
+    loans: [
+      ...(await getLoanInbox({
       meId,
       roomAccess: member.roomAccess,
       committee: isCommittee(member),
       memberIds: members.map((m) => m.id),
-    }),
+    })),
+      ...(await getReportInbox({ meId, committee: isCommittee(member), now })),
+    ],
   });
   const since = new Date(now - ANNOUNCE_DAYS * 864e5).toISOString();
   const news: InboxItem[] = announce

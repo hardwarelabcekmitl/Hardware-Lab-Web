@@ -954,6 +954,11 @@ a.chip--more:focus-visible {
 .mtable .cell-list {
   grid-column: 1 / -1;
 }
+/* บนจอแคบแต่ละคนเป็นการ์ด แถวสอนได้และอยากเรียนที่ยังว่างไม่ต้องแสดง ไม่งั้นทุกการ์ดมีขีดสองบรรทัด
+   บนจอกว้างเป็นตาราง ช่องต้องอยู่ครบจึงแสดงขีดตามเดิม (ดู media ด้านล่าง) */
+.mtable .cell-list.is-empty {
+  display: none;
+}
 .mtable .cell-basics {
   grid-row: 1;
   grid-column: 2;
@@ -1190,6 +1195,10 @@ a.chip--more:focus-visible {
 }
 .side h3:first-of-type {
   margin-block-start: 0;
+}
+/* หัวข้อแต่ละกลุ่มอยู่ในกล่องของตัวเอง จึงเป็น h3 ตัวแรกของกล่องทุกตัวและไม่มีระยะบน ระยะห่างระหว่างกลุ่มจึงต้องตั้งที่กล่อง */
+.side__group + .side__group {
+  margin-block-start: var(--space-md);
 }
 .side__none {
   font-size: var(--text-xs);
@@ -5625,6 +5634,9 @@ a.sess__topic:hover {
       inset 0 calc(-1 * var(--rule-hair)) var(--color-rule);
     transition: background-color var(--dur-micro) var(--ease-out);
   }
+  .mtable .cell-list.is-empty {
+    display: table-cell;
+  }
   .mtable td:first-child {
     border-radius: var(--radius-inner) 0 0 var(--radius-inner);
     box-shadow:
@@ -5695,6 +5707,16 @@ a.sess__topic:hover {
   .chip--link {
     line-height: 1.75rem;
     padding-inline: var(--space-sm);
+  }
+  /* ลิงก์และปุ่มเล็กที่เดิมสูง 32 ถึง 36px ให้สูงเท่าเกณฑ์แตะบนจอสัมผัส (ตรวจ 20 ธ.ค. 2569) */
+  .more-link,
+  .subnav__link,
+  .skill__link {
+    min-height: 2.75rem;
+  }
+  .composer__send {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }
 
@@ -6618,4 +6640,47 @@ a.ibtn.is-active {
   background: var(--color-current);
   border-color: var(--color-current);
   color: var(--color-current-ink);
+}
+
+/* ── แจ้งปัญหา (/report) ใช้แถวแบบเดียวกับรายการยืม (.loan) ─── */
+.rep__detail {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.rep__reply {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-inner);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-ink);
+  font-size: var(--text-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.rep__agent {
+  overflow-wrap: anywhere;
+}
+.rep__manage > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.rep__manage[open] > summary {
+  margin-block-end: var(--space-sm);
+}
+.rep__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+.rep__acts--start {
+  justify-content: flex-start;
+  margin-block-start: var(--space-md);
+}
+@media (pointer: coarse) {
+  .rep__manage > summary {
+    min-height: 2.75rem;
+  }
 }

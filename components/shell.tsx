@@ -128,8 +128,8 @@ export function Shell({
           <Link
             className={item.id === "features" ? "ibtn is-active" : "ibtn"}
             href="/features"
-            aria-label="ฟีเจอร์ของเว็บ: มีอะไรแล้ว และกำลังจะทำอะไร"
-            title="ฟีเจอร์ของเว็บ: มีอะไรแล้ว และกำลังจะทำอะไร"
+            aria-label="ฟีเจอร์ของเว็บ และแจ้งปัญหา"
+            title="ฟีเจอร์ของเว็บ และแจ้งปัญหา"
             aria-current={item.id === "features" ? "page" : undefined}
           >
             <Icon name="list" />

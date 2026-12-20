@@ -32,6 +32,7 @@ import { getRoster } from "@/lib/roster";
 import { isUpcoming } from "@/lib/session-format";
 import { getSessions } from "@/lib/sessions";
 import { dateParts, dayKey, hhmm } from "@/lib/thai-date";
+import { getReportInbox } from "@/lib/reports";
 
 export const metadata: Metadata = { title: "หน้าแรก" };
 
@@ -75,12 +76,15 @@ export default async function HomePage() {
     now,
     catalog,
     projects: projects.items,
-    loans: await getLoanInbox({
+    loans: [
+      ...(await getLoanInbox({
       meId,
       roomAccess: Boolean(member?.roomAccess),
       committee,
       memberIds: members.map((m) => m.id),
-    }),
+    })),
+      ...(await getReportInbox({ meId, committee, now })),
+    ],
   });
 
   const missing = BASICS.filter((s) => level(user, s.id) < 2);

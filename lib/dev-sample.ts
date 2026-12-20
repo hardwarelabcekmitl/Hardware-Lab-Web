@@ -27,6 +27,7 @@ import type { Project } from "@/lib/project-format";
 import { getPublicData } from "@/lib/public-data";
 import type { SessionItem } from "@/lib/session-format";
 import type { SkillEvent } from "@/lib/skill-log";
+import type { Report } from "@/lib/report-format";
 
 // ข้อมูลสมมติของหน้าหลังล็อกอิน ใช้เมื่อโหมดข้อมูลสมมติเปิด (lib/sample-mode.ts):
 // ในเครื่องด้วย HWLAB_SKIP_AUTH=1 หรือบนเว็บจริงเมื่อสมาชิกเปิด Mockup ที่หน้า /mockup
@@ -1280,4 +1281,30 @@ export function sampleRoom(): RoomDoc {
     note: "",
   }));
   return { current, plan: [] };
+}
+
+// รายการแจ้งปัญหาสมมติ สำหรับหน้า /report ในโหมดตัวอย่าง
+export async function sampleReports(): Promise<Report[]> {
+  if (sampleEmpty) return [];
+  const { me, others } = await sampleWorld();
+  const now = Date.now();
+  const rows: [Report["kind"], string, string, Report["status"], string][] = [
+    ["bug", "/inventory", "กดขอยืมแล้วปุ่มค้าง ไม่ขึ้นว่าส่งคำขอแล้วหรือยัง (ตัวอย่าง)", "open", ""],
+    ["idea", "", "อยากให้ปฏิทินกรองเฉพาะกิจกรรมของสายตัวเองได้ (ตัวอย่าง)", "open", ""],
+    ["bug", "/members", "ค้นชื่อภาษาอังกฤษแล้วไม่เจอ (ตัวอย่าง)", "doing", "รับเรื่องแล้ว กำลังดูตัวค้นหา (ตัวอย่าง)"],
+    ["bug", "/home", "ลิงก์เปิดปฏิทินบนมือถือกดยาก (ตัวอย่าง)", "done", "ขยายพื้นที่กดแล้ว (ตัวอย่าง)"],
+  ];
+  return rows.map(([kind, page, detail, status, reply], i) => ({
+    id: i + 1,
+    by: i === 1 ? me : (others[i] ?? me),
+    kind,
+    page,
+    detail,
+    photos: [],
+    agent: i === 0 ? "ตัวอย่าง: Chrome บน Android | จอ 390x844" : "",
+    status,
+    reply,
+    createdAt: iso(now - (i + 1) * DAY),
+    closedAt: status === "done" ? iso(now - DAY) : null,
+  }));
 }
