@@ -75,7 +75,7 @@ export function MembersClient({ initial }: { initial: Filters }) {
         const hay = [
           m.nick,
           m.fullName ?? "",
-          trackName(m.track),
+          m.track ? trackName(m.track) : "",
           ...skills
             .filter((s) => level(m, s.id) >= 2 || m.want.includes(s.id))
             .map((s) => s.name),
@@ -249,7 +249,7 @@ export function MembersClient({ initial }: { initial: Filters }) {
                         </span>
                         <span className="who__meta">
                           <span>{m.year}</span>
-                          <span>{trackName(m.track)}</span>
+                          {m.track ? <span>{trackName(m.track)}</span> : null}
                         </span>
                       </span>
                     </Link>

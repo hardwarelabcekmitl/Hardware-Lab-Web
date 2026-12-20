@@ -23,7 +23,11 @@ export default async function TracksPage() {
             <p className="lede">เลือกสายที่สนใจ แล้วดูแผนที่ว่าควรเรียนอะไรก่อนหลัง</p>
           </div>
         </div>
-        <span className="chip">สายของฉัน: {trackName(user.track)}</span>
+        <span className="chip">
+          {user.track
+            ? `สายของฉัน: ${trackName(user.track)}`
+            : "ยังไม่ได้เลือกสายของฉัน"}
+        </span>
       </section>
 
       {TRACK_GROUPS.map((g) => (

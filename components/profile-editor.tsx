@@ -446,7 +446,7 @@ export function ProfileEditor({
                 value={d.track ?? ""}
                 onChange={(e) => set("track", e.target.value || null)}
               >
-                <option value="">ยังไม่แน่ใจ</option>
+                <option value="">ยังไม่เลือก</option>
                 {TRACK_GROUPS.map((g) => (
                   <optgroup key={g.name} label={g.name}>
                     {g.tracks.map((t) => (

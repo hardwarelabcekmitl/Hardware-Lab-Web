@@ -257,9 +257,12 @@ export function MemberProfile({
                   >
                     {trackName(member.track)}
                   </Link>
-                ) : (
-                  <span className="chip">{trackName(null)}</span>
-                )}
+                ) : mine ? (
+                  // สายที่ยังไม่เลือกแสดงเฉพาะในหน้าของเจ้าของเอง พร้อมทางไปเลือก หน้าของคนอื่นเว้นว่างไว้
+                  <Link className="chip chip--link" href="/tracks">
+                    เลือกสายที่สนใจ
+                  </Link>
+                ) : null}
               </div>
             </div>
           </div>

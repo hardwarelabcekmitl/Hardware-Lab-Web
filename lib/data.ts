@@ -20,7 +20,7 @@ export type Member = {
   fullName?: string; // ชื่อและนามสกุล สมาชิกที่เข้าสู่ระบบเห็นของทุกคน (person_names ใน 0028) ไม่มี = ยังไม่ได้ใส่
   namePublic?: boolean; // เจ้าของเปิดแสดงชื่อและนามสกุลในหน้าสาธารณะ
   year: string;
-  track: string | null; // track id, null = ยังไม่แน่ใจ
+  track: string | null; // track id, null = ยังไม่ได้เลือกสาย
   consult: string;
   skills: Record<string, Level>;
   want: string[];
@@ -38,7 +38,8 @@ export const LEVELS = ["ยังไม่เคยทำ", "กำลังเ�
 export const TEACH_DEFAULT =
   "ผ่านเกณฑ์ทำได้เองแล้ว และสอนสมาชิกคนอื่นจนผ่านเกณฑ์ทำได้เองอย่างน้อยหนึ่งคน หรือเปิดรอบสอนเรื่องนี้แล้วมีผู้ผ่าน";
 export const YEARS = ["ปี 1", "ปี 2", "ปี 3", "ปี 4", "ป.โท"];
-export const TRACK_UNSURE = "ยังไม่แน่ใจ";
+// ใช้กับตัวกรองและหน้าของเจ้าของเอง ในรายชื่อของคนอื่นไม่แสดงข้อความนี้ซ้ำทุกแถว (สายที่ยังไม่เลือกคือช่องว่าง)
+export const TRACK_UNSURE = "ยังไม่ได้เลือกสาย";
 
 // ร่างรายชื่อสาย จัดกลุ่มตามโพสต์ CE Smart Career 2026 ที่มาอยู่ใน docs/career-paths.md
 export const TRACK_GROUPS: TrackGroup[] = [

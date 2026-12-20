@@ -283,7 +283,13 @@ export default async function HomePage() {
               <h1>สวัสดี {user.nick}</h1>
               <div className="chips">
                 {user.year ? <span className="chip">{user.year}</span> : null}
-                <span className="chip">{trackName(user.track)}</span>
+                {user.track ? (
+                  <span className="chip">{trackName(user.track)}</span>
+                ) : (
+                  <Link className="chip chip--link" href="/tracks">
+                    เลือกสายที่สนใจ
+                  </Link>
+                )}
               </div>
             </div>
           </div>

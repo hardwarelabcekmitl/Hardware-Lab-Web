@@ -145,7 +145,8 @@ export function PersonRow({ member }: { member: Member }) {
         <span>
           <span className="person__name">{member.nick}</span>
           <span className="person__meta">
-            {member.year} สาย {trackName(member.track)}
+            {member.year}
+            {member.track ? ` สาย ${trackName(member.track)}` : ""}
           </span>
         </span>
       </Link>
