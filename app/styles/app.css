@@ -4571,6 +4571,11 @@ a.hbar__name:hover {
   gap: var(--space-xs);
   margin-block-end: var(--space-md);
 }
+/* ชิปลิงก์ต้องหดได้เมื่อจอแคบกว่าข้อความ ไม่งั้นลิงก์ยาวจะล้นออกนอกจอ (li เป็น flex item จึงต้องปลด min-width) */
+.cv-links > li {
+  min-width: 0;
+  max-width: 100%;
+}
 .cv-link {
   display: inline-flex;
   align-items: center;
@@ -4589,7 +4594,9 @@ a.hbar__name:hover {
   flex: none;
   color: var(--color-accent);
 }
+/* ข้อความของลิงก์ยาวได้ไม่เกินราว 40 ตัวอักษร เกินนั้นตัดท้ายด้วยจุดไข่ปลา ลิงก์เต็มอยู่ใน title */
 .cv-link__text {
+  max-inline-size: 22rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

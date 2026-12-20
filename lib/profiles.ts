@@ -129,11 +129,16 @@ export function hrefOf(kind: LinkKind, value: string) {
 }
 
 // ตัดข้อความยาวของลิงก์ให้เหลือส่วนที่อ่านแล้วรู้ว่าเป็นของใคร เช่น github.com/pentor
+// รหัสท้ายลิงก์ที่เครื่องสร้าง (Notion ใส่เลขฐานสิบหก 32 ตัว บางเว็บใส่ UUID) ไม่ช่วยให้อ่านรู้เรื่อง จึงตัดออกจากข้อความที่แสดง
+// ลิงก์จริงใน href ยังเป็นค่าเต็ม ถ้าข้อความยังยาว CSS (.cv-link__text) จะตัดท้ายด้วยจุดไข่ปลา
+const MACHINE_ID =
+  /[-_/]?(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 export function shortLink(kind: LinkKind, value: string) {
   if (kind === "email" || kind === "line") return value;
   try {
     const u = new URL(value);
-    return (u.hostname.replace(/^www\./, "") + u.pathname).replace(/\/$/, "");
+    const path = u.pathname.replace(/\/$/, "").replace(MACHINE_ID, "");
+    return u.hostname.replace(/^www\./, "") + path;
   } catch {
     return value;
   }

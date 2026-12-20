@@ -17,6 +17,7 @@ export function ProfileLinks({ profile }: { profile: Profile }) {
             <a
               className="cv-link"
               href={hrefOf(k.id, v)}
+              title={k.id === "email" || k.id === "line" ? undefined : v}
               {...(k.id === "email"
                 ? {}
                 : { target: "_blank", rel: "noopener noreferrer" })}
