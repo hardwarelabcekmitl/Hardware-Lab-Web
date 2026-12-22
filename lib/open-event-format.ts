@@ -62,6 +62,7 @@ export type EventResponse = {
 };
 
 export const LIMIT = {
+  owners: 30,
   fields: 40,
   options: 30,
   links: 6,
@@ -232,6 +233,26 @@ export function toOpenEvent(r: Row, isImage: (src: string) => boolean): OpenEven
 }
 export const EVENT_COLUMNS =
   "id, slug, title, tag, detail, cover, gallery, links, fields, closes_at, accepting, is_public, kmitl_only, done_message, one_per_account, allow_edit";
+// หน้าจัดการอ่านผู้รับผิดชอบเพิ่ม (0032) หน้าสาธารณะไม่อ่านสองช่องนี้
+export const ADMIN_EVENT_COLUMNS = `${EVENT_COLUMNS}, owners, shared`;
+
+// ผู้รับผิดชอบของอีเวนต์ (0032) id เป็น people.id แบบข้อความ
+export type EventAccess = { owners: string[]; shared: boolean };
+
+export const cleanOwners = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? [...new Set(v.map(String).filter((x) => /^[0-9]{1,12}$/.test(x)))].slice(0, LIMIT.owners)
+    : [];
+
+// จัดการอีเวนต์นี้ได้ไหม กฎเดียวกับ can_manage_event_row ใน 0032: กรรมการทุกอัน
+// ผู้มีสิทธิ์ events.manage เฉพาะอันที่เป็นผู้รับผิดชอบ หรืออันที่เปิดให้ผู้มีสิทธิ์รับสมัครทุกคนเห็น
+export const canManageEvent = (
+  m: { perms: readonly string[]; personId: string | null },
+  e: EventAccess,
+) =>
+  m.perms.includes("all") ||
+  (m.perms.includes("events.manage") &&
+    (e.shared || (m.personId !== null && e.owners.includes(m.personId))));
 
 // ข้อความของคำตอบหนึ่งช่อง สำหรับแสดงและไฟล์ Excel
 export const answerText = (a: Answer | undefined) =>

@@ -7,6 +7,7 @@ import { getMember } from "@/lib/auth";
 import { MEDIA_BUCKET, MEDIA_PUBLIC_PREFIX, isAllowedImage } from "@/lib/media";
 import {
   cleanFields,
+  cleanOwners,
   closesFromDate,
 } from "@/lib/open-event-format";
 import { PUBLIC_EVENTS_TAG } from "@/lib/public-events";
@@ -69,8 +70,20 @@ export async function saveEvent(
   const kmitl = form.get("kmitl_only") === "on";
   const once = kmitl && form.get("one_per_account") === "on";
 
+  // ผู้รับผิดชอบ (0032): ผู้ที่ไม่ใช่กรรมการต้องอยู่ในรายชื่อเสมอ ไม่งั้นบันทึกแล้วจะมองไม่เห็นอีเวนต์ของตัวเอง
+  const shared = form.get("shared") === "on";
+  const owners = cleanOwners(json(form, "owners"));
+  const committee = member.perms.includes("all");
+  if (!committee && !shared) {
+    if (!member.personId)
+      return { error: "บัญชีนี้ยังไม่มีการ์ด จึงเป็นผู้รับผิดชอบไม่ได้ เปิดให้ผู้มีสิทธิ์รับสมัครทุกคนเห็นแทน" };
+    if (!owners.includes(member.personId)) owners.unshift(member.personId);
+  }
+
   const row = {
     title,
+    owners: owners.map(Number),
+    shared,
     tag: text(form, "tag", 40) || "อีเวนต์",
     detail: detail || null,
     cover,
@@ -95,8 +108,13 @@ export async function saveEvent(
       .select("cover, gallery, detail, done_message")
       .eq("id", id)
       .maybeSingle();
-    const { error } = await supabase.from("open_events").update(row).eq("id", id);
-    if (error) return { error: `บันทึกไม่สำเร็จ: ${error.message}` };
+    const { data: saved, error } = await supabase
+      .from("open_events")
+      .update(row)
+      .eq("id", id)
+      .select("id");
+    if (error) return { error: `บันทึกไม่สำเร็จ: ${dbHint(error)}` };
+    if (!saved?.length) return { error: "บันทึกไม่สำเร็จ คุณไม่ได้เป็นผู้รับผิดชอบอีเวนต์นี้" };
     const keep = new Set(imagesOf(row));
     await removeImages(supabase, imagesOf(before).filter((u) => !keep.has(u)));
   } else {
@@ -107,7 +125,7 @@ export async function saveEvent(
       .single();
     if (error)
       return {
-        error: `บันทึกไม่สำเร็จ: ${error.message}${error.code === "42P01" ? " (รัน 0016_open_events.sql แล้วหรือยัง)" : ""}`,
+        error: `บันทึกไม่สำเร็จ: ${dbHint(error)}`,
       };
     id = data.id;
   }
@@ -148,6 +166,11 @@ export async function deleteEvent(id: string): Promise<SaveState> {
   refresh();
   redirect("/manage/events?deleted=1");
 }
+
+const dbHint = (e: { message: string; code?: string }) =>
+  e.code === "42703" || e.code === "PGRST204"
+    ? `${e.message} (รัน 0032_event_owners.sql แล้วหรือยัง)`
+    : e.message;
 
 function refresh() {
   updateTag(PUBLIC_EVENTS_TAG);

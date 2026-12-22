@@ -9,6 +9,7 @@ import {
 } from "@/app/(app)/manage/events/actions";
 import { Icon } from "@/components/icons";
 import { RichField } from "@/components/rich-field";
+import { useRoster } from "@/components/roster";
 import { CardHead } from "@/components/ui";
 import {
   DONE_DEFAULT,
@@ -19,6 +20,7 @@ import {
   newFieldId,
   type FieldType,
   type FormField,
+  type EventAccess,
   type OpenEvent,
 } from "@/lib/open-event-format";
 import { dayKey } from "@/lib/thai-date";
@@ -42,10 +44,12 @@ export function EventForm({
   initial,
   responses = 0,
   canUpload,
+  managers,
 }: {
-  initial?: OpenEvent;
+  initial?: OpenEvent & Partial<EventAccess>;
   responses?: number;
   canUpload: boolean;
+  managers: { ids: string[]; everyone: boolean };
 }) {
   const [state, action, saving] = useActionState<SaveState, FormData>(
     saveEvent,
@@ -446,6 +450,8 @@ export function EventForm({
         </div>
       </section>
 
+      <OwnersCard initial={initial} managers={managers} />
+
       <section className="card">
         <div className="form__end">
           <span className="qchecks">
@@ -544,5 +550,111 @@ function DeleteBox({ id, responses }: { id: string; responses: number }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+// ผู้รับผิดชอบ (0032): ผู้มีสิทธิ์รับสมัครที่ถูกเพิ่มเห็นและจัดการอีเวนต์นี้ได้ กรรมการเห็นทุกอันอยู่แล้ว
+// ตัวเลือกคือสมาชิกที่ไม่ใช่กรรมการและมีสิทธิ์ events.manage (holdersOf ใน lib/roles.ts)
+function OwnersCard({
+  initial,
+  managers,
+}: {
+  initial?: Partial<EventAccess>;
+  managers: { ids: string[]; everyone: boolean };
+}) {
+  const { members, meId } = useRoster();
+  const byId = new Map(members.map((m) => [m.id, m]));
+  const eligible = new Set(managers.everyone ? members.map((m) => m.id) : managers.ids);
+  // อีเวนต์ใหม่ที่ผู้มีสิทธิ์รับสมัครสร้างเอง: ใส่ตัวเองไว้ก่อน
+  const [owners, setOwners] = useState<string[]>(
+    initial?.owners ?? (meId && eligible.has(meId) ? [meId] : []),
+  );
+  const [shared, setShared] = useState(initial?.shared ?? false);
+  const [pick, setPick] = useState("");
+  const choices = [...eligible]
+    .filter((id) => !owners.includes(id) && byId.has(id))
+    .map((id) => byId.get(id)!)
+    .sort((a, b) => a.nick.localeCompare(b.nick, "th"));
+
+  return (
+    <section className="card" aria-labelledby="e-owners">
+      <CardHead title="ผู้รับผิดชอบ" id="e-owners">
+        <span className="count">{owners.length}</span>
+      </CardHead>
+      <input type="hidden" name="owners" value={JSON.stringify(owners)} />
+      <div className="stack">
+        {owners.length ? (
+          <ul className="role-people">
+            {owners.map((id) => {
+              const m = byId.get(id);
+              const nick = m?.nick ?? "สมาชิกที่ไม่อยู่ในรายชื่อ";
+              return (
+                <li key={id} className="role-person">
+                  <span className="role-person__name" title={m?.year}>
+                    {id === meId ? `${nick} (คุณ)` : nick}
+                  </span>
+                  <button
+                    type="button"
+                    className="ibtn ibtn--plain"
+                    aria-label={`นำ ${nick} ออกจากผู้รับผิดชอบ`}
+                    onClick={() => setOwners((x) => x.filter((v) => v !== id))}
+                  >
+                    <Icon name="x" className="icon--sm" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="dash">ยังไม่มีผู้รับผิดชอบ</p>
+        )}
+        {choices.length ? (
+          <div className="role-add">
+            <label className="pick">
+              <span className="visually-hidden">เลือกผู้รับผิดชอบ</span>
+              <select className="select" value={pick} onChange={(e) => setPick(e.target.value)}>
+                <option value="">เลือกผู้ที่มีสิทธิ์รับสมัคร</option>
+                {choices.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nick} {m.year}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevron" />
+            </label>
+            <button
+              type="button"
+              className="btn"
+              disabled={!pick || owners.length >= LIMIT.owners}
+              onClick={() => {
+                setOwners((x) => [...x, pick]);
+                setPick("");
+              }}
+            >
+              <Icon name="plus" />
+              เพิ่ม
+            </button>
+          </div>
+        ) : eligible.size === 0 ? (
+          <p className="field__help">
+            ยังไม่มีสมาชิกที่มีสิทธิ์รับสมัคร ให้สิทธิ์ได้ที่หน้า Role และสิทธิ์
+          </p>
+        ) : null}
+        <label className="check">
+          <input
+            type="checkbox"
+            name="shared"
+            checked={shared}
+            onChange={(e) => setShared(e.target.checked)}
+          />
+          <span>ผู้ที่มีสิทธิ์รับสมัครทุกคนเห็น</span>
+        </label>
+        <p className="field__help">
+          {shared
+            ? "ผู้ที่มีสิทธิ์รับสมัครทุกคนเห็นและจัดการอีเวนต์นี้ได้ รวมถึงใบสมัคร กรรมการเห็นทุกอีเวนต์"
+            : "เฉพาะผู้รับผิดชอบเห็นและจัดการอีเวนต์นี้ได้ รวมถึงใบสมัคร กรรมการเห็นทุกอีเวนต์"}
+        </p>
+      </div>
+    </section>
   );
 }

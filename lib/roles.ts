@@ -38,3 +38,17 @@ export async function getRoles(): Promise<{ roles: Role[]; error?: string }> {
     })),
   };
 }
+
+// สมาชิกที่ไม่ใช่กรรมการแต่มีสิทธิ์นี้ (people.id) ใช้เป็นตัวเลือกผู้รับผิดชอบ เช่น ของอีเวนต์รับสมัคร
+// everyone = role สมาชิกมีสิทธิ์นี้ สมาชิกทุกคนจึงมีสิทธิ์ ใช้รายชื่อทั้งหมดแทน
+export async function holdersOf(perm: string): Promise<{ ids: string[]; everyone: boolean }> {
+  const { roles } = await getRoles();
+  const committee = new Set(
+    roles.filter((r) => r.perms.includes("all")).flatMap((r) => r.members.map((m) => m.id)),
+  );
+  const everyone = roles.some((r) => r.key === "member" && r.perms.includes(perm));
+  const ids = new Set(
+    roles.filter((r) => r.perms.includes(perm)).flatMap((r) => r.members.map((m) => m.id)),
+  );
+  return { ids: [...ids].filter((id) => !committee.has(id)), everyone };
+}

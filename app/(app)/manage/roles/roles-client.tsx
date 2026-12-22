@@ -195,8 +195,9 @@ function RoleMembersField({
             const lock = lockReason(id);
             return (
               <li key={id} className="role-person">
-                <span className="role-person__name">{nick}</span>
-                <span className="role-person__meta">{m?.year ?? ""}</span>
+                <span className="role-person__name" title={m?.year}>
+                  {nick}
+                </span>
                 <button
                   type="button"
                   className="ibtn ibtn--plain"
@@ -205,7 +206,7 @@ function RoleMembersField({
                   title={lock || undefined}
                   onClick={() => setIds((x) => x.filter((v) => v !== id))}
                 >
-                  <Icon name="x" />
+                  <Icon name="x" className="icon--sm" />
                 </button>
               </li>
             );

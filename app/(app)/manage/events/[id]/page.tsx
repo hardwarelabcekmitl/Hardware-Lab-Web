@@ -7,6 +7,7 @@ import { EventForm } from "@/components/event-form";
 import { CardHead } from "@/components/ui";
 import { getMember } from "@/lib/auth";
 import { getAdminEvent } from "@/lib/open-events";
+import { holdersOf } from "@/lib/roles";
 import { hasSupabase } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "แก้อีเวนต์" };
@@ -57,6 +58,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
         initial={event}
         responses={event.responses}
         canUpload={hasSupabase}
+        managers={await holdersOf("events.manage")}
       />
     </div>
   );

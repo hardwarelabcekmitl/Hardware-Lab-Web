@@ -1,7 +1,11 @@
 import { isAllowedImage } from "@/lib/media";
+import { getMember } from "@/lib/auth";
 import {
-  EVENT_COLUMNS,
+  ADMIN_EVENT_COLUMNS,
+  canManageEvent,
+  cleanOwners,
   toOpenEvent,
+  type EventAccess,
   type Answer,
   type EventResponse,
   type OpenEvent,
@@ -11,10 +15,35 @@ import { hasSupabase } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // อีเวนต์และใบสมัครสำหรับหน้าจัดการของกรรมการ (/manage/events) ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น
-// สิทธิ์จริงอยู่ที่กฎของตาราง: ใบสมัครอ่านได้เฉพาะกรรมการ (0016_open_events.sql)
+// เห็นเฉพาะอีเวนต์ที่จัดการได้ (canManageEvent) เพราะกฎของตารางให้สมาชิกทุกคนอ่านอีเวนต์ที่เผยแพร่แล้วด้วย
+// สิทธิ์จริงอยู่ที่กฎของตาราง: ใบสมัครและไฟล์อ่านได้เฉพาะผู้ที่จัดการอีเวนต์นั้นได้ (0032_event_owners.sql)
 // Mockup และโหมดตัวอย่างคืนข้อมูลสมมติจาก lib/dev-sample.ts
 
-export type AdminEvent = OpenEvent & { responses: number };
+export type AdminEvent = OpenEvent & EventAccess & { responses: number };
+
+type AdminRow = Parameters<typeof toOpenEvent>[0] & {
+  owners?: unknown;
+  shared?: boolean | null;
+  event_responses?: unknown;
+};
+// เขียนเป็น string ธรรมดาให้สองแบบมีชนิดเดียวกัน (แบบหลังใช้เมื่อยังไม่ได้รัน 0032)
+const SELECT_FULL: string = `${ADMIN_EVENT_COLUMNS}, event_responses(count)`;
+const SELECT_OLD: string = `${ADMIN_EVENT_COLUMNS.replace(", owners, shared", "")}, event_responses(count)`;
+
+const toAdmin = (r: AdminRow): AdminEvent => ({
+  ...toOpenEvent(r, isAllowedImage),
+  owners: cleanOwners(r.owners),
+  // ยังไม่ได้รัน 0032: ไม่มีช่อง shared ทุกอันจึงเห็นเหมือนเดิม
+  shared: r.shared !== false,
+  responses: (r.event_responses as { count: number }[] | undefined)?.[0]?.count ?? 0,
+});
+
+// ข้อมูลสมมติ: ผู้รับผิดชอบเป็นตัวเองในมุมที่เลือก จึงเห็นทุกอันเหมือนเดิม
+const toSample = (e: OpenEvent & { responses: number }): AdminEvent => ({
+  ...e,
+  owners: [],
+  shared: true,
+});
 
 export async function getAdminEvents(): Promise<{
   items: AdminEvent[];
@@ -22,21 +51,27 @@ export async function getAdminEvents(): Promise<{
 }> {
   if (await sampleOn()) {
     const { sampleOpenEvents } = await import("@/lib/dev-sample");
-    return { items: sampleOpenEvents() };
+    return { items: sampleOpenEvents().map(toSample) };
   }
   if (!hasSupabase) return { items: [] };
+  const member = await getMember();
+  if (!member) return { items: [] };
   const supabase = await createSupabaseServer();
-  const { data, error } = await supabase
+  let res = await supabase
     .from("open_events")
-    .select(`${EVENT_COLUMNS}, event_responses(count)`)
+    .select(SELECT_FULL)
     .order("created_at", { ascending: false });
-  if (error) return { items: [], error: error.message };
+  // ยังไม่ได้รัน 0032 (ไม่มีช่อง owners) อ่านแบบเดิม
+  if (res.error?.code === "42703")
+    res = await supabase
+      .from("open_events")
+      .select(SELECT_OLD)
+      .order("created_at", { ascending: false });
+  if (res.error) return { items: [], error: res.error.message };
   return {
-    items: (data ?? []).map((r) => ({
-      ...toOpenEvent(r, isAllowedImage),
-      responses:
-        (r.event_responses as unknown as { count: number }[])?.[0]?.count ?? 0,
-    })),
+    items: ((res.data ?? []) as unknown as AdminRow[])
+      .map(toAdmin)
+      .filter((e) => canManageEvent(member, e)),
   };
 }
 
@@ -44,21 +79,27 @@ export async function getAdminEvent(id: string): Promise<AdminEvent | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   if (await sampleOn()) {
     const { sampleOpenEvents } = await import("@/lib/dev-sample");
-    return sampleOpenEvents().find((e) => e.id === id) ?? null;
+    const ev = sampleOpenEvents().find((e) => e.id === id);
+    return ev ? toSample(ev) : null;
   }
   if (!hasSupabase) return null;
+  const member = await getMember();
+  if (!member) return null;
   const supabase = await createSupabaseServer();
-  const { data } = await supabase
+  let res = await supabase
     .from("open_events")
-    .select(`${EVENT_COLUMNS}, event_responses(count)`)
+    .select(SELECT_FULL)
     .eq("id", id)
     .maybeSingle();
-  if (!data) return null;
-  return {
-    ...toOpenEvent(data, isAllowedImage),
-    responses:
-      (data.event_responses as unknown as { count: number }[])?.[0]?.count ?? 0,
-  };
+  if (res.error?.code === "42703")
+    res = await supabase
+      .from("open_events")
+      .select(SELECT_OLD)
+      .eq("id", id)
+      .maybeSingle();
+  if (!res.data) return null;
+  const ev = toAdmin(res.data as unknown as AdminRow);
+  return canManageEvent(member, ev) ? ev : null;
 }
 
 // ใบสมัครทั้งหมดของอีเวนต์ เก่าสุดก่อน (ลำดับเดียวกับไฟล์ Excel)

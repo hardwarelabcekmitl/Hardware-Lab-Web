@@ -6485,30 +6485,31 @@ a.sess__topic:hover {
   font-weight: 500;
   color: var(--color-neutral);
 }
+/* รายชื่อคนแบบป้ายเล็กพร้อมปุ่ม X (สมาชิกใน role ผู้รับผิดชอบอีเวนต์) */
 .role-people {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2xs);
 }
 .role-person {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
-  min-height: calc(var(--control-h) + var(--space-xs));
-  padding-inline: var(--space-sm) var(--space-2xs);
-  border-radius: var(--radius-inner);
+  gap: var(--space-3xs);
+  max-width: 100%;
+  min-height: 2rem;
+  padding-inline: var(--space-sm) var(--space-3xs);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
+}
+.role-person .ibtn {
+  width: 1.625rem;
+  height: 1.625rem;
 }
 .role-person__name {
   font-weight: 500;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.role-person__meta {
-  flex: 1;
-  font-size: var(--text-sm);
-  color: var(--color-muted);
   white-space: nowrap;
 }
 .role-add {
