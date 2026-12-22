@@ -157,7 +157,7 @@ app/
   profile/[slug]/         โปรไฟล์สาธารณะของสมาชิก (ทางเดิม /people/ ส่งต่อมาที่นี่ด้วย redirects ใน next.config.ts)
   privacy/                นโยบายความเป็นส่วนตัว
   login/                  หน้าเข้าสู่ระบบ และปุ่มล็อกอิน Google
-  auth/callback, auth/signout   รับผลจาก Google และออกจากระบบ
+  auth/google, auth/google/callback, auth/signout   เริ่มเข้าสู่ระบบด้วย Google รับผล และออกจากระบบ
   styles/tokens.css       ตัวแปรสี ฟอนต์ ระยะ (แหล่งความจริงของดีไซน์)
   styles/app.css          สไตล์ของหน้าหลังล็อกอินและชิ้นส่วนกลาง
   styles/landing.css      สไตล์ของหน้าสาธารณะเท่านั้น ทุกกฎอยู่ใต้ .pub
@@ -281,8 +281,8 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 
 ### ระบบล็อกอิน (ใช้งานได้บนเว็บจริงตั้งแต่ 24 พ.ย. 2569)
 
-- ล็อกอินด้วย Google ผ่าน Supabase Auth เข้าได้เมื่ออีเมลลงท้าย `@kmitl.ac.th` และอยู่ในตาราง `members` (`supabase/migrations/0002_members_login.sql`)
-- ไฟล์: `lib/supabase/` (ตัวเชื่อมฝั่งเซิร์ฟเวอร์และเบราว์เซอร์), `lib/auth.ts` (`getMember()`), `proxy.ts` (กันหน้าหลังล็อกอินและต่ออายุคุกกี้ Next.js 16 เรียก middleware ว่า proxy), `app/auth/callback/route.ts`, `app/auth/signout/route.ts`, `app/login/`
+- ล็อกอินด้วย Google เว็บคุยกับ Google เองแล้วส่ง ID token ให้ Supabase Auth (หน้าเลือกบัญชีจึงแสดงโดเมนแล็บ ตั้งค่าใน `docs/go-live.md` ข้อ 3.4) เข้าได้เมื่ออีเมลลงท้าย `@kmitl.ac.th` และอยู่ในตาราง `members` (`supabase/migrations/0002_members_login.sql`)
+- ไฟล์: `lib/supabase/` (ตัวเชื่อมฝั่งเซิร์ฟเวอร์และเบราว์เซอร์), `lib/auth.ts` (`getMember()`), `proxy.ts` (กันหน้าหลังล็อกอินและต่ออายุคุกกี้ Next.js 16 เรียก middleware ว่า proxy), `app/auth/google/route.ts`, `app/auth/google/callback/route.ts`, `lib/google-oauth.ts`, `app/auth/signout/route.ts`, `app/login/`
 - หน้าใหม่ที่ต้องล็อกอินให้ใส่ไว้ใน `app/(app)/` และเพิ่มทางใน `matcher` ของ `proxy.ts`
 - ตาราง `members` มีรหัสนักศึกษา คนนอกอ่านไม่ได้ สมาชิกอ่านได้เฉพาะแถวตัวเอง กรรมการ (`role = 'committee'`) อ่านได้ทุกแถว ห้ามใส่รหัสนักศึกษา อีเมล หรือชื่อจริงของสมาชิกลงใน repo ข้อมูลตั้งต้นอยู่ที่ `~/Downloads/HW-Lab-Web-private/`
 - พัฒนาในเครื่องโดยไม่ล็อกอิน: ใส่ `HWLAB_SKIP_AUTH=1` ใน `.env.local` (ไม่มีผลบนเว็บจริง)

@@ -67,9 +67,21 @@ cat supabase/migrations/0002_members_login.sql supabase/migrations/0003_labs_and
    - Site URL: `https://hardware-lab-web.vercel.app`
    - Redirect URLs เพิ่มสองบรรทัด: `https://hardware-lab-web.vercel.app/auth/callback` และ `http://localhost:3220/auth/callback`
 
+### 3.4 ให้ Google แสดงโดเมนของแล็บ แทน supabase.co
+
+ทำให้ครบ**ก่อน** merge ขึ้น `main` ไม่เช่นนั้นจะเข้าสู่ระบบไม่ได้ทั้งเว็บ
+
+1. Google Cloud, เมนู **Clients** เปิด client **ตัวเดียวกับที่ใส่ใน Supabase** เพิ่ม Authorized redirect URIs สามบรรทัด (เก็บของ Supabase ไว้)
+   - `https://www.hardwarelabkmitl.com/auth/google/callback`
+   - `https://hardware-lab-web.vercel.app/auth/google/callback`
+   - `http://localhost:3220/auth/google/callback`
+2. Google Cloud, หน้า **Branding** เพิ่ม `hardwarelabkmitl.com` ใน Authorized domains
+3. Vercel, Environment Variables ใส่ `GOOGLE_CLIENT_ID` และ `GOOGLE_CLIENT_SECRET`
+4. Supabase ไม่ต้องแก้ ปล่อย Skip nonce check ปิดไว้
+
 ### การทำงานของระบบ
 
-- ปุ่มใน `/login` พาไปหน้าเลือกบัญชีของ Google แล้วกลับมาที่ `/auth/callback`
+- ปุ่มใน `/login` พาไป `/auth/google` ซึ่งส่งต่อไปหน้าเลือกบัญชีของ Google แล้วกลับมาที่ `/auth/google/callback` เว็บส่ง ID token ให้ Supabase เอง (ดูข้อ 3.4)
 - เข้าได้เมื่ออีเมลลงท้าย `@kmitl.ac.th` และอีเมลนั้นอยู่ในตาราง `members` ไม่ผ่านจะถูกออกจากระบบทันทีพร้อมข้อความบอกเหตุผล
 - อีเมลของสมาชิกตั้งเป็น `รหัสนักศึกษา@kmitl.ac.th` เพิ่มสมาชิกใหม่ได้ที่ Table Editor ตาราง `members`
 - หน้าหลังล็อกอินทุกหน้าถูกกันสองชั้น: `proxy.ts` กับ `app/(app)/layout.tsx`

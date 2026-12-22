@@ -1,4 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_COOKIE,
+  GOOGLE_COOKIE_PATH,
+  googleRedirectUri,
+} from "@/lib/google-oauth";
 import { APPLY_COOKIE, isEventPath } from "@/lib/open-event-format";
 import { MEMBER_EMAIL_DOMAIN, hasSupabase, isMemberEmail } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -16,6 +23,7 @@ export async function GET(request: NextRequest) {
   const applying = isEventPath(applyTo);
   const finish = (res: NextResponse) => {
     if (request.cookies.has(APPLY_COOKIE)) res.cookies.delete(APPLY_COOKIE);
+    res.cookies.delete({ name: GOOGLE_COOKIE, path: GOOGLE_COOKIE_PATH });
     return res;
   };
   const back = (reason: "failed" | "domain" | "member") =>
@@ -28,10 +36,37 @@ export async function GET(request: NextRequest) {
     );
 
   const code = searchParams.get("code");
-  if (!code || !hasSupabase) return back("failed");
+  const [state, nonce, verifier] = (
+    request.cookies.get(GOOGLE_COOKIE)?.value ?? ""
+  ).split(".");
+  // state ต้องตรงกับคุกกี้ กันคนอื่นส่งลิงก์มาให้เข้าสู่ระบบเป็นบัญชีของเขา
+  if (!code || !state || !verifier || searchParams.get("state") !== state)
+    return back("failed");
+  if (!hasSupabase || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET)
+    return back("failed");
+
+  const token = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      code,
+      client_id: GOOGLE_CLIENT_ID,
+      client_secret: GOOGLE_CLIENT_SECRET,
+      redirect_uri: googleRedirectUri(origin),
+      grant_type: "authorization_code",
+      code_verifier: verifier,
+    }),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  if (!token?.id_token) return back("failed");
 
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { error } = await supabase.auth.signInWithIdToken({
+    provider: "google",
+    token: token.id_token,
+    access_token: token.access_token,
+    nonce,
+  });
   if (error) return back("failed");
 
   const {

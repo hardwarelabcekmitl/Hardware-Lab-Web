@@ -9,7 +9,7 @@ import { SignInButton } from "./sign-in-button";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ" };
 
-// เหตุผลที่ /auth/callback ส่งกลับมาเมื่อเข้าไม่ได้
+// เหตุผลที่ /auth/google/callback ส่งกลับมาเมื่อเข้าไม่ได้
 const ERRORS: Record<string, string> = {
   domain: "ใช้ได้เฉพาะบัญชี @kmitl.ac.th เลือกบัญชีของสถาบันแล้วลองอีกครั้ง",
   member: "บัญชีนี้ยังไม่อยู่ในรายชื่อสมาชิกแล็บ ติดต่อกรรมการให้เพิ่มรหัสนักศึกษา",

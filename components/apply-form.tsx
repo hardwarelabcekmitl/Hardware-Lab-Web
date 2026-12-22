@@ -23,7 +23,7 @@ import { uploadApplicationFile } from "@/lib/upload";
 // ช่องที่จำเป็นตรวจที่นี่เพื่อบอกผู้สมัครทันที และฐานข้อมูลตรวจซ้ำอีกชั้น
 //
 // kmitlOnly: ต้องเข้าสู่ระบบด้วย Google บัญชี @kmitl.ac.th ก่อน ฟอร์มจึงแสดง (กรอกก่อนแล้วไปเข้าสู่ระบบ คำตอบจะหาย)
-// เข้าสู่ระบบผ่าน /auth/callback เดียวกับสมาชิก คุกกี้ APPLY_COOKIE บอกให้กลับมาหน้านี้ และไม่ต้องเป็นสมาชิกแล็บ
+// เข้าสู่ระบบผ่าน /auth/google เดียวกับสมาชิก คุกกี้ APPLY_COOKIE บอกให้กลับมาหน้านี้ และไม่ต้องเป็นสมาชิกแล็บ
 // onePerAccount: ถ้าบัญชีนี้ส่งแล้ว ไม่แสดงฟอร์ม allowEdit: แสดงฟอร์มพร้อมคำตอบเดิมให้แก้ (my_event_response ใน 0019)
 
 // ใบสมัครเดิมของบัญชีที่เข้าสู่ระบบ answers มีเฉพาะอีเวนต์ที่แก้ไขได้
@@ -41,16 +41,11 @@ const SIGNIN_ERROR: Record<string, string> = {
 };
 
 async function signInKmitl(switchAccount = false) {
-  const supabase = createSupabaseBrowser();
-  if (switchAccount) await supabase.auth.signOut();
+  if (switchAccount) await createSupabaseBrowser().auth.signOut();
   document.cookie = `${APPLY_COOKIE}=${location.pathname}; path=/; max-age=900; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-  return supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${location.origin}/auth/callback`,
-      queryParams: { hd: "kmitl.ac.th", prompt: "select_account" },
-    },
-  });
+  // route handler ไม่ใช่หน้าของ Next ต้องเปลี่ยนหน้าเต็ม คุกกี้ state จึงถูกตั้ง
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  location.assign("/auth/google?kmitl=1");
 }
 
 export function ApplyForm({
@@ -79,7 +74,7 @@ export function ApplyForm({
     createSupabaseBrowser()
       .auth.getSession()
       .then(({ data }) => {
-        // เหตุผลที่เข้าสู่ระบบไม่สำเร็จ จาก /auth/callback
+        // เหตุผลที่เข้าสู่ระบบไม่สำเร็จ จาก /auth/google/callback
         const reason = new URLSearchParams(location.search).get("signin") ?? "";
         if (SIGNIN_ERROR[reason]) setSigninError(SIGNIN_ERROR[reason]);
         const email = data.session?.user.email?.toLowerCase() ?? "";
@@ -125,11 +120,7 @@ export function ApplyForm({
   const startSignIn = async (switchAccount = false) => {
     setSigningIn(true);
     setSigninError("");
-    const { error } = await signInKmitl(switchAccount);
-    if (error) {
-      setSigningIn(false);
-      setSigninError(SIGNIN_ERROR.failed);
-    }
+    await signInKmitl(switchAccount);
   };
 
   const [files, setFiles] = useState<Record<string, File | undefined>>({});

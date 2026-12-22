@@ -100,7 +100,7 @@ export const EDITED_COLUMN = "แก้ไขล่าสุด";
 // ข้อความหลังส่งใบสมัครสำเร็จ เมื่อกรรมการไม่ได้เขียนเอง
 export const DONE_DEFAULT = "กรรมการแล็บจะติดต่อกลับตามช่องทางที่ระบุไว้";
 export const KMITL_DOMAIN = "@kmitl.ac.th";
-// คุกกี้ที่จำว่ากลับไปหน้าอีเวนต์ไหนหลังเข้าสู่ระบบ (app/auth/callback/route.ts)
+// คุกกี้ที่จำว่ากลับไปหน้าอีเวนต์ไหนหลังเข้าสู่ระบบ (app/auth/google/callback/route.ts)
 export const APPLY_COOKIE = "hwlab-apply";
 export const isEventPath = (p: string) => /^\/events\/[a-z0-9][a-z0-9-]{2,60}$/.test(p);
 

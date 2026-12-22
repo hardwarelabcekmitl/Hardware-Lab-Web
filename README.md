@@ -20,6 +20,7 @@ npm run dev
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | ที่อยู่ของโปรเจกต์ Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (ขึ้นต้นด้วย `sb_publishable_`) ห้ามใส่ secret key |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client ของ Google สำหรับเข้าสู่ระบบ ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น |
 | `HWLAB_SKIP_AUTH=1` | ใช้ในเครื่องเท่านั้น เข้าหน้าหลังล็อกอินได้โดยไม่ล็อกอิน พร้อมข้อมูลสมมติ |
 
 ตรวจก่อนส่งงาน: `npx tsc --noEmit`, `npx eslint app components lib`, `npx next build`
