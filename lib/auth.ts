@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { MEMBER_EMAIL_DOMAIN, hasSupabase, skipAuth } from "@/lib/supabase/env";
+import { hasSupabase, isMemberEmail, skipAuth } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { sampleMember } from "@/lib/dev-sample";
 import { ALL, can, cleanPerms } from "@/lib/permissions";
@@ -45,7 +45,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
   const { data } = await supabase.auth.getClaims();
   const claim = data?.claims?.email;
   const email = typeof claim === "string" ? claim.toLowerCase() : undefined;
-  if (!email || !email.endsWith(MEMBER_EMAIL_DOMAIN)) return null;
+  if (!email || !isMemberEmail(email)) return null;
   const { data: row } = await supabase
     .from("members")
     // select("*") เพราะช่อง lead_tracks มาใน 0012 ถ้าระบุชื่อช่องที่ยังไม่มี จะอ่านไม่ได้และทุกคนล็อกอินไม่ได้

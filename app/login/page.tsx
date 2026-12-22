@@ -46,11 +46,10 @@ export default async function LoginPage({
             </p>
           ) : null}
           {hasSupabase ? (
-            <SignInButton />
+            <SignInButton help="สำหรับสมาชิกแล็บ ใช้อีเมล @kmitl.ac.th" />
           ) : (
             <p className="signin__error">ยังไม่ได้ตั้งค่าการเข้าสู่ระบบ</p>
           )}
-          <p className="field__help">สำหรับสมาชิกแล็บ ใช้อีเมล @kmitl.ac.th</p>
         </div>
         <Link className="signin__back" href="/">
           กลับหน้าแรกของแล็บ

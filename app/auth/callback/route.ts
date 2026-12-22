@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { APPLY_COOKIE, isEventPath } from "@/lib/open-event-format";
-import { MEMBER_EMAIL_DOMAIN, hasSupabase } from "@/lib/supabase/env";
+import { MEMBER_EMAIL_DOMAIN, hasSupabase, isMemberEmail } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // Google ส่งผู้ใช้กลับมาที่นี่หลังเลือกบัญชี ตรวจสองข้อก่อนให้เข้า:
-// 1. อีเมลลงท้าย @kmitl.ac.th  2. มีแถวในตาราง members
+// 1. อีเมลลงท้าย @kmitl.ac.th หรืออยู่ใน EXTRA_MEMBER_EMAILS  2. มีแถวในตาราง members
 // ไม่ผ่านข้อไหนจะถูกออกจากระบบทันที แล้วกลับไปหน้า /login พร้อมเหตุผล
 //
 // ผู้สมัครอีเวนต์ที่รับเฉพาะนักศึกษา KMITL (components/apply-form.tsx) เข้าทางนี้ด้วย ฟอร์มตั้งคุกกี้ APPLY_COOKIE ไว้ก่อนพาไป Google
@@ -38,7 +38,8 @@ export async function GET(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   const email = user?.email?.toLowerCase() ?? "";
-  if (!email.endsWith(MEMBER_EMAIL_DOMAIN)) {
+  // ผู้สมัครอีเวนต์ต้องเป็น @kmitl.ac.th เท่านั้น ข้อยกเว้นใช้กับการเข้าหน้าสมาชิก
+  if (applying ? !email.endsWith(MEMBER_EMAIL_DOMAIN) : !isMemberEmail(email)) {
     await supabase.auth.signOut();
     return back("domain");
   }

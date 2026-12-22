@@ -1394,9 +1394,34 @@ a.chip--more:focus-visible {
   text-underline-offset: 0.25em;
 }
 @media (hover: hover) {
-  .signin__back:hover {
+  .signin__back:hover,
+  .signin__other:hover:not(:disabled) {
     color: var(--color-ink);
   }
+}
+/* ทางเข้าของบัญชีที่ยกเว้น (บัญชีของแล็บ) ใช้น้อย จึงเบากว่าลิงก์อื่นในหน้า ขีดเส้นใต้เมื่อชี้ */
+.signin__other {
+  min-height: 2.75rem;
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .signin__other:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+.signin__other:active:not(:disabled) {
+  color: var(--color-ink);
+}
+.signin__other:disabled {
+  color: var(--color-muted);
+  cursor: default;
 }
 .signin__card h1 {
   font-size: var(--text-xl);
