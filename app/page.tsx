@@ -58,6 +58,8 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 export const metadata: Metadata = {
+  // หน้าแรกต้องระบุเอง เพราะ "./" ใน layout กลายเป็น /index เมื่ออยู่บน Vercel
+  alternates: { canonical: "/" },
   title: { absolute: "Hardware Laboratory KMITL | วิศวกรรมคอมพิวเตอร์ สจล." },
   description:
     "Hardware Laboratory (HW LAB) ภาควิชาวิศวกรรมคอมพิวเตอร์ สจล. (KMITL) ผลงาน กิจกรรม และสมาชิก",
