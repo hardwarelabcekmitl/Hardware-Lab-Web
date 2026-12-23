@@ -20,7 +20,11 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const event = await getPublicEvent(slug);
-  return { title: event?.title ?? "ไม่พบหน้านี้" };
+  if (!event) return { title: "ไม่พบหน้านี้" };
+  return {
+    title: event.title,
+    description: `${event.title} อีเวนต์ของ Hardware Laboratory สจล.`,
+  };
 }
 
 export default async function EventPage({ params }: Props) {

@@ -9,6 +9,7 @@ import { Thai } from "@/components/thai";
 import { Stub } from "@/components/ui";
 import { initial } from "@/lib/derive";
 import { getPublicData } from "@/lib/public-data";
+import { SITE } from "@/lib/site";
 import {
   CONTACT,
   HERO,
@@ -57,9 +58,31 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 export const metadata: Metadata = {
+  title: { absolute: "Hardware Laboratory KMITL | วิศวกรรมคอมพิวเตอร์ สจล." },
   description:
-    "Hardware Laboratory วิศวกรรมคอมพิวเตอร์ สจล. ผลงาน กิจกรรม และสมาชิก",
+    "Hardware Laboratory (HW LAB) ภาควิชาวิศวกรรมคอมพิวเตอร์ สจล. (KMITL) ผลงาน กิจกรรม และสมาชิก",
 };
+
+// ข้อมูลของแล็บให้ Google อ่าน (schema.org) ไม่แสดงบนหน้า
+const JSON_LD = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Hardware Laboratory KMITL",
+    alternateName: "HW LAB",
+    url: `${SITE}/`,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Hardware Laboratory KMITL",
+    alternateName: "HW LAB",
+    url: `${SITE}/`,
+    logo: `${SITE}/hwlab-logo.png`,
+    address: CONTACT.address,
+    sameAs: CONTACT.links.map((l) => l.href).filter((h) => h.startsWith("https:")),
+  },
+]);
 
 // สร้างหน้าใหม่จากฐานข้อมูลอย่างมากทุก 5 นาที
 export const revalidate = 300;
@@ -84,6 +107,10 @@ export default async function LandingPage() {
 
   return (
     <PubShell source={source}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON_LD }}
+      />
       <section className="pub-wrap pub-hero">
         <h1>
           <span className="pub-accent">{HERO.titleAccent}</span>{" "}

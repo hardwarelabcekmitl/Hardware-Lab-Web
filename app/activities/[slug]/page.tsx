@@ -21,7 +21,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { posts } = await getPublicData();
-  return { title: posts.find((w) => w.slug === slug)?.title ?? "ไม่พบหน้านี้" };
+  const work = posts.find((w) => w.slug === slug);
+  if (!work) return { title: "ไม่พบหน้านี้" };
+  return {
+    title: work.title,
+    description:
+      work.detail?.replace(/\s+/g, " ").trim().slice(0, 160) ||
+      `${work.title} โดย Hardware Laboratory สจล.`,
+  };
 }
 
 export default async function ActivityPage({ params }: Props) {

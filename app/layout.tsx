@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Prompt } from "next/font/google";
 import { IconSprite } from "@/components/icons";
+import { SITE } from "@/lib/site";
 import "./styles/tokens.css";
 import "./styles/app.css";
 
@@ -12,13 +13,10 @@ const prompt = Prompt({
   display: "swap",
 });
 
-// ที่อยู่ของเว็บสำหรับลิงก์เต็มในหัวหน้า (รูปตัวอย่างตอนแชร์ลิงก์) Vercel ใส่ค่าโดเมนจริงให้เอง ในเครื่องใช้ localhost
-const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3220";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
+  // "./" คือที่อยู่ของหน้านั้นเองบนโดเมนหลัก บอก Google ว่าเว็บที่เปิดผ่าน vercel.app คือเว็บเดียวกัน
+  alternates: { canonical: "./" },
   title: { default: "HW LAB", template: "%s | HW LAB" },
   description: "ระบบสมาชิกและทักษะของ Hardware Laboratory, KMITL",
   // รูปที่ขึ้นเมื่อส่งลิงก์ในไลน์หรือโซเชียล ใช้รูปเดียวกับส่วนบนของหน้าแล็บ

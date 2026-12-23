@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: person.nick,
     description: person.profile?.headline || undefined,
+    // ยังไม่มีบันทึกความยินยอมของสมาชิก จึงไม่ให้ขึ้นในผลค้นหา คนที่มีลิงก์ยังเปิดได้
+    robots: { index: false },
   };
 }
 

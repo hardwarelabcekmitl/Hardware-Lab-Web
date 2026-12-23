@@ -156,6 +156,7 @@ app/
   games/, games/[id]/      คลังบอร์ดเกมสาธารณะ และหน้าของแต่ละเกม (ตัวกรองอยู่ที่ games/games-client.tsx)
   profile/[slug]/         โปรไฟล์สาธารณะของสมาชิก (ทางเดิม /people/ ส่งต่อมาที่นี่ด้วย redirects ใน next.config.ts)
   privacy/                นโยบายความเป็นส่วนตัว
+  sitemap.ts, robots.ts   รายการหน้าให้ Google เก็บ ไม่รวม /profile (ตั้ง noindex) และ /games
   login/                  หน้าเข้าสู่ระบบ และปุ่มล็อกอิน Google
   auth/google, auth/google/callback, auth/signout   เริ่มเข้าสู่ระบบด้วย Google รับผล และออกจากระบบ
   styles/tokens.css       ตัวแปรสี ฟอนต์ ระยะ (แหล่งความจริงของดีไซน์)
