@@ -3,15 +3,16 @@
 เว็บสมาชิกและทักษะของ Hardware Laboratory, KMITL เจ้าของงานคือ Pentor (กรรมการและเหรัญญิกของแล็บ)
 อ่านไฟล์นี้ให้จบก่อนแก้อะไร แล้วอ่าน `design.md` ต่อ
 
-## สถานะ (ตารางเริ่มเขียน 25 พ.ย. 2569 ปรับล่าสุด 19 ธ.ค. 2569)
+## สถานะ (ตารางเริ่มเขียน 25 พ.ย. 2569 ปรับล่าสุด 23 ธ.ค. 2569)
 
-เว็บใช้งานจริงแล้วที่ https://hardware-lab-web.vercel.app
+เว็บใช้งานจริงแล้วที่ https://www.hardwarelabkmitl.com (`hardware-lab-web.vercel.app` ส่งต่อมาที่นี่)
 
 | ส่วน | สถานะ |
 |---|---|
 | หน้าสาธารณะ: หน้าแล็บ กิจกรรม โปรไฟล์ | ใช้ได้ อ่านจาก Supabase |
 | หน้าความเป็นส่วนตัว `/privacy` ไม่มีลิงก์จากหน้าแล็บและหน้าเข้าสู่ระบบ เข้าจากหน้าเกรดเท่านั้น | ใช้ได้ |
-| ล็อกอิน Google เฉพาะ @kmitl.ac.th ที่อยู่ในตาราง `members` | ใช้ได้ |
+| ล็อกอิน Google เฉพาะ @kmitl.ac.th และบัญชีของแล็บ (`EXTRA_MEMBER_EMAILS`) ที่อยู่ในตาราง `members` | ใช้ได้ |
+| ค้นเจอใน Google: sitemap, robots, canonical และข้อมูลแล็บในหน้าแรก | ขึ้นเว็บแล้ว ยืนยันโดเมนใน Search Console แล้ว รอ Google เก็บข้อมูล (23 ธ.ค. 2569) |
 | โพสต์ของกรรมการ (กิจกรรม ผลงาน รางวัล) พร้อมรูป และ Hall of Fame | ใช้ได้ |
 | หน้าหลังล็อกอิน: สมาชิกจริง 79 คน แก้ทักษะของตัวเองและบันทึกได้ | ใช้ได้ แต่รายการทักษะยังเป็นร่าง |
 | สาย: แผนที่ทักษะครบ 20 สาย กดดูลำดับที่ควรเรียน (ค่าตั้งต้นใน `lib/roadmaps.ts`) | ทำแล้ว หัวข้อและลำดับเป็นร่าง ยังไม่ได้ให้กรรมการตรวจ |
@@ -54,7 +55,8 @@
 
 ของที่อยู่นอกโค้ด
 - GitHub: repo หลักคือ `hwlab-smartcity/Hardware-Lab-Web` (private ของ Organization) ส่วน `hardwarelabcekmitl/Hardware-Lab-Web` เป็นสำเนาที่ Vercel ใช้ deploy รับ `main` ต่อจาก repo หลักเองทุกครั้งที่มีคน push (ดูหัวข้อกฎการ commit)
-- Vercel: บัญชีแล็บ แผน Hobby ตัวแปร `NEXT_PUBLIC_SUPABASE_URL` และ `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- Vercel: บัญชีแล็บ แผน Hobby ตัวแปร `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_CLIENT_ID` และ `GOOGLE_CLIENT_SECRET` แก้ค่าแล้วต้อง Redeploy
+- โดเมน: `hardwarelabkmitl.com` ใช้ DNS ของ Cloudflare โดเมนหลักคือ `www` ห้ามลบ TXT record `google-site-verification`
 - Supabase: บัญชีแล็บ ภูมิภาคสิงคโปร์ ตารางสร้างจาก `supabase/migrations/0001` ถึง `0007` (รันครบแล้ว) `0008` (วิชา เกรด ห้องคุย) `0009` (โปรไฟล์ รูปของสมาชิก รอบสอน) และ `0010` (ส่งผลงานให้กรรมการประเมิน) รันแล้ว (ตรวจ 24 พ.ย. 2569) `0011` (จัดการสมาชิก การ์ดที่ซ่อน ประกาศ) รันแล้ว (ตรวจ 25 พ.ย. 2569) `0012` (รายการที่แก้ได้ หัวหน้าสาย ประวัติทักษะ ปฏิทิน งาน) รันแล้ว (ตรวจ 25 พ.ย. 2569) `0013` (รูปหลักฐาน ตรวจต่อหน้า คู่มือ ระดับที่กรรมการปรับ บันทึกต่อทักษะ) รันแล้ว (ตรวจ 25 พ.ย. 2569) `0014` (รูปการ์ดเดิมย้ายไป Storage) รันแล้ว (ตรวจ 16 ธ.ค. 2569) `0015` (คีย์ของสมาชิกเป็นเลข id ชื่อโปรไฟล์ และระบบยืมคืน) รันแล้ว (16 ธ.ค. 2569 พร้อม merge PR #1) ที่สำรองข้อมูลก่อนรันอยู่ใน schema `backup_0015` ลบได้หลังใช้งานปกติราวหนึ่งสัปดาห์ด้วย `drop schema backup_0015 cascade;` ลองบนฐานข้อมูลจริงแล้วสองอย่าง: เขียน อ่าน และลบคู่มือ กับบันทึกทักษะของตัวเองผ่าน trigger ตัวใหม่ ที่ยังไม่เคยลองจริง: ส่งรูป ขอและรับรองตรวจต่อหน้า กรรมการปรับระดับ เพดานระดับ บันทึกต่อทักษะ (ต้องมีสมาชิกคนที่สอง) รูปของโพสต์อยู่ใน Storage bucket `media`
 - Google Cloud: โปรเจกต์ของเมลแล็บ มี OAuth client สำหรับล็อกอิน
 - ข้อมูลที่มีรหัสนักศึกษาอยู่นอก repo ที่ `~/Downloads/HW-Lab-Web-private/` รูปต้นฉบับอยู่ที่ `~/Downloads/HW-Lab-Photos-2026/`
@@ -343,7 +345,7 @@ Pentor ขอให้หน้านี้เป็นแนวโปรโม�
 - Vercel แผนฟรี deploy จาก repo private ได้เฉพาะ commit ที่เจ้าของบัญชี Vercel เป็นคนเขียน บัญชี Vercel เป็นของแล็บ repo นี้จึงตั้งค่าเฉพาะที่ (`git config user.email`) ให้ commit ด้วยอีเมลของบัญชีแล็บ `hardwarelab.ce.kmitl@gmail.com` ห้ามเปลี่ยนกลับ ไม่งั้น deploy จะถูกบล็อก
 - ทุก commit ต้องลงท้ายด้วยบรรทัด `Co-authored-by: Pentor Henglee <pentorp7989@gmail.com>` เพื่อให้ชื่อ Pentor อยู่ในประวัติ
 - ไม่ใส่ชื่อ AI เป็นผู้ร่วมเขียน และ commit หรือ push เมื่อ Pentor สั่งเท่านั้น
-- push ขึ้น `main` แล้ว Vercel deploy เอง เว็บจริงคือ https://hardware-lab-web.vercel.app
+- push ขึ้น `main` แล้ว Vercel deploy เอง เว็บจริงคือ https://www.hardwarelabkmitl.com
 
 ประวัติการตั้งค่า Vercel, Supabase และ Google ทีละขั้นอยู่ใน `docs/go-live.md`
 
