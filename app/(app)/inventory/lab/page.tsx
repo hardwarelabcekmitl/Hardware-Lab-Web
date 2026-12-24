@@ -5,7 +5,7 @@ import { getLabLayouts } from "@/lib/lab";
 import { sampleOn } from "@/lib/sample-mode";
 import { LabClient } from "./lab-client";
 
-export const metadata: Metadata = { title: "ผังห้องปฏิบัติการ 3 มิติ" };
+export const metadata: Metadata = { title: "ผัง 504" };
 
 // ห้องปฏิบัติการแบบ 3 มิติ กรรมการและบัญชีของแล็บจัดผังได้หลายแบบและเลือกว่าแบบไหนคือผังปัจจุบัน
 // สมาชิกคนอื่นดูได้เฉพาะผังปัจจุบัน ผังอื่นไม่ถูกส่งมาที่เบราว์เซอร์
@@ -15,7 +15,7 @@ export default async function LabPage() {
   const { layouts, error } = await getLabLayouts(canEdit);
   return (
     <div className="stack stack--full">
-      <h1 className="visually-hidden">ผังห้องปฏิบัติการ 3 มิติ</h1>
+      <h1 className="visually-hidden">ผัง 504</h1>
       {error && canEdit ? (
         <p className="form__error" role="alert">
           {dbMessage("โหลดผังไม่สำเร็จ", error, "0033_lab_layouts.sql")}

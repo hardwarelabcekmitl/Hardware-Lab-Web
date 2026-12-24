@@ -58,7 +58,7 @@ export const NAV: NavItem[] = [
     icon: "chip",
     label: "ห้องปฏิบัติการ",
     pages: [
-      { id: "lab3d", href: "/inventory/lab", label: "ผัง 3 มิติ" },
+      { id: "lab3d", href: "/inventory/lab", label: "ผัง 504" },
       { id: "inventory", href: "/inventory", label: "อุปกรณ์" },
     ],
   },
