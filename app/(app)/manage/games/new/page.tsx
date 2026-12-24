@@ -16,7 +16,7 @@ export default async function NewGamePage() {
   const { items } = await getAdminGames();
   return (
     <section className="card stack--full">
-      <CardHead title="เพิ่มบอร์ดเกม" />
+      <CardHead page title="เพิ่มบอร์ดเกม" />
       <GameForm game={null} knownTags={allTags(items)} />
     </section>
   );

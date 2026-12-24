@@ -7,16 +7,18 @@ import { SkillNote } from "@/components/skill-note";
 import { Avatar, CardHead, LevelPill } from "@/components/ui";
 import { getMember, isCommittee } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog-server";
-import { courseByCode, courseName } from "@/lib/courses";
+import { courseName } from "@/lib/courses";
 import { LEVELS, TEACH_DEFAULT, type Level, type Member } from "@/lib/data";
 import { level, skillById, verifiedState } from "@/lib/derive";
 import { getEvidence } from "@/lib/evidence";
+import { getMyGrades } from "@/lib/grades";
 import { GUIDE_KIND } from "@/lib/guide-format";
 import { getGuides } from "@/lib/guides";
 import { getNotes } from "@/lib/notes";
 import { getRoster } from "@/lib/roster";
 import { dateParts, isUpcoming, timeRange } from "@/lib/session-format";
 import { getSessions } from "@/lib/sessions";
+import { coursesForSkill, passed } from "@/lib/skill-courses";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -54,6 +56,7 @@ export default async function SkillPage({ params }: Props) {
     notes,
     guides,
     { items: sessions, now },
+    grades,
   ] = await Promise.all([
     getRoster(),
     getMember(),
@@ -61,6 +64,7 @@ export default async function SkillPage({ params }: Props) {
     getNotes(room),
     getGuides(),
     getSessions(),
+    getMyGrades(),
   ]);
   const committee = isCommittee(member);
   const mine = meId
@@ -87,9 +91,7 @@ export default async function SkillPage({ params }: Props) {
   const coming = sessions.filter(
     (s) => s.topic === target && s.status === "open" && isUpcoming(s, now),
   );
-  const courses = (skill.courses ?? [])
-    .map((code) => courseByCode(code))
-    .filter((c) => c !== undefined);
+  const courses = coursesForSkill(skill, grades);
 
   const people = (list: Member[]) => (
     <ul className="sk-people">
@@ -132,10 +134,16 @@ export default async function SkillPage({ params }: Props) {
                 {courses.map((c) => (
                   <Link
                     key={c.code}
-                    className="chip chip--link"
+                    className={`chip chip--link${passed(grades[c.code]) ? " chip--passed" : ""}`}
                     href={`/courses/${c.code}`}
                   >
+                    {passed(grades[c.code]) ? (
+                      <Icon name="check" className="icon--sm" />
+                    ) : null}
                     {courseName(c)}
+                    {grades[c.code] ? (
+                      <span className="chip__grade">{grades[c.code]}</span>
+                    ) : null}
                   </Link>
                 ))}
               </div>

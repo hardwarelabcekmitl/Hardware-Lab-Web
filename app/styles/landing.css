@@ -1,43 +1,31 @@
-/* Hallmark · genre: atmospheric (this page only) · macrostructure: Marquee hero, then bands of cards (studied) · tone: promotional, friendly · anchor hue: 257
- * theme: studied-DNA (source: url https://www.servicenow.com/, read from screenshots of the live page on 23 Nov 2026) in the HW LAB logo hues
- * night oklch(21% 0.055 257) with one bloom of each logo colour · numbers and links oklch(80% 0.11 250) · headline accent oklch(76% 0.14 25)
- * display + body: Prompt · nav: logo tile + inline section links + sign-in pill · footer: one slim line
- * studied: yes · DNA-source: url · rhythm: read from screenshots · enrichment: photo slots, labelled empty until Pentor supplies pictures
- * taken from the source: night canvas with two blooms, two-line headline with a coloured first line, text and buttons beside it, wide visual under it,
- *   glass stat cards with big coloured numbers, row of tall photo cards with a tag and a caption box, two-up cards with a picture block,
- *   centred statement over four icon columns, one big glass card to close
- * 23 Nov, second study pass on the owner's screenshot of the photo-card row: people are a row of tall cards (year tag top left, round arrow top right, name box at the bottom), every card opens a page
- * the customer logo strip became "who the lab has worked with" · left out on purpose: announcement bar, mega menu, floating contact buttons, mono caps eyebrows
- * pre-emit critique: P4 H4 E4 S3 R4 V4 (S3: most content is still empty slots)
- * honest: pass (46), no invented works, awards or quotes · chrome: pass (47) · tokens: pass (48) · mobile: checked at 320 / 375 / 414 / 768
+/* Hallmark · genre: playful · theme: Overprint (picked by the user, 24 Dec 2026) · newsprint, the two print passes set to the lab logo's blue and red
+ * hero: the lab name across the page, blue and red fields crossing beside one photo · works: a bill of rows · members: white band, a drifting row or one column per year of small portraits, name and year on hover · contact: one dark band
+ * photos stay in their own colours · two inks only, the dark overlap is printed by multiply, type never sits on it
+ * colours, faces and radii: the .pub block in tokens.css. The other public pages (activities, profile, events, games, privacy) follow through the same names
  */
 
-/* Every rule is scoped to .pub, the wrapper of app/page.tsx. The rest of the web keeps the light canvas of design.md. */
-body:has(.pub) {
-  background: var(--color-night);
-}
+/* Every rule is scoped to .pub, the wrapper of components/pub-shell.tsx. The rest of the web keeps the light canvas of design.md. */
 body:has(.pub)::before {
-  background:
-    radial-gradient(
-      64rem 44rem at 100% 0%,
-      var(--color-night-bloom-blue),
-      transparent 70%
-    ),
-    radial-gradient(
-      60rem 46rem at 0% 100%,
-      var(--color-night-bloom-red),
-      transparent 68%
-    ),
-    var(--color-night);
+  content: none;
 }
 .pub {
   --color-focus: var(--color-spark-blue);
+  --gutter: clamp(1rem, 4.5vw, 4rem);
+  min-height: 100dvh;
+  background: var(--color-night);
   color: var(--color-on-night);
+  font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-body);
 }
 .pub a {
   color: var(--color-spark-blue);
+}
+.pub :is(h1, h2) {
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 /* :where keeps this weaker than .pub-lede, which balances its lines */
 :where(.pub) p {
@@ -47,12 +35,9 @@ body:has(.pub)::before {
   scroll-margin-block-start: var(--space-lg);
 }
 .pub-wrap {
-  max-width: 80rem;
+  max-width: 90rem;
   margin-inline: auto;
-  padding-inline: var(--space-md);
-}
-.pub-accent {
-  color: var(--color-spark-red);
+  padding-inline: var(--gutter);
 }
 .icon--flip {
   transform: scaleX(-1);
@@ -69,7 +54,17 @@ body:has(.pub)::before {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding-block: var(--space-md);
+  padding-block: var(--space-sm);
+}
+.pub-top::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--gutter) 0;
+  height: var(--rule-bold);
+  background: var(--color-on-night);
+}
+.pub-top {
+  position: relative;
 }
 .pub-top .btn {
   margin-inline-start: auto;
@@ -153,18 +148,19 @@ body:has(.pub)::before {
 
 /* ── Hero ────────────────────────────────────────────── */
 .pub-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-  padding-block: var(--space-xl) var(--space-lg);
+  padding-block: var(--space-lg) 0;
 }
-/* 8.6vw keeps "Hardware Laboratory" on one line on phones */
 .pub-hero h1 {
-  font-size: min(var(--text-3xl), 8.6vw);
-  line-height: 1.2;
+  font-size: clamp(1.75rem, 8.4vw, 8.25rem);
+  font-stretch: 140%;
+  line-height: 1;
 }
-.pub-hero h1 .pub-accent {
+.pub-hero h1 > span {
   display: block;
+}
+.pub-hero h1 > .pub-hero__th {
+  font-size: 0.85em;
+  line-height: 1.35;
 }
 .pub-lede {
   max-width: 42ch;
@@ -172,13 +168,61 @@ body:has(.pub)::before {
   color: var(--color-on-night-2);
   text-wrap: balance;
 }
-.pub-stage {
+.pub-cross {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 2.5rem auto;
+  margin-block-start: var(--space-lg);
+  isolation: isolate;
 }
-.pub-stage__side {
-  display: none;
+.pub-cross__photo {
+  grid-area: 1 / 1 / 2 / -1;
+  z-index: var(--z-base);
+  height: clamp(16rem, 33vw, 28rem);
+}
+.pub-cross__blue {
+  grid-area: 2 / 1 / 3 / -1;
+  background: var(--color-pass-blue);
+  mix-blend-mode: multiply;
+}
+.pub-cross__red {
+  grid-area: 2 / 2 / 4 / -1;
+  padding: 3.75rem var(--space-lg) var(--space-lg);
+  background: var(--color-pass-red);
+  mix-blend-mode: multiply;
+}
+.pub-cross__red .pub-lede {
+  color: var(--color-on-night);
+}
+/* ปุ่มบนแผ่นแดง: พื้นทึบทั้งคู่ เพราะแผ่นนี้พิมพ์ทับแบบ multiply */
+.pub-cross__red a.btn:not(.btn--primary) {
+  background: var(--color-pass-red);
+}
+@media (hover: hover) {
+  .pub-cross__red a.btn:not(.btn--primary):hover {
+    background: var(--color-night);
+  }
+}
+@media (min-width: 60rem) {
+  .pub-hero h1 > .pub-hero__th {
+    font-size: 0.62em;
+  }
+  .pub-cross {
+    grid-template-rows: auto;
+  }
+  .pub-cross__blue {
+    grid-area: 1 / 1 / 2 / 9;
+  }
+  .pub-cross__photo {
+    grid-area: 1 / 1 / 2 / 8;
+  }
+  .pub-cross__red {
+    grid-area: 1 / 8 / 2 / -1;
+    display: grid;
+    align-content: center;
+    margin-block: var(--space-2xl) calc(-1 * var(--space-2xl));
+    padding: var(--space-xl) var(--space-xl) var(--space-xl) 24%;
+  }
 }
 
 /* ── Photo slots ─────────────────────────────────────── */
@@ -304,69 +348,13 @@ body:has(.pub)::before {
 .pub-sec h2 {
   font-size: var(--text-xl);
 }
-.pub-sec > h2,
-.pub-head {
+.pub-sec > h2 {
   margin-block-end: var(--space-lg);
 }
 .pub-sec--center > h2 {
   max-width: 26ch;
   margin-inline: auto;
   text-align: center;
-}
-.pub-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-.pub-arrows {
-  display: flex;
-  flex: none;
-  gap: var(--space-xs);
-}
-/* Between a section title and its row: one line of text and the jump pills */
-.pub-head:has(+ .pub-lead) {
-  margin-block-end: var(--space-sm);
-}
-.pub-lead {
-  display: grid;
-  gap: var(--space-md);
-  margin-block-end: var(--space-lg);
-}
-.pub-lead .pub-lede {
-  max-width: 60ch;
-  font-size: var(--text-base);
-}
-/* Row that sits right on top of a card row: jump pills on the left, scroll arrows on the right */
-.pub-lead:has(+ .pub-tools) {
-  margin-block-end: var(--space-md);
-}
-.pub-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin-block-end: var(--space-md);
-}
-/* Pills stay on one line and scroll sideways when they do not fit; on a phone the row is swiped, so the arrows are left out */
-.pub-tools .pub-jump {
-  flex-wrap: nowrap;
-  min-width: 0;
-  padding: var(--space-3xs);
-  margin: calc(-1 * var(--space-3xs));
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.pub-tools .pub-jump__btn {
-  flex: none;
-}
-.pub-tools .pub-arrows {
-  display: none;
-}
-@media (min-width: 40rem) {
-  .pub-tools .pub-arrows:not([hidden]) {
-    display: flex;
-  }
 }
 .pub-jump {
   display: flex;
@@ -400,68 +388,224 @@ body:has(.pub)::before {
 .pub-jump__btn:focus-visible {
   border-radius: var(--radius-pill);
 }
-.pub-arrow {
+/* Works: one row per piece, the whole row opens its page */
+.bill {
+  border-block-start: var(--rule-bold) solid var(--color-on-night);
+}
+.pub .bill__row {
   display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: var(--rule-hair) solid var(--color-glass-rim-2);
-  border-radius: 50%;
-  background: transparent;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md) var(--space-xl);
+  align-items: center;
+  padding-block: var(--space-lg);
+  border-block-end: var(--rule-hair) solid var(--color-glass-rim);
   color: var(--color-on-night);
-  cursor: pointer;
-  transition:
-    background-color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out);
+  text-decoration: none;
+}
+.bill__text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.bill h3 {
+  font-size: clamp(1.35rem, 2.8vw, 2.5rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 @media (hover: hover) {
-  .pub-arrow:hover {
-    background: var(--color-glass-2);
+  a.bill__row:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-bold);
   }
 }
-.pub-arrow:active {
-  background: var(--color-glass-3);
-  transform: translateY(1px);
+a.bill__row:active h3 {
+  color: var(--color-spark-blue);
 }
-.pub-arrow:focus-visible {
-  border-radius: 50%;
+@media (min-width: 60rem) {
+  .pub .bill__row {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
 }
 
-/* Works: a row of tall cards that scrolls sideways inside the page width */
-.pub-row {
+/* Members: a white band with two views. Row: large photos that drift sideways. All: one column per year, each a grid of small portraits like a hero select screen */
+.pub-people {
+  margin-block-start: var(--space-3xl);
+  padding-block: var(--space-2xl);
+  background: var(--color-surface);
+}
+.pub-people .pub-lede {
+  max-width: 60ch;
+  margin-block-start: var(--space-xs);
+  font-size: var(--text-base);
+}
+.people-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.pub-people .pub-jump__btn {
+  border-radius: var(--radius-tool);
+}
+.people-years {
+  margin-block-start: var(--space-md);
+}
+.people-years .pub-jump__btn {
+  border-color: transparent;
+  background: var(--color-night-2);
+}
+.people-row {
+  position: relative; /* offsetLeft of a card is measured from the row */
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: min(17rem, 72vw);
+  grid-auto-columns: calc((100% - var(--space-md)) / 2);
   gap: var(--space-md);
+  padding-block: var(--space-lg); /* room for the card that grows on hover */
   overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
   scrollbar-width: none;
-  border-radius: var(--radius-card);
 }
-.pub-row::-webkit-scrollbar {
+.people-row::-webkit-scrollbar {
   display: none;
 }
-.pub-row:focus-visible {
-  outline-offset: 4px;
-  border-radius: var(--radius-card);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pub-row {
-    scroll-behavior: smooth;
+@media (min-width: 48rem) {
+  .people-row {
+    grid-auto-columns: calc((100% - 3 * var(--space-md)) / 4);
   }
 }
-.pub-row {
+.roster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+  margin-block-start: var(--space-xl);
+}
+.roster section + section {
+  margin-block-start: var(--space-xl);
+}
+.roster h3 {
+  margin-block-end: var(--space-sm);
+  padding-block-end: var(--space-2xs);
+  border-block-end: var(--rule-bold) solid var(--color-on-night);
+  font-size: var(--text-lg);
+  font-weight: 900;
+}
+.roster ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
+  gap: var(--space-xs);
+}
+@media (min-width: 40rem) {
+  .roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 60rem) {
+  .roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+.pub a.face {
   position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  color: var(--color-surface);
+  text-decoration: none;
 }
-.pub-row > li {
-  min-width: 0;
-  scroll-snap-align: start;
+.face__pop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-tool);
 }
-/* A little wider than a fifth of the page, so the next card peeks in and shows the row scrolls. */
-.pub-row--people {
-  grid-auto-columns: min(15rem, 62vw);
+.face .shot {
+  height: 100%;
+  border-radius: 0;
 }
+.face:focus-visible {
+  outline: none;
+}
+.face:focus-visible .face__pop {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.face__cap {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-3xs) var(--space-2xs);
+  background: var(--color-scrim);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.face__cap strong {
+  font-weight: 700;
+}
+/* Touch: no hover, so the name stays on the photo. In the small grid the column heading gives the year */
+.roster .face__year {
+  display: none;
+}
+.people-row .face__pop {
+  border-radius: var(--radius-face);
+}
+.people-row .face__cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--text-sm);
+}
+.people-row .face__cap strong {
+  font-size: var(--text-lg);
+}
+/* Mouse and keyboard: photo only, then it grows with name and year.
+   In the small grid the card is laid out large and scaled down at rest, so text and photo are sharp when open.
+   It takes no pointer events: the small square stays the target, and moving on to the next face works. */
+@media (hover: hover) {
+  .face__pop {
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+  .people-row .face:is(:hover, :focus-visible) .face__pop {
+    transform: scale(1.08);
+  }
+  .roster .face__pop {
+    inset: -70%;
+    border-radius: var(--radius-face);
+    pointer-events: none;
+    transform: scale(calc(1 / 2.4));
+  }
+  .face:is(:hover, :focus-visible) {
+    z-index: var(--z-base);
+  }
+  .roster .face:is(:hover, :focus-visible) .face__pop {
+    transform: none;
+  }
+  .face__cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--text-sm);
+    opacity: 0;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+  .roster .face__cap strong {
+    font-size: var(--text-lg);
+  }
+  .roster .face__year {
+    display: inline;
+  }
+  .face:is(:hover, :focus-visible) .face__cap {
+    opacity: 1;
+  }
+}
+
 .work {
   position: relative;
   display: block;
@@ -610,54 +754,47 @@ a.fame:focus-visible {
   color: var(--color-on-night-2);
 }
 
-/* Join: one big glass card */
-.pub-join {
+/* Contact: one dark band at the end of the page */
+.pub-contact {
+  --color-focus: var(--color-spark-blue);
+  padding-block: var(--space-3xl);
+  background: var(--color-night);
+  color: var(--color-on-night);
+}
+.pub-contact h2 {
+  margin-block-end: var(--space-md);
+  font-size: clamp(2.2rem, 6.5vw, 6.5rem);
+}
+.pub-contact__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg) var(--space-xl);
+  margin-block-start: var(--space-xl);
+  padding-block-start: var(--space-lg);
+  border-block-start: var(--rule-bold) solid var(--color-on-night);
+}
+.pub-contact h3 {
+  font-size: var(--text-lg);
+}
+.pub-contact a {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-lg);
-  padding: var(--space-md);
-}
-.pub-join__logo {
-  display: grid;
-  place-items: center;
-  width: 6rem;
-  height: 6rem;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-.pub-join__logo img {
-  display: block;
-  width: 4.75rem;
-  height: 4.75rem;
-}
-.pub-join__body {
-  min-width: 0;
-}
-.pub-join .pub-lede {
-  font-size: var(--text-base);
-}
-.pub-join .pub-actions {
-  margin-block-start: var(--space-md);
-}
-.pub-join .pub-actions .btn {
-  max-width: 100%;
-  min-height: var(--control-h);
-  padding-inline: var(--space-md);
-  font-size: var(--text-xs);
-}
-.pub-addr {
-  display: flex;
-  align-items: flex-start;
   gap: var(--space-xs);
-  max-width: 60ch;
-  margin-block-start: var(--space-md);
-  font-size: var(--text-sm);
-  color: var(--color-on-night-2);
+  min-height: 2.75rem;
+  color: var(--color-on-night);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  overflow-wrap: anywhere;
 }
-.pub-addr .icon {
-  flex: none;
-  height: 1lh;
+main:has(> .pub-contact) + .pub-foot {
+  margin-block-start: 0;
+}
+main:has(> .pub-contact) + .pub-foot .pub-foot__in {
+  border-block-start: 0;
+}
+@media (min-width: 60rem) {
+  .pub-contact__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ── Detail pages: one activity, one person ──────────── */
@@ -1316,9 +1453,6 @@ a.fame:focus-visible {
   .lightbox__thumb {
     width: 6rem;
   }
-  .pub-wrap {
-    padding-inline: var(--space-lg);
-  }
   .pub-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-md);
@@ -1330,10 +1464,6 @@ a.fame:focus-visible {
   }
   .pub-sec h2 {
     font-size: var(--text-2xl);
-  }
-  .pub-row--few {
-    grid-auto-columns: minmax(0, 1fr);
-    overflow: visible;
   }
   .fame {
     grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
@@ -1352,14 +1482,6 @@ a.fame:focus-visible {
   .fame-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pub-join {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-xl);
-    padding: var(--space-xl);
-  }
-  .pub-join .pub-actions .btn {
-    font-size: var(--text-sm);
-  }
   .pub-events {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1371,29 +1493,8 @@ a.fame:focus-visible {
     align-items: center;
     gap: var(--space-2xl);
   }
-  .pub-join__logo {
-    width: 8rem;
-    height: 8rem;
-  }
-  .pub-join__logo img {
-    width: 6.25rem;
-    height: 6.25rem;
-  }
 }
 @media (min-width: 60rem) {
-  .pub-wrap {
-    padding-inline: var(--space-xl);
-  }
-  .pub-hero {
-    padding-block: var(--space-2xl) var(--space-xl);
-  }
-  .pub-stage {
-    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
-    gap: var(--space-lg);
-  }
-  .pub-stage__side {
-    display: grid;
-  }
   .partners {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-md);
@@ -1408,9 +1509,6 @@ a.fame:focus-visible {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pub-sec > h2,
-  .pub-head {
-    margin-block-end: var(--space-xl);
-  }
   .fame-list {
     gap: var(--space-lg);
   }
@@ -1418,18 +1516,7 @@ a.fame:focus-visible {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-xl);
   }
-  .pub-join {
-    padding: var(--space-2xl);
-  }
   .pub-foot {
     margin-block-start: var(--space-3xl);
-  }
-}
-/* The headline needs about 36rem to keep "Hardware Laboratory" on one line, so the text moves beside it only from here. */
-@media (min-width: 68rem) {
-  .pub-hero {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-2xl);
   }
 }

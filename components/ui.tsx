@@ -196,7 +196,7 @@ export function SkillChips({
         <Link
           className="chip chip--more"
           href={`/members/${member.id}`}
-          aria-label={`อีก ${ordered.length - 2} เรื่อง ดูทั้งหมดในโปรไฟล์ของ${member.nick}`}
+          aria-label={`+${ordered.length - 2} อีก ${ordered.length - 2} เรื่อง ดูทั้งหมดในโปรไฟล์ของ${member.nick}`}
         >
           +{ordered.length - 2}
         </Link>

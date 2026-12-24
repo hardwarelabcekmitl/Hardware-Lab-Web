@@ -23,12 +23,11 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   { id: "home", href: "/home", icon: "home", label: "หน้าแรก" },
-  { id: "members", href: "/members", icon: "users", label: "สมาชิก" },
   {
     id: "skills",
     href: "/basics",
     icon: "layers",
-    label: "ทักษะ",
+    label: "เรียนรู้",
     pages: [
       // หน้าของแต่ละทักษะ (/skills/<รหัส>) อยู่ในหมวดนี้
       { id: "basics", href: "/basics", label: "พื้นฐาน", also: ["/skills"] },
@@ -49,11 +48,20 @@ export const NAV: NavItem[] = [
       { id: "calendar", href: "/calendar", label: "ปฏิทิน" },
       { id: "projects", href: "/projects", label: "งาน" },
       { id: "showcase", href: "/showcase", label: "ผลงาน" },
-      // ทะเบียนอุปกรณ์ห้อง 503 และโต๊ะยืมคืน (/inventory/desk)
-      { id: "inventory", href: "/inventory", label: "อุปกรณ์" },
     ],
   },
-  { id: "dashboard", href: "/dashboard", icon: "chart", label: "ภาพรวม" },
+  // ทะเบียนอุปกรณ์ห้อง 503 และโต๊ะยืมคืน (/inventory/desk)
+  { id: "inventory", href: "/inventory", icon: "chip", label: "อุปกรณ์" },
+  {
+    id: "members",
+    href: "/members",
+    icon: "users",
+    label: "สมาชิก",
+    pages: [
+      { id: "members", href: "/members", label: "รายชื่อ" },
+      { id: "dashboard", href: "/dashboard", label: "ภาพรวม" },
+    ],
+  },
   {
     id: "manage",
     href: "/manage",

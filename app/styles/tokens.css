@@ -69,26 +69,6 @@
     0 1px 2px oklch(25% 0.05 257 / 0.08), 0 4px 12px oklch(25% 0.05 257 / 0.08);
   --shadow-dialog: 0 16px 48px oklch(25% 0.05 257 / 0.22);
 
-  /* Public landing page only: a night canvas in the logo hues (see app/styles/landing.css) */
-  --color-night: oklch(21% 0.055 257);
-  --color-night-bloom-blue: oklch(46% 0.15 255 / 0.75);
-  --color-night-bloom-red: oklch(40% 0.14 27 / 0.6);
-  --color-glass: oklch(100% 0 0 / 0.06); /* card fill on the night canvas */
-  --color-glass-2: oklch(100% 0 0 / 0.12); /* hover */
-  --color-glass-3: oklch(100% 0 0 / 0.18); /* pressed */
-  --color-glass-rim: oklch(100% 0 0 / 0.16); /* card outline */
-  --color-glass-rim-2: oklch(
-    100% 0 0 / 0.5
-  ); /* control outline, 3:1 on night */
-  --color-lightbox: oklch(
-    10% 0.03 257 / 0.96
-  ); /* behind a photo opened full screen */
-  --color-scrim: oklch(21% 0.055 257 / 0.72); /* caption box over a photo */
-  --color-on-night: oklch(98% 0.005 257);
-  --color-on-night-2: oklch(87% 0.025 257); /* running text */
-  --color-spark-blue: oklch(80% 0.11 250); /* numbers, links, focus ring */
-  --color-spark-red: oklch(76% 0.14 25); /* the accent line of a headline */
-
   /* Type */
   /* --font-prompt is set by next/font in app/layout.tsx */
   --font-display: var(--font-prompt), ui-sans-serif, sans-serif;
@@ -146,4 +126,61 @@
   --z-sticky: 200;
   --z-modal: 400;
   --z-toast: 500;
+}
+
+/* Dark surfaces: the full-screen photo viewer, labels on top of photos, and the contact band of the public pages */
+:root,
+.lightbox,
+.work__tag,
+.work__go,
+.work__cap,
+.bento__btn,
+.pub-contact {
+  --color-night: oklch(21% 0.055 257);
+  --color-glass: oklch(100% 0 0 / 0.06); /* card fill on the night canvas */
+  --color-glass-2: oklch(100% 0 0 / 0.12); /* hover */
+  --color-glass-3: oklch(100% 0 0 / 0.18); /* pressed */
+  --color-glass-rim: oklch(100% 0 0 / 0.16); /* card outline */
+  --color-glass-rim-2: oklch(
+    100% 0 0 / 0.5
+  ); /* control outline, 3:1 on night */
+  --color-lightbox: oklch(
+    10% 0.03 257 / 0.96
+  ); /* behind a photo opened full screen */
+  --color-scrim: oklch(21% 0.055 257 / 0.72); /* caption box over a photo */
+  --color-on-night: oklch(98% 0.005 257);
+  --color-on-night-2: oklch(87% 0.025 257); /* running text */
+  --color-spark-blue: oklch(80% 0.11 250); /* numbers, links, focus ring */
+  --color-spark-red: oklch(76% 0.14 25); /* the accent line of a headline */
+}
+
+/* Public pages (Overprint): grey newsprint, dark ink, and the two logo colours as flat print passes.
+   Same names as the dark set above, so every public page follows. Text and link pairs pass 4.5:1. */
+.pub {
+  --color-night: oklch(92.5% 0.006 250); /* paper */
+  --color-night-2: oklch(88% 0.009 250);
+  --color-glass: oklch(97% 0.004 250);
+  --color-glass-2: oklch(87% 0.012 250); /* hover */
+  --color-glass-3: oklch(82% 0.016 250); /* pressed */
+  --color-glass-rim: oklch(76% 0.015 250);
+  --color-glass-rim-2: oklch(18% 0.02 257); /* control outline */
+  --color-on-night: oklch(18% 0.02 257); /* ink */
+  --color-on-night-2: oklch(33% 0.025 257);
+  --color-spark-blue: oklch(42% 0.16 257);
+  --color-spark-red: oklch(45% 0.18 27);
+  --color-pass-blue: oklch(70% 0.125 250);
+  --color-pass-red: oklch(70% 0.165 25);
+
+  /* Latin face first, Thai face second. Loaded in components/pub-shell.tsx */
+  --font-display:
+    var(--font-anybody), var(--font-kanit), ui-sans-serif, sans-serif;
+  --font-body:
+    var(--font-archivo), var(--font-anuphan), ui-sans-serif, sans-serif;
+  --text-3xl: clamp(1.75rem, 1rem + 3.2vw, 3.5rem);
+  --radius-card: 0px;
+  --radius-inner: 0px;
+  --radius-pill: 0px;
+  --radius-face: 12px; /* member photos */
+  --radius-tool: 8px; /* buttons above the member row */
+  --rule-bold: 4px;
 }

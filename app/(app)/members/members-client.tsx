@@ -43,6 +43,7 @@ const RELS: { value: Rel; label: string }[] = [
 const EMPTY: Filters = { q: "", year: "", track: "", skill: "", rel: "teach" };
 // ค่า "unsure" ในตัวกรองสาย หมายถึงสมาชิกที่ยังไม่ได้เลือกสาย
 const UNSURE = "unsure";
+const FIRST = 24;
 
 const matchesRel = (m: Member, skill: string, rel: Rel) =>
   rel === "teach"
@@ -57,6 +58,7 @@ export function MembersClient({ initial }: { initial: Filters }) {
   const BASICS = basicsOf(skills);
   const SPECIALS = specialsOf(skills);
   const [f, setF] = useState<Filters>(initial);
+  const [all, setAll] = useState(false);
   const set = (patch: Partial<Filters>) =>
     setF((prev) => ({ ...prev, ...patch }));
   const q = f.q.trim().toLowerCase();
@@ -87,6 +89,8 @@ export function MembersClient({ initial }: { initial: Filters }) {
       return true;
     })
     .sort(byNick);
+  // ตัวกรองค้นจากทุกคนเสมอ แค่แสดงชุดแรกก่อน หน้าจะได้ไม่ยาวเกินบนมือถือ
+  const shown = all ? list : list.slice(0, FIRST);
 
   return (
     <>
@@ -235,7 +239,7 @@ export function MembersClient({ initial }: { initial: Filters }) {
               </tr>
             </thead>
             <tbody>
-              {list.map((m) => (
+              {shown.map((m) => (
                 <tr key={m.id}>
                   <td className="cell-who">
                     <Link className="who" href={`/members/${m.id}`}>
@@ -307,8 +311,19 @@ export function MembersClient({ initial }: { initial: Filters }) {
           </div>
         )}
 
+        {shown.length < list.length ? (
+          <button
+            className="btn btn--block"
+            type="button"
+            onClick={() => setAll(true)}
+          >
+            แสดงอีก {list.length - shown.length} คน
+          </button>
+        ) : null}
         <p className="list__foot" aria-live="polite">
-          {list.length} จาก {members.length} คน
+          {filtered
+            ? `ตรงกับตัวกรอง ${list.length} จาก ${members.length} คน`
+            : `ทั้งหมด ${members.length} คน`}
         </p>
       </section>
 

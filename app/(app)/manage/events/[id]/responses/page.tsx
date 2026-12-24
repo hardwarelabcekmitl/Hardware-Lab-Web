@@ -35,7 +35,7 @@ export default async function ResponsesPage({
   return (
     <div className="stack stack--full">
       <section className="card">
-        <CardHead title={`ใบสมัคร ${event.title}`}>
+        <CardHead page title={`ใบสมัคร ${event.title}`}>
           <span className="count">{responses.length}</span>
         </CardHead>
         <div className="row-actions">

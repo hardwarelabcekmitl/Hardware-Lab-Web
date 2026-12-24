@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { JumpPills, Photo, PhotoCard, Scroller } from "@/components/landing";
+import { Photo } from "@/components/landing";
+import { PeopleView } from "@/components/people-view";
 import { PubShell } from "@/components/pub-shell";
 import { Thai } from "@/components/thai";
 import { Stub } from "@/components/ui";
@@ -29,7 +30,7 @@ import {
 } from "@/lib/landing";
 
 // หน้าของแล็บสำหรับคนนอก เปิดดูได้โดยไม่ต้องล็อกอิน ไม่ใช่หน้าอธิบายระบบสมาชิก
-// กิจกรรมและสมาชิกอ่านจาก Supabase ผ่าน lib/public-data.ts (ถ้ายังไม่ได้ต่อจะใช้ lib/landing.ts) ข้อความอื่นแก้ที่ lib/landing.ts หน้าตาอยู่ที่ app/styles/landing.css (พื้นเข้ม ใช้เฉพาะหน้าสาธารณะ)
+// กิจกรรมและสมาชิกอ่านจาก Supabase ผ่าน lib/public-data.ts (ถ้ายังไม่ได้ต่อจะใช้ lib/landing.ts) ข้อความอื่นแก้ที่ lib/landing.ts หน้าตาอยู่ที่ app/styles/landing.css (ใช้เฉพาะหน้าสาธารณะ)
 // ส่วนไหนยังไม่มีข้อมูลจะถูกซ่อน เปิด SHOW_SAMPLE_FRAMES ใน lib/landing.ts เพื่อดูกรอบตัวอย่างของทุกส่วน
 
 // กรอบตัวอย่างที่แสดงเมื่อเปิด SHOW_SAMPLE_FRAMES และยังไม่มีข้อมูลจริง
@@ -104,8 +105,58 @@ export default async function LandingPage() {
   // ตัวเลขแสดงเมื่อเป็นของจริงครบ 3 ช่องขึ้นไป แถวที่มีขีดปนอยู่ดูไม่เสร็จ
   const stats = sample ? STATS : STATS.filter((s) => s.value !== "—");
   const showStats = sample || stats.length >= 3;
-  // มีไม่กี่รายการก็ไม่ต้องเลื่อน แสดงเป็นการ์ดแนวนอนเต็มแถวแทน
-  const fewWorks = works.length <= 3;
+
+  // สี่คอลัมน์ตามชั้นปี ป.โท มีไม่กี่คน จึงอยู่ใต้ปี 4 ในคอลัมน์แรก
+  const years = YEARS.map((year) => ({
+    year,
+    members: sortPeople(allPeople.filter((m) => m.year === year)),
+  })).filter((g) => g.members.length);
+  const isGrad = (y: (typeof YEARS)[number]) => typeof y !== "number";
+  const [firstYear, ...otherYears] = years.filter((g) => !isGrad(g.year));
+  const yearColumns = [
+    [firstYear, ...years.filter((g) => isGrad(g.year))].filter(Boolean),
+    ...otherYears.map((g) => [g]),
+  ];
+  // year = ใส่ที่การ์ดแรกของชั้นปีในแถวเลื่อน  clone = การ์ดซ้ำท้ายแถว โปรแกรมอ่านหน้าจอและปุ่ม Tab ข้ามไป
+  const personCard = (
+    m: (typeof allPeople)[number],
+    { year, clone }: { year?: string; clone?: boolean } = {},
+  ) => (
+    <li
+      key={m.slug}
+      data-year={year}
+      data-clone={clone}
+      aria-hidden={clone}
+    >
+      <Link
+        className="face"
+        href={`/profile/${m.slug}`}
+        tabIndex={clone ? -1 : undefined}
+      >
+        <span className="face__pop">
+          {m.image ? (
+            <Photo
+              src={m.image}
+              alt=""
+              hint="รูปรายคน 3:4"
+              shape="tall"
+              sizes="(min-width: 48rem) 20rem, 50vw"
+            />
+          ) : (
+            <div className="shot shot--tall shot--initial" aria-hidden="true">
+              {initial(m.nick)}
+            </div>
+          )}
+          <span className="face__cap">
+            <strong>{m.nick}</strong>{" "}
+            <span className="face__year">
+              {[yearLabel(m.year), labTag(m.labs)].filter(Boolean).join(", ")}
+            </span>
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
 
   return (
     <PubShell source={source}>
@@ -115,50 +166,48 @@ export default async function LandingPage() {
       />
       <section className="pub-wrap pub-hero">
         <h1>
-          <span className="pub-accent">{HERO.titleAccent}</span>{" "}
-          <Thai>{HERO.title}</Thai>
+          {HERO.titleAccent.split(" ").map((w) => (
+            <span key={w}>{w} </span>
+          ))}
+          <span className="pub-hero__th">
+            <Thai>{HERO.title}</Thai>
+          </span>
         </h1>
-        <div>
-          <p className="pub-lede">
-            <Thai>{HERO.lede}</Thai>
-          </p>
-          <div className="pub-actions">
-            {works.length ? (
-              <a className="btn btn--primary" href="#work">
-                ดูผลงาน
+        {/* สองแผ่นสีโลโก้พิมพ์ทับกันข้างรูป ส่วนที่ซ้อนกันเข้มขึ้นเองด้วย multiply */}
+        <div className="pub-cross">
+          <div className="pub-cross__blue" />
+          <div className="pub-cross__photo">
+            <Photo
+              src={HERO.image}
+              alt="ห้องแล็บระหว่างกิจกรรม Hardware Training"
+              hint="รูปแล็บหรือรูปรวม 16:9"
+              shape="fill"
+              sizes="(min-width: 60rem) 52rem, 100vw"
+              priority
+            />
+          </div>
+          <div className="pub-cross__red">
+            <p className="pub-lede">
+              <Thai>{HERO.lede}</Thai>
+            </p>
+            <div className="pub-actions">
+              {works.length ? (
+                <a className="btn btn--primary" href="#work">
+                  ดูผลงาน
+                </a>
+              ) : null}
+              <a
+                className={works.length ? "btn" : "btn btn--primary"}
+                href="#contact"
+              >
+                ติดต่อแล็บ
               </a>
-            ) : null}
-            <a
-              className={works.length ? "btn" : "btn btn--primary"}
-              href="#contact"
-            >
-              ติดต่อแล็บ
-            </a>
+            </div>
           </div>
         </div>
       </section>
 
       <div className="pub-wrap">
-        <div className="pub-stage">
-          <Photo
-            src={HERO.image}
-            alt="ห้องแล็บระหว่างกิจกรรม Hardware Training"
-            hint="รูปแล็บหรือรูปรวม 16:9"
-            shape="wide"
-            sizes="(min-width: 60rem) 52rem, 100vw"
-            priority
-          />
-          <div className="pub-stage__side">
-            <Photo
-              src={HERO.sideImage}
-              alt="เครื่องมือบัดกรีบนโต๊ะในแล็บ"
-              hint="รูปแนวตั้ง 3:4"
-              shape="fill"
-              sizes="22rem"
-              priority
-            />
-          </div>
-        </div>
         {showStats ? (
           <ul className="pub-stats">
             {stats.map((s) => (
@@ -219,26 +268,38 @@ export default async function LandingPage() {
           id="work"
           aria-labelledby="work-h"
         >
-          <Scroller
-            title={<h2 id="work-h">ผลงานและกิจกรรม</h2>}
-            label="ผลงานและกิจกรรมของแล็บ"
-            few={fewWorks}
-          >
-            {works.map((w) => (
-              <li key={w.slug}>
-                <PhotoCard
-                  href={allWorks.length ? `/activities/${w.slug}` : undefined}
-                  tags={[w.tag]}
-                  title={w.title}
-                  sub={w.client}
-                  src={w.image}
-                  hint={fewWorks ? "รูปผลงาน 16:10" : "รูปผลงาน 3:4"}
-                  shape={fewWorks ? "land" : "tall"}
-                  sizes={fewWorks ? "(min-width: 40rem) 40rem, 72vw" : "17rem"}
-                />
-              </li>
-            ))}
-          </Scroller>
+          <h2 id="work-h">ผลงานและกิจกรรม</h2>
+          <ul className="bill">
+            {works.map((w) => {
+              const body = (
+                <>
+                  <div className="bill__text">
+                    <h3>{w.title}</h3>
+                    <span>{w.tag}</span>
+                    {w.client ? <span>{w.client}</span> : null}
+                  </div>
+                  <Photo
+                    src={w.image}
+                    alt=""
+                    hint="รูปผลงาน 16:9"
+                    shape="wide"
+                    sizes="(min-width: 60rem) 36rem, 100vw"
+                  />
+                </>
+              );
+              return (
+                <li key={w.slug}>
+                  {allWorks.length ? (
+                    <Link className="bill__row" href={`/activities/${w.slug}`}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className="bill__row">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
           {allWorks.length === 0 && (
             <Note>
               ยังไม่มีผลงานจริง กรอบด้านบนเป็นตัวอย่าง ใส่ผลงานและชื่อหน่วยงานที่ทำให้ได้ที่
@@ -327,106 +388,98 @@ export default async function LandingPage() {
 
       {allPeople.length ? (
         <section
-          className="pub-wrap pub-sec"
+          className="pub-sec pub-people"
           id="people"
           aria-labelledby="people-h"
         >
-          <Scroller
-            title={<h2 id="people-h">สมาชิก</h2>}
-            label="สมาชิก"
-            rowClass="pub-row--people"
-            rowId="people-row"
-            lead={
-              <div className="pub-lead">
-                <p className="pub-lede">
-                  <Thai>{PEOPLE_LEDE}</Thai>
-                </p>
-              </div>
-            }
-            tools={
-              <JumpPills
-                rowId="people-row"
-                items={YEARS.filter((y) =>
-                  allPeople.some((m) => m.year === y),
-                ).map((y) => ({ key: String(y), label: yearLabel(y) }))}
-              />
-            }
-          >
-            {YEARS.flatMap((y) =>
-              sortPeople(allPeople.filter((m) => m.year === y)).map((m, i) => (
-                <li key={m.slug} data-jump={i === 0 ? String(y) : undefined}>
-                  <PhotoCard
-                    href={`/profile/${m.slug}`}
-                    tags={[yearLabel(m.year), labTag(m.labs)].filter(
-                      (t): t is string => t !== null,
-                    )}
-                    title={m.nick}
-                    sub={m.profile?.headline || undefined}
-                    src={m.image}
-                    initial={initial(m.nick)}
-                    hint="รูปรายคน 3:4"
-                    shape="tall"
-                    sizes="15rem"
-                  />
-                </li>
-              )),
-            )}
-          </Scroller>
+          <div className="pub-wrap">
+            <PeopleView
+              title={
+                <div>
+                  <h2 id="people-h">สมาชิก</h2>
+                  <p className="pub-lede">
+                    <Thai>{PEOPLE_LEDE}</Thai>
+                  </p>
+                </div>
+              }
+              years={years.map((g) => ({
+                key: String(g.year),
+                label: yearLabel(g.year),
+              }))}
+              row={years.flatMap((g) =>
+                g.members.map((m, i) =>
+                  personCard(m, { year: i ? undefined : String(g.year) }),
+                ),
+              )}
+              clones={
+                allPeople.length > 8
+                  ? years
+                      .flatMap((g) => g.members)
+                      .slice(0, 8)
+                      .map((m) => personCard(m, { clone: true }))
+                  : null
+              }
+              all={
+                <div className="roster">
+                  {yearColumns.map((groups) => (
+                    <div key={String(groups[0].year)}>
+                      {groups.map((g) => (
+                        <section key={String(g.year)} aria-label={yearLabel(g.year)}>
+                          <h3>{yearLabel(g.year)}</h3>
+                          <ul>{g.members.map((m) => personCard(m))}</ul>
+                        </section>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              }
+            />
+          </div>
         </section>
       ) : null}
 
       <section
-        className="pub-wrap pub-sec"
+        className="pub-contact"
         id="contact"
         aria-labelledby="contact-h"
       >
-        <div className="glass pub-join">
-          <div className="pub-join__logo">
-            <Image
-              src="/hwlab-logo.png"
-              alt="โลโก้ HW LAB"
-              width={100}
-              height={100}
-            />
-          </div>
-          <div className="pub-join__body">
-            <h2 id="contact-h" className="pub-accent">
-              ติดต่อแล็บ
-            </h2>
-            {CONTACT.lede ? (
-              <p className="pub-lede">
-                <Thai>{CONTACT.lede}</Thai>
-              </p>
-            ) : null}
-            <div className="pub-actions">
-              {CONTACT.links.map((l) => (
-                <a
-                  key={l.href}
-                  className="btn"
-                  href={l.href}
-                  target={l.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  aria-label={
-                    l.icon === "instagram"
-                      ? `Instagram ${l.label}`
-                      : l.icon === "mail"
-                        ? `อีเมล ${l.label}`
-                        : undefined
-                  }
-                >
-                  <Icon name={l.icon} />
-                  {l.label}
-                </a>
-              ))}
-            </div>
+        <div className="pub-wrap">
+          <h2 id="contact-h">ติดต่อแล็บ</h2>
+          {CONTACT.lede ? (
+            <p className="pub-lede">
+              <Thai>{CONTACT.lede}</Thai>
+            </p>
+          ) : null}
+          <div className="pub-contact__row">
             {CONTACT.address ? (
-              <p className="pub-addr">
-                <Icon name="pin" className="icon--sm" />
-                <span>
+              <div>
+                <h3>ที่ตั้ง</h3>
+                <p>
                   <Thai>{CONTACT.address}</Thai>
-                </span>
-              </p>
+                </p>
+              </div>
             ) : null}
+            <ul>
+              {CONTACT.links.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    target={l.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    aria-label={
+                      l.icon === "instagram"
+                        ? `Instagram ${l.label}`
+                        : l.icon === "mail"
+                          ? `อีเมล ${l.label}`
+                          : undefined
+                    }
+                  >
+                    <Icon name={l.icon} />
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

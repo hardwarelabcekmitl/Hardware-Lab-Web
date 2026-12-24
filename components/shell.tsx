@@ -86,7 +86,15 @@ export function Shell({
         <Link className="brand" href="/home" aria-label="HW LAB หน้าแรก">
           <Image src="/hwlab-logo.png" alt="" width={38} height={38} priority />
         </Link>
-        <nav className="tabs" aria-label="แท็บที่เปิดอยู่">
+        <nav
+          // แท็บเดียวที่ชื่อซ้ำกับแถบหน้าย่อยหรือหัวข้อของหน้า ไม่ต้องกินหนึ่งแถวบนมือถือ (หน้าลึกของจัดการแล็บยังแสดง เพราะเป็นทางกลับ)
+          className={
+            !tabs.length && (item.pages || pathname === active.href)
+              ? "tabs tabs--solo"
+              : "tabs"
+          }
+          aria-label="แท็บที่เปิดอยู่"
+        >
           <Link
             className={here ? "tab" : "tab is-active"}
             href={active.href}
@@ -184,15 +192,17 @@ export function Shell({
           <ul className="rail__list">
             {visibleNav(user.perms)
               .filter((n) => !n.top)
-              .flatMap((n) => [
-                n.sep ? (
-                  <li
-                    key={`${n.id}-sep`}
-                    className="rail__sep rail__wide"
-                    role="separator"
-                  />
-                ) : null,
-                <li key={n.id} className={n.wide ? "rail__wide" : undefined}>
+              .map((n) => (
+                <li
+                  key={n.id}
+                  className={
+                    n.wide
+                      ? n.sep
+                        ? "rail__wide rail__wide--sep"
+                        : "rail__wide"
+                      : undefined
+                  }
+                >
                   <Link
                     className={
                       n.id === item.id ? "rail__item is-active" : "rail__item"
@@ -209,8 +219,8 @@ export function Shell({
                     <Icon name={n.icon} />
                     <span className="rail__label">{n.label}</span>
                   </Link>
-                </li>,
-              ])}
+                </li>
+              ))}
           </ul>
         </nav>
         <main id="main" className="board">

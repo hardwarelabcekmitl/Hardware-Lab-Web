@@ -217,7 +217,7 @@ export function ProfileEditor({
               type="file"
               accept="image/*"
               className="visually-hidden"
-              tabIndex={-1}
+              hidden
               onChange={(e) => pickPhoto(e.target.files?.[0])}
             />
           </div>

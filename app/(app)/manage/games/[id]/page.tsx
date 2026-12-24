@@ -25,7 +25,7 @@ export default async function EditGamePage({
   if (!game) notFound();
   return (
     <section className="card stack--full">
-      <CardHead title={`แก้ ${game.name}`} />
+      <CardHead page title={`แก้ ${game.name}`} />
       <GameForm key={game.id} game={game} knownTags={allTags(items)} />
     </section>
   );

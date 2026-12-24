@@ -32,6 +32,12 @@ export type InboxItem = {
 };
 const RECENT_DAYS = 14;
 
+// งานที่ทำแทนแล็บ (ตรวจผลงาน โต๊ะยืมคืน เรื่องที่แจ้งเข้ามา) แยกจากเรื่องของตัวเองในหน้าแรก
+export const isDuty = (it: InboxItem) =>
+  it.key.startsWith("review:") ||
+  it.key === "report-open" ||
+  it.href === "/inventory/desk";
+
 // ชื่อและลิงก์ของเรื่องที่ห้องคุยผูกอยู่
 function threadPlace(
   catalog: Catalog,

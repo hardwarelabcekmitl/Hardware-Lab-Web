@@ -111,7 +111,7 @@ export function EventForm({
       <input type="hidden" name="fields" value={JSON.stringify(fields)} />
 
       <section className="card">
-        <CardHead title={initial ? "แก้อีเวนต์" : "สร้างอีเวนต์"}>
+        <CardHead page title={initial ? "แก้อีเวนต์" : "สร้างอีเวนต์"}>
           <Link className="btn" href="/manage/events">
             กลับไปรายการ
           </Link>
@@ -191,7 +191,7 @@ export function EventForm({
               className="visually-hidden"
               type="file"
               accept="image/*"
-              tabIndex={-1}
+              hidden
               onChange={(e) => {
                 void upload(e.target.files?.[0], setCover);
                 e.target.value = "";

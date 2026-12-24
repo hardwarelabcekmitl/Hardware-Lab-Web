@@ -396,7 +396,12 @@ export default async function DashboardPage() {
                 ช่องยิ่งเข้มยิ่งมีสัดส่วนมาก แสดงเฉพาะชั้นปีที่มีคนระบุระดับอย่างน้อย 3 คน
                 และไม่น้อยกว่า 30% ของชั้นปี
               </p>
-              <div className="heat-wrap">
+              <div
+                className="heat-wrap"
+                role="region"
+                aria-label="ตารางพื้นฐานตามชั้นปี"
+                tabIndex={0}
+              >
                 <table className="heat">
                   <thead>
                     <tr>

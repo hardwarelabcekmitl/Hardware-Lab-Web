@@ -55,6 +55,13 @@ export function CoursesClient({
     [courses, cur, year, query],
   );
   const mine = Object.keys(grades).length;
+  // list เรียงตามปีและเทอมแล้ว กลุ่มจึงเรียงตามแผนการเรียน
+  const groups = new Map<string, Course[]>();
+  for (const c of list) {
+    const at = c.in[cur]!;
+    const term = at.year ? `ปี ${at.year} เทอม ${at.term}` : "วิชาเลือก";
+    groups.set(term, [...(groups.get(term) ?? []), c]);
+  }
 
   return (
     <div className="stack stack--full">
@@ -124,44 +131,43 @@ export function CoursesClient({
         <p className="hint">{CURRICULA.find((c) => c.id === cur)!.name}</p>
 
         {list.length ? (
-          <ul className="course-list">
-            {list.map((c) => {
-              const at = c.in[cur]!;
-              return (
-                <li key={c.code}>
-                  <Link className="course-row" href={`/courses/${c.code}`}>
-                    <span className="course-row__code">{c.code}</span>
-                    <span className="course-row__name">
-                      <span className="course-row__th">{courseName(c)}</span>
-                      <span className="course-row__en">{c.th}</span>
-                    </span>
-                    {/* ข้อมูลประกอบเป็นตัวอักษรธรรมดา เก็บป้ายไว้ให้เกรดอย่างเดียว ไม่ให้ทุกแถวเต็มไปด้วยป้าย */}
-                    <span className="course-row__meta">
-                      <span>
-                        {at.year ? `ปี ${at.year} เทอม ${at.term}` : "วิชาเลือก"}
+          [...groups].map(([term, rows]) => (
+            <section key={term} className="course-term" aria-label={term}>
+              <h3>{term}</h3>
+              <ul className="course-list">
+                {rows.map((c) => (
+                  <li key={c.code}>
+                    <Link className="course-row" href={`/courses/${c.code}`}>
+                      <span className="course-row__code">{c.code}</span>
+                      <span className="course-row__name">
+                        <span className="course-row__th">{courseName(c)}</span>
+                        <span className="course-row__en">{c.th}</span>
                       </span>
-                      <span>{c.credits} หน่วยกิต</span>
-                      {counts[c.code] ? (
-                        <span className="course-row__chat">
-                          <Icon name="chat" className="icon--sm" />
-                          {counts[c.code]}
-                          <span className="visually-hidden">
-                            {" "}
-                            ข้อความในห้องคุย
+                      {/* ข้อมูลประกอบเป็นตัวอักษรธรรมดา เก็บป้ายไว้ให้เกรดอย่างเดียว ไม่ให้ทุกแถวเต็มไปด้วยป้าย */}
+                      <span className="course-row__meta">
+                        <span>{c.credits} หน่วยกิต</span>
+                        {counts[c.code] ? (
+                          <span className="course-row__chat">
+                            <Icon name="chat" className="icon--sm" />
+                            {counts[c.code]}
+                            <span className="visually-hidden">
+                              {" "}
+                              ข้อความในห้องคุย
+                            </span>
                           </span>
-                        </span>
-                      ) : null}
-                      {grades[c.code] ? (
-                        <span className="chip chip--grade">
-                          เกรด {grades[c.code]}
-                        </span>
-                      ) : null}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                        ) : null}
+                        {grades[c.code] ? (
+                          <span className="chip chip--grade">
+                            เกรด {grades[c.code]}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
         ) : (
           <p className="dash">ไม่พบวิชาที่ตรงกับตัวกรอง</p>
         )}

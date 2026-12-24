@@ -85,7 +85,7 @@ export function PostForm({
   return (
     <form className="stack stack--full" action={action}>
       <section className="card">
-        <CardHead title={initial ? "แก้โพสต์" : "สร้างโพสต์"}>
+        <CardHead page title={initial ? "แก้โพสต์" : "สร้างโพสต์"}>
           <Link className="btn" href="/manage/posts">
             กลับไปรายการ
           </Link>
@@ -261,7 +261,7 @@ export function PostForm({
               className="visually-hidden"
               type="file"
               accept="image/*"
-              tabIndex={-1}
+              hidden
               onChange={(e) =>
                 run(e.target.files, "cover").then(() => (e.target.value = ""))
               }
@@ -312,7 +312,7 @@ export function PostForm({
               type="file"
               accept="image/*"
               multiple
-              tabIndex={-1}
+              hidden
               onChange={(e) =>
                 run(e.target.files, "gallery").then(() => (e.target.value = ""))
               }

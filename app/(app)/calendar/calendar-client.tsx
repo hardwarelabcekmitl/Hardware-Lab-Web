@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { MonthGrid } from "@/components/month-grid";
 import { CardHead } from "@/components/ui";
 import {
   CAL_KIND,
@@ -11,12 +12,11 @@ import {
   monthGrid,
   monthLabel,
   monthOf,
-  shiftMonth,
+  timeText,
   type CalItem,
 } from "@/lib/calendar";
 import { EVENT_KIND, type EventKind, type LabEvent } from "@/lib/event-format";
 import {
-  WEEKDAY,
   dateParts,
   dayKey,
   googleCalendarUrl,
@@ -27,18 +27,6 @@ import { deleteEvent, saveEvent, type EventInput } from "./actions";
 // ปฏิทินรายเดือน: ตารางด้านบนบอกว่าวันไหนมีอะไร รายการด้านล่างบอกรายละเอียดของแต่ละวัน
 // บนจอแคบ ช่องของตารางแสดงแค่จุดบอกจำนวน กดวันแล้วเลื่อนไปที่รายการของวันนั้น
 // สีไม่ใช่ตัวบอกชนิดอย่างเดียว ทุกรายการมีชื่อชนิดกำกับ
-const MON_FIRST = [...WEEKDAY.slice(1), WEEKDAY[0]];
-
-function timeText(it: CalItem) {
-  const a = dayKey(it.start);
-  const b = it.end ? dayKey(it.end) : a;
-  if (it.allDay)
-    return b !== a ? `ทั้งวัน ถึง ${dateParts(it.end!).short}` : "ทั้งวัน";
-  if (!it.end) return `${hhmm(it.start)} น.`;
-  return b !== a
-    ? `${hhmm(it.start)} น. ถึง ${dateParts(it.end).short} ${hhmm(it.end)} น.`
-    : `${hhmm(it.start)} ถึง ${hhmm(it.end)} น.`;
-}
 
 const blank = (date: string): EventInput => ({
   title: "",
@@ -120,95 +108,7 @@ export function CalendarClient({
       ) : null}
 
       <section className="card" aria-labelledby="cal-month">
-        <div className="cal-head">
-          <Link
-            className="ibtn"
-            href={`/calendar?m=${shiftMonth(month, -1)}`}
-            aria-label="เดือนก่อนหน้า"
-            scroll={false}
-          >
-            <Icon name="chevron-left" />
-          </Link>
-          <h2 id="cal-month" className="cal-head__title">
-            {monthLabel(month)}
-          </h2>
-          <Link
-            className="ibtn"
-            href={`/calendar?m=${shiftMonth(month, 1)}`}
-            aria-label="เดือนถัดไป"
-            scroll={false}
-          >
-            <Icon name="chevron-right" />
-          </Link>
-          {month !== thisMonth ? (
-            <Link
-              className="btn cal-head__today"
-              href="/calendar"
-              scroll={false}
-            >
-              เดือนนี้
-            </Link>
-          ) : null}
-        </div>
-
-        <div className="cal" role="grid" aria-labelledby="cal-month">
-          <div className="cal__row cal__row--head" role="row">
-            {MON_FIRST.map((w) => (
-              <span key={w} className="cal__wd" role="columnheader">
-                {w}
-              </span>
-            ))}
-          </div>
-          {grid.weeks.map((week) => (
-            <div key={week[0].key} className="cal__row" role="row">
-              {week.map((d) => {
-                const list = days[d.key] ?? [];
-                const cls = `cal__day${d.inMonth ? "" : " is-out"}${d.key === today ? " is-today" : ""}`;
-                const body = (
-                  <>
-                    <span className="cal__num">{d.day}</span>
-                    {list.slice(0, 3).map((it) => (
-                      <span
-                        key={it.key}
-                        className={`cal__chip cal__chip--${it.kind}`}
-                      >
-                        {it.title}
-                      </span>
-                    ))}
-                    {list.length > 3 ? (
-                      <span className="cal__more">อีก {list.length - 3}</span>
-                    ) : null}
-                    {list.length ? (
-                      <span className="cal__dots" aria-hidden="true">
-                        {list.slice(0, 4).map((it) => (
-                          <i
-                            key={it.key}
-                            className={`cal__dot cal__chip--${it.kind}`}
-                          />
-                        ))}
-                      </span>
-                    ) : null}
-                  </>
-                );
-                return list.length && d.inMonth ? (
-                  <a
-                    key={d.key}
-                    className={cls}
-                    role="gridcell"
-                    href={`#d-${d.key}`}
-                    aria-label={`${dateParts(`${d.key}T12:00:00+07:00`).full} มี ${list.length} รายการ`}
-                  >
-                    {body}
-                  </a>
-                ) : (
-                  <span key={d.key} className={cls} role="gridcell">
-                    {body}
-                  </span>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+        <MonthGrid month={month} now={now} items={items} path="/calendar" />
       </section>
 
       <section className="card" aria-labelledby="cal-list">

@@ -142,7 +142,7 @@ export function ReportClient({
           </label>
           {kind === "bug" ? (
             <label className="form__row">
-              <span className="form__label">หน้าที่เจอ (ไม่ใส่ก็ได้)</span>
+              <span className="form__label">หน้าที่เจอ (ไม่บังคับ)</span>
               <input
                 className="input"
                 maxLength={REPORT_LIMIT.page}
@@ -153,7 +153,7 @@ export function ReportClient({
             </label>
           ) : null}
           <div className="form__row">
-            <span className="form__label">รูปหน้าจอ (ไม่ใส่ก็ได้)</span>
+            <span className="form__label">รูปหน้าจอ (ไม่บังคับ)</span>
             <PhotoPicker
               photos={photos}
               onChange={setPhotos}
@@ -293,7 +293,7 @@ function ReportRow({
                 </span>
               </label>
               <label className="form__row">
-                <span className="form__label">คำตอบถึงคนแจ้ง (ไม่ใส่ก็ได้)</span>
+                <span className="form__label">คำตอบถึงผู้แจ้ง (ไม่บังคับ)</span>
                 <textarea
                   className="textarea"
                   rows={2}
@@ -304,7 +304,7 @@ function ReportRow({
               </label>
               <div className="rep__acts">
                 <button
-                  className="btn btn--primary"
+                  className="btn btn--soft"
                   type="button"
                   disabled={pending}
                   data-state={pending ? "loading" : undefined}

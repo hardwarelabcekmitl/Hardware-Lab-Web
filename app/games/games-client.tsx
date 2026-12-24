@@ -90,6 +90,7 @@ export function GamesClient({ games }: { games: Game[] }) {
         </label>
       </section>
 
+      <h2 className="visually-hidden">รายการเกม</h2>
       <p className="pub-filter__count" role="status">
         {filtered
           ? `พบ ${shown.length} จาก ${games.length} เกม`

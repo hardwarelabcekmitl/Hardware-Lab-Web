@@ -133,7 +133,7 @@ export function GradesClient({ saved }: { saved: Saved[] }) {
           className="visually-hidden"
           type="file"
           accept="application/pdf"
-          tabIndex={-1}
+          hidden
           onChange={(e) => pick(e.target.files?.[0])}
         />
       </section>

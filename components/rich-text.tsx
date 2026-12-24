@@ -142,7 +142,7 @@ export function RichText({ text, thai = false }: { text: string; thai?: boolean 
         if (b.t === "h3") return <h3 key={i}>{inline(b.text, thai)}</h3>;
         if (b.t === "code")
           return (
-            <pre key={i}>
+            <pre key={i} tabIndex={0}>
               <code>{b.text}</code>
             </pre>
           );

@@ -1,7 +1,13 @@
 import { EVENT_KIND, type EventKind, type LabEvent } from "@/lib/event-format";
 import { PROJECT_KIND, type Project } from "@/lib/project-format";
 import { endsAt, type SessionItem } from "@/lib/session-format";
-import { MONTH_FULL, dayKey, fromBangkok } from "@/lib/thai-date";
+import {
+  MONTH_FULL,
+  dateParts,
+  dayKey,
+  fromBangkok,
+  hhmm,
+} from "@/lib/thai-date";
 
 // ปฏิทินแล็บ: รวมสามอย่างเป็นรายการเดียว คือกิจกรรมที่กรรมการเพิ่ม (ตาราง events) รอบสอน และกำหนดส่งของงาน
 // ไฟล์นี้ไม่แตะฐานข้อมูล ใช้ได้ทั้งสองฝั่ง วันทั้งหมดคิดตามเวลาไทย
@@ -126,4 +132,16 @@ export function byDay(items: CalItem[]) {
       (out[k] ??= []).push(it);
   }
   return out;
+}
+
+// เวลาของรายการเป็นข้อความ เช่น "13:00 ถึง 15:00 น."
+export function timeText(it: CalItem) {
+  const a = dayKey(it.start);
+  const b = it.end ? dayKey(it.end) : a;
+  if (it.allDay)
+    return b !== a ? `ทั้งวัน ถึง ${dateParts(it.end!).short}` : "ทั้งวัน";
+  if (!it.end) return `${hhmm(it.start)} น.`;
+  return b !== a
+    ? `${hhmm(it.start)} น. ถึง ${dateParts(it.end).short} ${hhmm(it.end)} น.`
+    : `${hhmm(it.start)} ถึง ${hhmm(it.end)} น.`;
 }
