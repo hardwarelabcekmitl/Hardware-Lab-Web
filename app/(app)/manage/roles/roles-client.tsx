@@ -270,11 +270,11 @@ function RoleForm({
     el.querySelector<HTMLElement>("input")?.focus();
   }, []);
 
-  const run = async (fn: () => Promise<{ error?: string; partial?: boolean }>, ok: string) => {
+  const run = async (what: string, fn: () => Promise<{ error?: string; partial?: boolean }>, ok: string) => {
     setSaving(true);
     setError("");
     const res: { error?: string; partial?: boolean } = await fn().catch(() => ({
-      error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+      error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
     }));
     setSaving(false);
     if (res.partial) return;
@@ -295,7 +295,7 @@ function RoleForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          run(async () => {
+          run("บันทึก", async () => {
             const saved = await saveRole({ key: role?.key, name, description, perms });
             if (saved.error || !saved.key) return saved;
             // เพิ่มก่อนนำออก เพื่อไม่ให้ role กรรมการว่างระหว่างทาง
@@ -404,7 +404,7 @@ function RoleForm({
                       type="button"
                       className="btn btn--danger"
                       disabled={saving}
-                      onClick={() => run(() => deleteRole(role.key), `ลบ ${role.name} แล้ว`)}
+                      onClick={() => run("ลบ", () => deleteRole(role.key), `ลบ ${role.name} แล้ว`)}
                     >
                       ลบ role
                     </button>

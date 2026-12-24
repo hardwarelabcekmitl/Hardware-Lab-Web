@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog-server";
 import { getMember, isCommittee } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { gapRows } from "@/lib/derive";
 import { getRoster } from "@/lib/roster";
 import { getSessions } from "@/lib/sessions";
@@ -28,7 +29,7 @@ export default async function SessionsPage() {
       canOpen={Boolean(member?.personId) || isCommittee(member)}
       dbError={
         error
-          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0009_profiles_sessions.sql ใน Supabase ก่อน"
+          ? notReady("0009_profiles_sessions.sql", isCommittee(member))
           : undefined
       }
     />

@@ -18,7 +18,7 @@ export default async function LabPage() {
       <h1 className="visually-hidden">ผัง 504</h1>
       {error && canEdit ? (
         <p className="form__error" role="alert">
-          {dbMessage("โหลดผังไม่สำเร็จ", error, "0033_lab_layouts.sql")}
+          {dbMessage("โหลดผังไม่สำเร็จ", error, "0033_lab_layouts.sql", true)}
         </p>
       ) : null}
       {error || (!layouts.length && !canEdit) ? (

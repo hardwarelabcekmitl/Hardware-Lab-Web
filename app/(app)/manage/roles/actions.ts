@@ -44,13 +44,13 @@ export async function saveRole(input: RoleInput): Promise<Result> {
       .from("roles")
       .update(input.key === COMMITTEE_ROLE ? { name, description } : { name, description, perms })
       .eq("key", input.key);
-    if (error) return { error: dbMessage("บันทึก role ไม่สำเร็จ", error, MIGRATION) };
+    if (error) return { error: dbMessage("บันทึก role ไม่สำเร็จ", error, MIGRATION, true) };
     refresh();
     return { key: input.key };
   }
   const key = newRoleKey();
   const { error } = await supabase.from("roles").insert({ key, name, description, perms });
-  if (error) return { error: dbMessage("สร้าง role ไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("สร้าง role ไม่สำเร็จ", error, MIGRATION, true) };
   refresh();
   return { key };
 }
@@ -63,7 +63,7 @@ export async function deleteRole(key: string): Promise<Result> {
   const supabase = await createSupabaseServer();
   // สมาชิกใน role ถูกนำออกด้วย (on delete cascade)
   const { error } = await supabase.from("roles").delete().eq("key", key);
-  if (error) return { error: dbMessage("ลบ role ไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("ลบ role ไม่สำเร็จ", error, MIGRATION, true) };
   refresh();
   return {};
 }
@@ -96,7 +96,7 @@ export async function setRoleMember(
       error:
         error.code === "P0001"
           ? error.message
-          : dbMessage(add ? "เพิ่มสมาชิกไม่สำเร็จ" : "นำสมาชิกออกไม่สำเร็จ", error, MIGRATION),
+          : dbMessage(add ? "เพิ่มสมาชิกไม่สำเร็จ" : "นำสมาชิกออกไม่สำเร็จ", error, MIGRATION, true),
     };
   refresh();
   return {};

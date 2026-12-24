@@ -27,7 +27,7 @@ const fail = (
     return {
       error: `ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน ${MIGRATION} ใน Supabase ก่อน`,
     };
-  return { error: dbMessage(prefix, error, MIGRATION) };
+  return { error: dbMessage(prefix, error, MIGRATION, true) };
 };
 // รายชื่อเปลี่ยนแล้ว หน้าสาธารณะและรายชื่อในแอปต้องเห็นของใหม่ทันที
 const refresh = () => {

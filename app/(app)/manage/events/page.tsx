@@ -34,7 +34,7 @@ export default async function AdminEventsPage({
         </CardHead>
         <p className="lede">
           อีเวนต์ที่แสดงบนหน้าเว็บและยังเปิดรับ จะอยู่ในหน้าอีเวนต์ของหน้าแล็บ
-          ผู้สมัครไม่ต้องเข้าสู่ระบบ ใบสมัครดาวน์โหลดเป็นไฟล์ Excel ได้
+          อีเวนต์ที่รับเฉพาะนักศึกษา KMITL ผู้สมัครต้องเข้าสู่ระบบก่อน ใบสมัครดาวน์โหลดเป็นไฟล์ Excel ได้
         </p>
         {deleted ? (
           <p className="form__ok" role="status">

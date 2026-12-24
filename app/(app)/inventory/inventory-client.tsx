@@ -78,11 +78,11 @@ export function InventoryClient({
     );
   }, [items, q, kind, place]);
   const itemOf = (id: number) => inv.items.find((i) => i.id === id);
-  const run = (fn: () => Promise<{ error?: string }>) =>
+  const run = (what: string, fn: () => Promise<{ error?: string }>) =>
     start(async () => {
       setError("");
       const res = await fn().catch(() => ({
-        error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+        error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
       }));
       if (res.error) setError(res.error);
       else router.refresh();
@@ -165,7 +165,7 @@ export function InventoryClient({
                       type="button"
                       className="btn"
                       disabled={pending}
-                      onClick={() => run(() => cancelLoan(l.id))}
+                      onClick={() => run("ยกเลิกคำขอ", () => cancelLoan(l.id))}
                     >
                       ยกเลิกคำขอ
                     </button>
@@ -174,7 +174,7 @@ export function InventoryClient({
                       type="button"
                       className="btn"
                       disabled={pending}
-                      onClick={() => run(() => renewLoan(l.id))}
+                      onClick={() => run("ยืมต่อ", () => renewLoan(l.id))}
                     >
                       ยืมต่อ {inv.settings.loanDays} วัน
                     </button>

@@ -143,7 +143,7 @@ export async function saveProfile(
           saveNameError.code === "P0001"
             ? saveNameError.message
             : saveNameError.code === "PGRST202"
-              ? "ยังแก้ชื่อไม่ได้ กรรมการต้องรัน 0029_set_my_name.sql ใน Supabase ก่อน"
+              ? "ยังแก้ชื่อไม่ได้ แจ้งกรรมการแล็บ"
               : dbMessage("บันทึกชื่อและนามสกุลไม่สำเร็จ", saveNameError, "0029_set_my_name.sql"),
       };
   }
@@ -221,7 +221,7 @@ export async function saveProfile(
 
 // ช่อง caps และ notes กับฟังก์ชันสองตัวนี้มาใน 0013
 const NEEDS_0013 =
-  "ยังใช้ไม่ได้ กรรมการต้องรัน 0013_evidence_photos_guides.sql ใน Supabase ก่อน";
+  "ส่วนนี้ยังใช้ไม่ได้ แจ้งกรรมการแล็บ";
 
 // กรรมการปรับระดับทักษะของสมาชิก ต้องใส่เหตุผล ระดับที่ตั้งเป็นเพดานที่สมาชิกตั้งเองเกินไม่ได้
 // จนกว่าผลงานของทักษะนั้นจะผ่านการตรวจ (ฟังก์ชัน admin_set_skill ตรวจสิทธิ์อีกชั้น)

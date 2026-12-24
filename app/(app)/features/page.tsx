@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getMember, isCommittee } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { getFeatures } from "@/lib/features";
 import { FeaturesClient } from "./features-client";
 
@@ -18,7 +19,7 @@ export default async function FeaturesPage() {
       committee={isCommittee(member)}
       dbError={
         error
-          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0026_web_features.sql ใน Supabase ก่อน"
+          ? notReady("0026_web_features.sql", isCommittee(member))
           : undefined
       }
     />

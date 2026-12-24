@@ -35,7 +35,7 @@ export async function saveRoom(doc: RoomDoc): Promise<{ error?: string }> {
       return {
         error: `ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน ${MIGRATION} ใน Supabase ก่อน`,
       };
-    return { error: dbMessage("บันทึกผังไม่สำเร็จ", error, MIGRATION) };
+    return { error: dbMessage("บันทึกผังไม่สำเร็จ", error, MIGRATION, true) };
   }
   revalidatePath("/inventory", "layout");
   return {};

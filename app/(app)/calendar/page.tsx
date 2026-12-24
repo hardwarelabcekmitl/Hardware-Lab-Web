@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getMember, isCommittee } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { isMonth, monthGrid, monthOf, toCalItems } from "@/lib/calendar";
 import { getEvents } from "@/lib/events";
 import { getProjects } from "@/lib/projects";
@@ -30,7 +31,7 @@ export default async function CalendarPage({ searchParams }: Props) {
       committee={isCommittee(member)}
       dbError={
         events.error
-          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0012_catalog_roles_calendar_projects.sql ใน Supabase ก่อน"
+          ? notReady("0012_catalog_roles_calendar_projects.sql", isCommittee(member))
           : undefined
       }
     />

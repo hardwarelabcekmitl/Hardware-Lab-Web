@@ -60,7 +60,7 @@ export async function saveConfig(key: string, value: unknown): Promise<Result> {
   const { error } = await supabase
     .from("lab_config")
     .upsert({ key, value: clean.ok });
-  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION, true) };
   refresh();
   return {};
 }
@@ -72,7 +72,7 @@ export async function resetConfig(key: string): Promise<Result> {
   if (!(await allowed(key))) return { error: "ไม่มีสิทธิ์แก้รายการนี้" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("lab_config").delete().eq("key", key);
-  if (error) return { error: dbMessage("รีเซ็ตไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("รีเซ็ตไม่สำเร็จ", error, MIGRATION, true) };
   refresh();
   return {};
 }

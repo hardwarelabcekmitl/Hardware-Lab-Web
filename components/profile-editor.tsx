@@ -427,7 +427,7 @@ export function ProfileEditor({
           <div className="form__row">
             <span className="field__help">
               สมาชิกที่เข้าสู่ระบบเห็นชื่อและนามสกุลนี้ สะกดผิดแก้ได้ที่นี่
-              คนนอกจะเห็นเมื่อเลือกข้อด้านล่าง
+              บุคคลทั่วไปจะเห็นเมื่อเลือกข้อด้านล่าง
             </span>
             <label className="check">
               <input

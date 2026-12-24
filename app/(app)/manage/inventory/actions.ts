@@ -26,7 +26,7 @@ const fail = (
     return {
       error: "ลบไม่ได้เพราะมีประวัติการยืมของรายการนี้ ให้ตั้งสถานะเป็นเลิกใช้แทน",
     };
-  return { error: dbMessage(prefix, error, MIGRATION) };
+  return { error: dbMessage(prefix, error, MIGRATION, true) };
 };
 const refresh = () => {
   revalidatePath("/inventory", "layout");

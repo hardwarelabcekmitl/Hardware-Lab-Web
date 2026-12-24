@@ -45,7 +45,7 @@ export async function saveGame(
           .eq("id", id)
           .select("id")
           .single();
-  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION, true) };
   done();
   return { id: Number(data.id) };
 }
@@ -57,7 +57,7 @@ export async function deleteGame(id: number): Promise<Result> {
   if (!member || !can(member.perms, "games.manage")) return DENIED;
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("board_games").delete().eq("id", id);
-  if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION, true) };
   done();
   return {};
 }

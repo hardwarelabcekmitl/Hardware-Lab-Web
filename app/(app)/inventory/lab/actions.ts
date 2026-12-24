@@ -30,7 +30,7 @@ async function gate(): Promise<
 const fail = (
   prefix: string,
   error: { code?: string; message: string } | null,
-): Result => (error ? { error: dbMessage(prefix, error, MIGRATION) } : {});
+): Result => (error ? { error: dbMessage(prefix, error, MIGRATION, true) } : {});
 
 // ดึงผังล่าสุดซ้ำเป็นระยะ ให้กรรมการที่เปิดพร้อมกันเห็นงานของกันและกัน
 export async function pullLayouts(): Promise<

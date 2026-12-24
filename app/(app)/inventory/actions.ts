@@ -3,7 +3,7 @@
 import { mockupBlock } from "@/lib/sample-mode";
 import { revalidatePath } from "next/cache";
 import { getMember } from "@/lib/auth";
-import { dbMessage } from "@/lib/db-error";
+import { dbMessage, notReady } from "@/lib/db-error";
 import { MAX_LOAN_PHOTOS } from "@/lib/inventory-format";
 import { isAllowedImage } from "@/lib/media";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -20,7 +20,7 @@ const fail = (
   if (error.code === "P0001") return { error: error.message };
   if (error.code === "PGRST202")
     return {
-      error: `ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน ${MIGRATION} ใน Supabase ก่อน`,
+      error: notReady(MIGRATION, false),
     };
   return { error: dbMessage(prefix, error, MIGRATION) };
 };

@@ -246,11 +246,11 @@ function MemberForm({
     )?.focus();
   }, []);
 
-  const run = async (fn: () => Promise<{ error?: string }>, okText: string) => {
+  const run = async (what: string, fn: () => Promise<{ error?: string }>, okText: string) => {
     setSaving(true);
     setError("");
     const res = await fn().catch(() => ({
-      error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+      error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
     }));
     setSaving(false);
     if (res.error) return setError(res.error);
@@ -260,6 +260,7 @@ function MemberForm({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     run(
+      "บันทึก",
       () => {
         // ส่งชื่อและนามสกุลเฉพาะเมื่อแก้จริง กันชื่อหายถ้าหน้านี้โหลดชื่อเดิมมาไม่ได้
         const nameChanged =
@@ -407,7 +408,7 @@ function MemberForm({
           </div>
           <p className="field__help">
             ชื่อและนามสกุลเห็นเฉพาะสมาชิกที่เข้าสู่ระบบ
-            คนนอกจะเห็นเมื่อเจ้าของเปิดแสดงเองในหน้าแก้โปรไฟล์ เว้นว่างได้
+            บุคคลทั่วไปจะเห็นเมื่อเจ้าของเปิดแสดงเองในหน้าแก้โปรไฟล์ เว้นว่างได้
           </p>
 
           {creating || !member.slug ? (
@@ -563,6 +564,7 @@ function MemberForm({
                       disabled={saving}
                       onClick={() =>
                         run(
+                          "นำออก",
                           () => removeMember(member.studentId),
                           `นำ ${member.nickname} ออกแล้ว`,
                         )

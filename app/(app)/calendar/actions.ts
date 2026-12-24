@@ -74,7 +74,7 @@ export async function saveEvent(input: EventInput): Promise<Result> {
     : await supabase
         .from("events")
         .insert({ ...row, created_by: member.personId ? Number(member.personId) : null });
-  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION, true) };
   revalidatePath("/calendar");
   revalidatePath("/home");
   return {};
@@ -87,7 +87,7 @@ export async function deleteEvent(id: number): Promise<Result> {
   if (!isCommittee(member)) return { error: "ลบได้เฉพาะกรรมการ" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("events").delete().eq("id", id);
-  if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION, true) };
   revalidatePath("/calendar");
   revalidatePath("/home");
   return {};

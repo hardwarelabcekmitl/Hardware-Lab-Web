@@ -118,6 +118,7 @@ function SaveBar({
   const [asking, setAsking] = useState(false);
 
   const run = (
+    what: string,
     fn: () => Promise<{ error?: string }>,
     ok: string,
     after?: () => void,
@@ -125,7 +126,7 @@ function SaveBar({
     start(async () => {
       setStatus(null);
       const res = await fn().catch(() => ({
-        error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+        error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
       }));
       if (res.error) return setStatus({ kind: "error", text: res.error });
       setStatus({ kind: "ok", text: ok });
@@ -160,6 +161,7 @@ function SaveBar({
                 disabled={pending}
                 onClick={() =>
                   run(
+                    "ล้างค่าที่แก้ไว้",
                     () => resetConfig(configKey),
                     "กลับไปใช้ค่าตั้งต้นแล้ว",
                     () => window.location.reload(),
@@ -197,6 +199,7 @@ function SaveBar({
             data-state={pending ? "loading" : undefined}
             onClick={() =>
               run(
+                "บันทึก",
                 () => saveConfig(configKey, value),
                 "บันทึกแล้ว ทั้งเว็บใช้รายการใหม่",
                 onSaved,

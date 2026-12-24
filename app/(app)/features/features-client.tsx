@@ -175,11 +175,11 @@ function FeatureForm({
     if (d && !d.open) d.showModal();
   }, []);
 
-  const run = (fn: () => Promise<{ error?: string }>, ok: string) =>
+  const run = (what: string, fn: () => Promise<{ error?: string }>, ok: string) =>
     start(async () => {
       setError("");
       const res = await fn().catch(() => ({
-        error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+        error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
       }));
       if (res.error) return setError(res.error);
       router.refresh();
@@ -188,6 +188,7 @@ function FeatureForm({
   const save = (e: FormEvent) => {
     e.preventDefault();
     run(
+      "บันทึก",
       () =>
         saveFeature(feature?.id ?? null, {
           title,
@@ -306,6 +307,7 @@ function FeatureForm({
                       disabled={pending}
                       onClick={() =>
                         run(
+                          "ลบ",
                           () => deleteFeature(feature.id),
                           `ลบ ${feature.title} แล้ว`,
                         )

@@ -4116,6 +4116,24 @@ a.cal__day:focus-visible {
     text-decoration: none;
   }
 }
+/* แถวที่ไม่มีไอคอนนำ มีป้ายจำนวนก่อนลูกศรได้ (หน้าจัดการแล็บ) */
+.rowlink--plain {
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-sm);
+}
+.rowlink--plain .rowlink__text {
+  flex: 1;
+}
+.rowlink--plain .count {
+  flex: none;
+}
+.rowlink__name {
+  font-weight: 500;
+}
+.rowlink--plain:active {
+  background: var(--color-pressed);
+}
 .rowlink.is-done {
   color: var(--color-muted);
 }
@@ -7239,26 +7257,70 @@ a.ibtn.is-active {
 /* หน้าแรก "ไปที่": จัดกลุ่มตามหมวดของเมนู */
 .goto {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--space-md);
+  padding-block-start: var(--space-xs);
+}
+/* จอแคบ: หมวดสุดท้ายเหลือแถวเดียว จึงกางเต็มแถวและแบ่งลิงก์เป็นสองคอลัมน์ */
+@media (max-width: 39.99rem) {
+  .goto > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .goto > :last-child:nth-child(odd) .goto__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-md);
+  }
+}
+@media (min-width: 40rem) {
+  .goto {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .goto {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 .goto__h {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
-  margin-block-end: var(--space-xs);
+  gap: var(--space-xs);
+  margin-block-end: var(--space-2xs);
   font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-neutral);
+  font-weight: 600;
 }
 .goto__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.goto .tile {
+/* ดึงซ้ายเท่าระยะในปุ่ม ให้ตัวหนังสือตรงกับไอคอนของชื่อหมวด */
+.goto__list a {
+  display: flex;
+  align-items: center;
   min-height: 2.75rem;
-  padding-block: var(--space-xs);
+  margin-inline-start: calc(-1 * var(--space-xs));
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-sm);
+  color: var(--color-neutral);
+  text-decoration: none;
+}
+/* ใช้เมาส์ไม่ต้องสูงเท่าปุ่มนิ้ว */
+@media (hover: hover) and (pointer: fine) {
+  .goto__list a {
+    min-height: 2.25rem;
+  }
+}
+.goto__list a:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+.goto__list a:active {
+  background: var(--color-pressed);
+}
+.goto__list a:focus-visible {
+  outline: 3px solid var(--color-focus);
 }
 
 /* หน้าแรก: ทักทาย ปฏิทินทั้งเดือน แล้วเรื่องที่ควรทำก่อนหนึ่งเรื่องเป็นใบใหญ่ (24 ธ.ค. 2569) */

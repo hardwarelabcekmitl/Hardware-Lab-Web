@@ -27,7 +27,7 @@ import { getEvidence } from "@/lib/evidence";
 import { getMyGrades } from "@/lib/grades";
 import { getInbox, isDuty, type InboxItem } from "@/lib/inbox";
 import { getLoanInbox } from "@/lib/inventory";
-import { allPages } from "@/lib/nav";
+import { NAV, allPages } from "@/lib/nav";
 import { ANNOUNCE, getNotes } from "@/lib/notes";
 import { hasProfile } from "@/lib/profiles";
 import { getProjects } from "@/lib/projects";
@@ -155,11 +155,13 @@ export default async function HomePage({ searchParams }: Props) {
     </ul>
   );
 
-  // ทางไปหน้าอื่น จัดกลุ่มตามหมวดในเมนู หน้าที่ไม่มีหมวดรวมอยู่ใน "แล็บ"
+  // ทางไปหน้าอื่น จัดกลุ่มตามหมวดในเมนู หน้าที่ไม่มีหมวดและหน้าจากปุ่มบนแถบบนรวมอยู่ใน "อื่น ๆ"
+  const OTHER = "อื่น ๆ";
+  const topBar = NAV.filter((n) => n.top).map((n) => n.label);
   const goto = new Map<string, ReturnType<typeof allPages>>();
   for (const n of allPages(member?.perms ?? [])) {
     if (n.id === "home") continue;
-    const group = n.group || "แล็บ";
+    const group = n.group && !topBar.includes(n.group) ? n.group : OTHER;
     goto.set(group, [...(goto.get(group) ?? []), n]);
   }
 
@@ -363,24 +365,24 @@ export default async function HomePage({ searchParams }: Props) {
       </aside>
 
       <section className="card stack--full">
-        <CardHead title="ไปที่" />
+        <CardHead title="ทุกหน้าในเว็บ" />
         <div className="goto">
           {[...goto].map(([group, pages]) => (
             <section key={group} aria-label={group}>
               <h3 className="goto__h">
                 <Icon
-                  name={group === "แล็บ" ? "users" : pages[0].icon}
+                  name={group === OTHER ? "list" : pages[0].icon}
                   className="icon--sm"
                 />
                 {group}
               </h3>
-              <div className="goto__list">
+              <ul className="goto__list">
                 {pages.map((n) => (
-                  <Link key={n.id} className="tile" href={n.href}>
-                    <span className="tile__name">{n.label}</span>
-                  </Link>
+                  <li key={n.id}>
+                    <Link href={n.href}>{n.label}</Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           ))}
         </div>

@@ -561,7 +561,11 @@ function SkillAdmin({ member, skills }: { member: Member; skills: Skill[] }) {
         setNote("");
         router.refresh();
       })
-      .catch(() => setError("ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง"))
+      .catch(() =>
+        setError(
+          `${mode === "certify" ? "รับรอง" : "ปรับระดับ"}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
+        ),
+      )
       .finally(() => setPending(false));
   };
 

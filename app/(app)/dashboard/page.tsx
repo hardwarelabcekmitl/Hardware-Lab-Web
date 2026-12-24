@@ -5,7 +5,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Columns } from "@/components/columns";
 import { CardHead, GapLegend, GapList } from "@/components/ui";
-import { getMember } from "@/lib/auth";
+import { getMember, isCommittee } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { courseByCode, courseName, type Grade } from "@/lib/courses";
 import { LEVELS, YEARS, type Member, type Skill } from "@/lib/data";
 import {
@@ -274,7 +275,7 @@ export default async function DashboardPage() {
             </p>
             <p className="lede">
               {lowCoverage && begun.length
-                ? `กราฟทักษะในหน้านี้คิดจาก ${begun.length} คนนี้เท่านั้น ยังบอกภาพของทั้งแล็บไม่ได้ จนกว่าจะมีคนระบุระดับมากขึ้น`
+                ? `กราฟนี้มาจากสมาชิก ${begun.length} คนที่ระบุระดับแล้ว ยังไม่ใช่ภาพของทั้งแล็บ`
                 : "ตัวเลขทั้งหมดเป็นยอดรวม ไม่มีชื่อคนและไม่จัดอันดับ"}
             </p>
           </div>
@@ -381,8 +382,7 @@ export default async function DashboardPage() {
               </>
             ) : (
               <p className="dash">
-                ยังไม่ได้เปิดการเก็บประวัติ กรรมการต้องรัน
-                0012_catalog_roles_calendar_projects.sql ใน Supabase ก่อน
+                {notReady("0012_catalog_roles_calendar_projects.sql", isCommittee(member))}
               </p>
             )}
           </section>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getMember, isCommittee } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { getReports } from "@/lib/reports";
 import { ReportClient } from "./report-client";
 
@@ -26,7 +27,7 @@ export default async function ReportPage({
       from={from}
       dbError={
         error
-          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0030_reports.sql ใน Supabase ก่อน"
+          ? notReady("0030_reports.sql", isCommittee(member))
           : undefined
       }
     />

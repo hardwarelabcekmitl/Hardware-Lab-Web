@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getMember } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { can } from "@/lib/permissions";
 import { getInventory, getLoans } from "@/lib/inventory";
 import { getProjects } from "@/lib/projects";
@@ -43,7 +44,7 @@ export default async function InventoryPage() {
         .map((p) => ({ id: p.id, title: p.title }))}
       dbError={
         inv.error
-          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0027_inventory_loans.sql ใน Supabase ก่อน"
+          ? notReady("0027_inventory_loans.sql", can(member?.perms, "inventory.manage"))
           : undefined
       }
     />

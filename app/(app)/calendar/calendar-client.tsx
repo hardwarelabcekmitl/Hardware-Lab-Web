@@ -237,11 +237,11 @@ function EventForm({
     el.querySelector<HTMLElement>("input, select, textarea")?.focus();
   }, []);
 
-  const run = async (fn: () => Promise<{ error?: string }>) => {
+  const run = async (what: string, fn: () => Promise<{ error?: string }>) => {
     setSaving(true);
     setError("");
     const res = await fn().catch(() => ({
-      error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+      error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
     }));
     setSaving(false);
     if (res.error) return setError(res.error);
@@ -262,7 +262,7 @@ function EventForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => saveEvent(f));
+          run("บันทึก", () => saveEvent(f));
         }}
       >
         <div className="dialog__head">
@@ -405,7 +405,7 @@ function EventForm({
                       type="button"
                       className="btn btn--danger"
                       disabled={saving}
-                      onClick={() => run(() => deleteEvent(f.id!))}
+                      onClick={() => run("ลบ", () => deleteEvent(f.id!))}
                     >
                       ลบออกจากปฏิทิน
                     </button>

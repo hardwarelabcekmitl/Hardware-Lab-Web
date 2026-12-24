@@ -27,7 +27,7 @@ export async function saveFeature(
     id === null
       ? await supabase.from("web_features").insert(row)
       : await supabase.from("web_features").update(row).eq("id", id);
-  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("บันทึกไม่สำเร็จ", error, MIGRATION, true) };
   revalidatePath("/features");
   return {};
 }
@@ -38,7 +38,7 @@ export async function deleteFeature(id: number): Promise<Result> {
   if (!isCommittee(await getMember())) return DENIED;
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("web_features").delete().eq("id", id);
-  if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION) };
+  if (error) return { error: dbMessage("ลบไม่สำเร็จ", error, MIGRATION, true) };
   revalidatePath("/features");
   return {};
 }

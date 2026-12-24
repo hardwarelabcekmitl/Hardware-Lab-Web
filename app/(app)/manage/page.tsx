@@ -17,13 +17,21 @@ import { getRoster } from "@/lib/roster";
 
 export const metadata: Metadata = { title: "จัดการแล็บ" };
 
-// หน้าของกรรมการแล็บ: ภาพรวมว่าสมาชิกใช้เว็บถึงไหน และทางไปงานของกรรมการแต่ละอย่าง
+// หน้าของกรรมการแล็บ: ทางไปงานของกรรมการแต่ละอย่าง และภาพรวมว่าสมาชิกใช้เว็บถึงไหน
 const EXPORTS = [
   { kind: "members", label: "สมาชิกและระดับทักษะ" },
   { kind: "sessions", label: "รอบสอนและการมาเรียน" },
   { kind: "evidence", label: "ผลงานที่ส่งตรวจ" },
   { kind: "projects", label: "งานของแล็บ" },
 ];
+
+type Task = {
+  show: boolean;
+  href: string;
+  name: string;
+  sub: string;
+  badge?: string;
+};
 
 export default async function AdminPage() {
   const member = await getMember();
@@ -35,7 +43,7 @@ export default async function AdminPage() {
         text="หน้าจัดการแล็บใช้ได้เฉพาะกรรมการ และสมาชิกที่ได้รับสิทธิ์ ถ้าต้องใช้ ติดต่อกรรมการแล็บ"
       />
     );
-  // กรรมการเห็นทุกการ์ด คนอื่นเห็นเฉพาะการ์ดของงานที่มีสิทธิ์ (0022)
+  // กรรมการเห็นทุกงาน คนอื่นเห็นเฉพาะงานที่มีสิทธิ์ (0022)
   const committee = isCommittee(member);
   const has = (p: Perm) => can(member.perms, p);
   const any = (
@@ -83,6 +91,81 @@ export default async function AdminPage() {
   ];
   const idle = members.filter((m) => Object.keys(m.skills).length === 0);
 
+  // งานแต่ละหมวด งานที่ไม่มีสิทธิ์ไม่แสดง หมวดที่ไม่เหลืองานก็ไม่แสดง
+  const groups = [
+    {
+      title: "สมาชิก",
+      tasks: [
+        {
+          show: has("reviews.all"),
+          href: "/manage/reviews",
+          name: "ตรวจผลงาน",
+          sub: waiting.length
+            ? "ผลงานที่ผ่านจะปรับระดับทักษะให้อัตโนมัติ"
+            : "ยังไม่มีผลงานรอตรวจ",
+          badge: waiting.length ? `${waiting.length} รอตรวจ` : "",
+        },
+        {
+          show: has("members.manage"),
+          href: "/manage/members",
+          name: "รายชื่อสมาชิก",
+          sub: "รับสมาชิกใหม่ แก้ชั้นปี ซ่อนการ์ด นำออก",
+        },
+        {
+          show: committee,
+          href: "/manage/roles",
+          name: "Role และสิทธิ์",
+          sub: "แต่งตั้งกรรมการ และเลือกสิทธิ์ให้สมาชิก",
+        },
+      ],
+    },
+    {
+      title: "หน้าสาธารณะ",
+      tasks: [
+        {
+          show: has("posts.manage"),
+          href: "/manage/posts",
+          name: "โพสต์หน้าแล็บ",
+          sub: "กิจกรรม ผลงาน และรางวัล",
+        },
+        {
+          show: has("events.manage"),
+          href: "/manage/events",
+          name: "อีเวนต์รับสมัคร",
+          sub: "ฟอร์มสมัคร และดาวน์โหลดใบสมัคร",
+        },
+        {
+          show: has("games.manage"),
+          href: "/manage/games",
+          name: "คลังบอร์ดเกม",
+          sub: "รายการเกม และ QR สำหรับพิมพ์",
+        },
+      ],
+    },
+    {
+      title: "ในแล็บ",
+      tasks: [
+        {
+          show: has("inventory.manage"),
+          href: "/manage/inventory",
+          name: "อุปกรณ์ห้อง 503",
+          sub: "ทะเบียน ตำแหน่งจัดเก็บ และจำนวนวันที่ยืมได้",
+        },
+        {
+          show: has("catalog.edit"),
+          href: "/manage/catalog",
+          name: "ทักษะ รายปี และแผนที่",
+          sub: `พื้นฐาน ${BASICS.length} ข้อ ทักษะ ${skills.length} ข้อ ${ALL_TRACKS.length} สาย`,
+        },
+      ],
+    },
+  ]
+    .map((g) => ({
+      title: g.title,
+      tasks: (g.tasks as Task[]).filter((t) => t.show),
+    }))
+    .filter((g) => g.tasks.length);
+
   return (
     <div className="stack stack--full">
       <section className="card hero">
@@ -106,6 +189,27 @@ export default async function AdminPage() {
       </section>
 
       <div className={committee ? "duo" : "stack"}>
+        <div className="stack">
+          {groups.map(({ title, tasks }) => (
+            <section key={title} className="card" aria-label={title}>
+              <CardHead title={title} />
+              <ul className="rows">
+                {tasks.map((t) => (
+                  <li key={t.href}>
+                    <Link className="rowlink rowlink--plain" href={t.href}>
+                      <span className="rowlink__text">
+                        <span className="rowlink__name">{t.name}</span>
+                        <span className="rowlink__sub">{t.sub}</span>
+                      </span>
+                      {t.badge ? <span className="count">{t.badge}</span> : null}
+                      <Icon name="arrow" className="icon--sm rowlink__go" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
         <div className="stack">
           {committee ? (
             <section className="card" aria-labelledby="usage-title">
@@ -173,109 +277,6 @@ export default async function AdminPage() {
               </ul>
               <p className="hint">
                 ไฟล์สมาชิกมีรหัสนักศึกษา เก็บและส่งต่อเท่าที่จำเป็น ไม่มีอีเมลและไม่มีเกรด
-              </p>
-            </section>
-          ) : null}
-        </div>
-        <div className="stack">
-          {has("members.manage") ? (
-            <section className="card">
-              <CardHead title="รายชื่อสมาชิก">
-                <Link className="btn" href="/manage/members">
-                  จัดการรายชื่อ
-                </Link>
-              </CardHead>
-              <p>รับสมาชิกใหม่ แก้ชั้นปี ซ่อนการ์ดจากหน้าสาธารณะ และนำสมาชิกออก</p>
-            </section>
-          ) : null}
-          {committee ? (
-            <section className="card">
-              <CardHead title="Role และสิทธิ์">
-                <Link className="btn" href="/manage/roles">
-                  จัดการ role
-                </Link>
-              </CardHead>
-              <p>แต่งตั้งหรือถอดกรรมการ สร้าง role อื่น และเลือกสิทธิ์ให้สมาชิก</p>
-            </section>
-          ) : null}
-          {has("reviews.all") ? (
-            <section className="card">
-              <CardHead title="ตรวจผลงาน">
-                <span className="count">{waiting.length}</span>
-                <Link className="btn" href="/manage/reviews">
-                  ไปตรวจ
-                </Link>
-              </CardHead>
-              <p>
-                {waiting.length
-                  ? `มีผลงาน ${waiting.length} ชิ้นรอตรวจ เมื่อผ่าน ระดับทักษะของเจ้าของผลงานจะปรับขึ้นอัตโนมัติ`
-                  : "ยังไม่มีผลงานรอตรวจ สมาชิกส่งผลงานได้จากแผนที่ทักษะของแต่ละสาย และจากหน้าพื้นฐาน"}
-              </p>
-            </section>
-          ) : null}
-          {has("inventory.manage") ? (
-            <section className="card">
-              <CardHead title="อุปกรณ์ห้อง 503">
-                <Link className="btn" href="/manage/inventory">
-                  จัดการทะเบียน
-                </Link>
-              </CardHead>
-              <p>
-                เพิ่มและแก้รายการอุปกรณ์ นำเข้าทะเบียนจากไฟล์ ตั้งตำแหน่งจัดเก็บ
-                และตั้งจำนวนวันที่ยืมได้ การอนุมัติการยืมและการรับคืนทำที่หน้ารายการยืมคืน
-              </p>
-            </section>
-          ) : null}
-          {has("posts.manage") ? (
-            <section className="card">
-              <CardHead title="โพสต์หน้าแล็บ">
-                <Link className="btn" href="/manage/posts">
-                  จัดการโพสต์
-                </Link>
-              </CardHead>
-              <p>
-                เพิ่มกิจกรรม ผลงาน และรางวัลพร้อมรูป โพสต์ชนิดรางวัลขึ้นใน Hall of Fame
-                ของหน้าแรก
-              </p>
-            </section>
-          ) : null}
-          {has("events.manage") ? (
-            <section className="card">
-              <CardHead title="อีเวนต์รับสมัคร">
-                <Link className="btn" href="/manage/events">
-                  จัดการอีเวนต์
-                </Link>
-              </CardHead>
-              <p>
-                สร้างอีเวนต์ที่เปิดรับสมัคร เช่น รับสมาชิกใหม่ หรือค่าย พร้อมฟอร์มสมัคร
-                และดาวน์โหลดใบสมัครเป็นไฟล์ Excel
-              </p>
-            </section>
-          ) : null}
-          {has("games.manage") ? (
-            <section className="card">
-              <CardHead title="คลังบอร์ดเกม">
-                <Link className="btn" href="/manage/games">
-                  จัดการบอร์ดเกม
-                </Link>
-              </CardHead>
-              <p>
-                เพิ่มและแก้บอร์ดเกมของแล็บ พร้อมรูปกล่อง จำนวนผู้เล่น และเวลาเล่น
-                หน้าบอร์ดเกมเปิดดูได้โดยไม่ต้องเข้าสู่ระบบ และมี QR ให้พิมพ์
-              </p>
-            </section>
-          ) : null}
-          {has("catalog.edit") ? (
-            <section className="card">
-              <CardHead title="ทักษะ รายปี และแผนที่">
-                <Link className="btn" href="/manage/catalog">
-                  แก้รายการ
-                </Link>
-              </CardHead>
-              <p>
-                ตอนนี้มีพื้นฐาน {BASICS.length} ข้อ ทักษะทั้งหมด {skills.length} ข้อ และ{" "}
-                {ALL_TRACKS.length} สาย แก้ชื่อ วิธีตรวจ ทักษะของแต่ละปี
-                และแผนที่ของแต่ละสายได้
               </p>
             </section>
           ) : null}

@@ -45,7 +45,7 @@ function validTarget(catalog: Catalog, target: string) {
 
 // ช่อง photos และ kind กับฟังก์ชัน certify_in_person มาใน 0013 ก่อนรันไฟล์นั้น ส่งได้เฉพาะลิงก์
 const NEEDS_0013 =
-  "ส่งรูปหรือตรวจต่อหน้ายังไม่ได้ กรรมการต้องรัน 0013_evidence_photos_guides.sql ใน Supabase ก่อน";
+  "ส่งรูปหรือขอตรวจต่อหน้ายังใช้ไม่ได้ แจ้งกรรมการแล็บ";
 const missing0013 = (error: { code?: string }) =>
   error.code === "PGRST204" ||
   error.code === "PGRST202" ||

@@ -25,7 +25,7 @@ const KINDS: ReportKind[] = ["bug", "idea"];
 const HELP: Record<ReportStatus, string> = {
   open: "ส่งแล้ว รอกรรมการเปิดดู",
   doing: "กรรมการรับเรื่องแล้ว กำลังแก้",
-  done: "แก้เสร็จแล้ว ถ้ายังเจออีก แจ้งใหม่ได้",
+  done: "แก้เสร็จแล้ว ถ้ายังพบอีก แจ้งใหม่ได้",
   wontfix: "กรรมการดูแล้ว ตัดสินใจไม่แก้ เหตุผลอยู่ในคำตอบ",
 };
 
@@ -86,7 +86,7 @@ export function ReportClient({
             <h1>แจ้งปัญหา</h1>
             <p className="lede">
               <Thai>
-                เจอหน้าไหนใช้ไม่ได้ ข้อมูลผิด หรืออยากให้เว็บทำอะไรเพิ่ม แจ้งที่นี่
+                พบหน้าที่ใช้ไม่ได้ ข้อมูลผิด หรืออยากให้เว็บทำอะไรเพิ่ม แจ้งที่นี่
                 ทุกคนเห็นรายการนี้ จึงรู้ได้ว่าเรื่องไหนมีคนแจ้งแล้ว
               </Thai>
             </p>
@@ -142,7 +142,7 @@ export function ReportClient({
           </label>
           {kind === "bug" ? (
             <label className="form__row">
-              <span className="form__label">หน้าที่เจอ (ไม่บังคับ)</span>
+              <span className="form__label">หน้าที่พบ (ไม่บังคับ)</span>
               <input
                 className="input"
                 maxLength={REPORT_LIMIT.page}
@@ -239,11 +239,11 @@ function ReportRow({
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(false);
   const [pending, start] = useTransition();
-  const run = (fn: () => Promise<{ error?: string }>) =>
+  const run = (what: string, fn: () => Promise<{ error?: string }>) =>
     start(async () => {
       setError("");
       const res = await fn().catch(() => ({
-        error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+        error: `${what}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
       }));
       if (res.error) return setError(res.error);
       router.refresh();
@@ -308,7 +308,7 @@ function ReportRow({
                   type="button"
                   disabled={pending}
                   data-state={pending ? "loading" : undefined}
-                  onClick={() => run(() => updateReport(r.id, { status, reply }))}
+                  onClick={() => run("บันทึก", () => updateReport(r.id, { status, reply }))}
                 >
                   บันทึก
                 </button>
@@ -338,7 +338,7 @@ function ReportRow({
                 type="button"
                 disabled={pending}
                 data-state={pending ? "loading" : undefined}
-                onClick={() => run(() => deleteReport(r.id))}
+                onClick={() => run("ลบ", () => deleteReport(r.id))}
               >
                 ลบถาวร
               </button>

@@ -43,7 +43,9 @@ export function MockupSwitch({
     start(async () => {
       setError("");
       const res = await setMockup(next).catch(() => ({
-        error: "ดำเนินการไม่สำเร็จ ลองใหม่อีกครั้ง",
+        error: next
+          ? "เปิด Mockup ไม่สำเร็จ ลองใหม่อีกครั้ง"
+          : "ออกจาก Mockup ไม่สำเร็จ ลองใหม่อีกครั้ง",
       }));
       if (res.error) return setError(res.error);
       if (then) router.push(then);

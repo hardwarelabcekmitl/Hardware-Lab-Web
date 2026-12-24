@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getMember, isCommittee } from "@/lib/auth";
+import { notReady } from "@/lib/db-error";
 import { ABOUT_RE } from "@/lib/guide-format";
 import { getGuides } from "@/lib/guides";
 import { getProjects } from "@/lib/projects";
@@ -28,7 +30,7 @@ export default async function GuidesPage({
       )}
       dbError={
         error
-          ? "ฐานข้อมูลยังไม่พร้อม กรรมการต้องรัน 0013_evidence_photos_guides.sql ใน Supabase ก่อน"
+          ? notReady("0013_evidence_photos_guides.sql", isCommittee(await getMember()))
           : undefined
       }
     />
