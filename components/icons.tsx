@@ -222,6 +222,35 @@ export function IconSprite() {
       <symbol id="i-arrow" viewBox="0 0 24 24">
         <path d="M5 12h14M13 6l6 6-6 6" />
       </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6" />
+      </symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24">
+        <path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5v.01" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" />
+      </symbol>
+      <symbol id="i-turn-left" viewBox="0 0 24 24">
+        <path d="M5 13a7 7 0 0 1 12-5M5 13l-2.5-3M5 13l3.5-2" />
+      </symbol>
+      <symbol id="i-turn-right" viewBox="0 0 24 24">
+        <path d="M19 13a7 7 0 0 0-12-5M19 13l2.5-3M19 13l-3.5-2" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+        <path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7" />
+      </symbol>
+      <symbol id="i-marquee" viewBox="0 0 24 24">
+        <path d="M4.5 8V4.5H8M16 4.5h3.5V8M19.5 16v3.5H16M8 19.5H4.5V16M9 12l2 2 4-4" />
+      </symbol>
     </svg>
   );
 }

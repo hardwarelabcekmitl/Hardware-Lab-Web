@@ -28,6 +28,7 @@ import { getPublicData } from "@/lib/public-data";
 import type { SessionItem } from "@/lib/session-format";
 import type { SkillEvent } from "@/lib/skill-log";
 import type { Report } from "@/lib/report-format";
+import type { LabItems, LabLayout } from "@/lib/lab-format";
 
 // ข้อมูลสมมติของหน้าหลังล็อกอิน ใช้เมื่อโหมดข้อมูลสมมติเปิด (lib/sample-mode.ts):
 // ในเครื่องด้วย HWLAB_SKIP_AUTH=1 หรือบนเว็บจริงเมื่อสมาชิกเปิด Mockup ที่หน้า /mockup
@@ -1281,6 +1282,29 @@ export function sampleRoom(): RoomDoc {
     note: "",
   }));
   return { current, plan: [] };
+}
+
+// ผังห้องปฏิบัติการ 3 มิติตัวอย่าง: โต๊ะเรียงเป็นแถวแบบสมมติ ไม่ใช่ผังจริง
+export function sampleLab(): LabLayout[] {
+  if (sampleEmpty) return [];
+  const make = (rows: number): LabItems => {
+    const out: LabItems = {
+      c1: { t: "tall", x: 3, z: 0.4, r: 0, w: 1.2, d: 0.45 },
+      c2: { t: "glass", x: 4.5, z: 0.4, r: 0, w: 1.23, d: 0.45 },
+      c3: { t: "shelf", x: 6, z: 0.4, r: 0, w: 0.6, d: 0.35 },
+    };
+    for (let row = 0; row < rows; row++)
+      for (let col = 0; col < 6; col++) {
+        const [x, z] = [4 + col * 2.2, 3 + row * 2];
+        out[`d${row}x${col}`] = { t: "desk", x, z, r: 0, w: 1.2, d: 0.7 };
+        out[`s${row}x${col}`] = { t: "steel", x, z: z + 0.5, r: 180, w: 0.45, d: 0.5 };
+      }
+    return out;
+  };
+  return [
+    { id: "s1", name: "สามแถว (ตัวอย่าง)", items: make(3), current: true },
+    { id: "s2", name: "สองแถว (ตัวอย่าง)", items: make(2), current: false },
+  ];
 }
 
 // รายการแจ้งปัญหาสมมติ สำหรับหน้า /report ในโหมดตัวอย่าง

@@ -50,8 +50,18 @@ export const NAV: NavItem[] = [
       { id: "showcase", href: "/showcase", label: "ผลงาน" },
     ],
   },
-  // ทะเบียนอุปกรณ์ห้อง 503 และโต๊ะยืมคืน (/inventory/desk)
-  { id: "inventory", href: "/inventory", icon: "chip", label: "อุปกรณ์" },
+  // ผังห้องปฏิบัติการ 3 มิติ และทะเบียนอุปกรณ์ห้อง 503 (โต๊ะยืมคืนและผังห้อง 503 อยู่ใต้ /inventory)
+  // lab อยู่ก่อน inventory เพราะ locate() หยุดที่หน้าแรกที่ตรง และ /inventory/lab ก็อยู่ใต้ /inventory
+  {
+    id: "lab",
+    href: "/inventory/lab",
+    icon: "chip",
+    label: "ห้องปฏิบัติการ",
+    pages: [
+      { id: "lab3d", href: "/inventory/lab", label: "ผัง 3 มิติ" },
+      { id: "inventory", href: "/inventory", label: "อุปกรณ์" },
+    ],
+  },
   {
     id: "members",
     href: "/members",
