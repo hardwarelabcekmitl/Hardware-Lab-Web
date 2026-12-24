@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Photo } from "@/components/landing";
+import { PageMotion } from "@/components/page-motion";
 import { PeopleView } from "@/components/people-view";
 import { PubShell } from "@/components/pub-shell";
 import { Thai } from "@/components/thai";
@@ -13,6 +14,7 @@ import { getPublicData } from "@/lib/public-data";
 import { SITE } from "@/lib/site";
 import {
   CONTACT,
+  ABOUT,
   HERO,
   PARTNERS,
   PEOPLE_LEDE,
@@ -61,25 +63,33 @@ function Note({ children }: { children: ReactNode }) {
 export const metadata: Metadata = {
   // หน้าแรกต้องระบุเอง เพราะ "./" ใน layout กลายเป็น /index เมื่ออยู่บน Vercel
   alternates: { canonical: "/" },
-  title: { absolute: "Hardware Laboratory KMITL | วิศวกรรมคอมพิวเตอร์ สจล." },
+  title: {
+    absolute: "Hardware Lab CE KMITL | ห้องปฏิบัติการและวิจัยฮาร์ดแวร์ สจล.",
+  },
   description:
-    "Hardware Laboratory (HW LAB) ภาควิชาวิศวกรรมคอมพิวเตอร์ สจล. (KMITL) ผลงาน กิจกรรม และสมาชิก",
+    "ห้องปฏิบัติการและวิจัยฮาร์ดแวร์ (Hardware Lab) ภาควิชาวิศวกรรมคอมพิวเตอร์ CE KMITL สจล. พื้นที่เรียนรู้และทำโครงงานฮาร์ดแวร์ของนักศึกษา",
 };
 
 // ข้อมูลของแล็บให้ Google อ่าน (schema.org) ไม่แสดงบนหน้า
+const ALT_NAMES = [
+  "HW Lab",
+  "Hardware Lab",
+  "Hardware Lab CE KMITL",
+  "ห้องปฏิบัติการและวิจัยฮาร์ดแวร์",
+];
 const JSON_LD = JSON.stringify([
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Hardware Laboratory KMITL",
-    alternateName: "HW LAB",
+    alternateName: ALT_NAMES,
     url: `${SITE}/`,
   },
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Hardware Laboratory KMITL",
-    alternateName: "HW LAB",
+    alternateName: ALT_NAMES,
     url: `${SITE}/`,
     logo: `${SITE}/hwlab-logo.png`,
     address: CONTACT.address,
@@ -160,6 +170,7 @@ export default async function LandingPage() {
 
   return (
     <PubShell source={source}>
+      <PageMotion />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON_LD }}
@@ -193,17 +204,45 @@ export default async function LandingPage() {
             <div className="pub-actions">
               {works.length ? (
                 <a className="btn btn--primary" href="#work">
-                  ดูผลงาน
+                  ดูกิจกรรม
                 </a>
               ) : null}
               <a
                 className={works.length ? "btn" : "btn btn--primary"}
                 href="#contact"
               >
-                ติดต่อแล็บ
+                ติดต่อเรา
               </a>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="pub-wrap pub-sec" id="about" aria-labelledby="about-h">
+        <h2 id="about-h">{ABOUT.title}</h2>
+        <p className="pub-lede about__lede">
+          <Thai>{ABOUT.lede}</Thai>
+        </p>
+        <div className="about">
+          <div className="about__photo">
+            <Photo
+              src={ABOUT.image}
+              alt="หัวแร้ง ที่ดูดตะกั่ว คีม และสายไฟบนโต๊ะปฏิบัติการ"
+              hint="รูปเครื่องมือ"
+              shape="fill"
+              sizes="(min-width: 60rem) 36rem, 100vw"
+            />
+          </div>
+          <ul className="about__list">
+            {ABOUT.items.map((a) => (
+              <li key={a.title}>
+                <h3>{a.title}</h3>
+                <p>
+                  <Thai>{a.detail}</Thai>
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -277,6 +316,7 @@ export default async function LandingPage() {
                     <h3>{w.title}</h3>
                     <span>{w.tag}</span>
                     {w.client ? <span>{w.client}</span> : null}
+                    {w.detail ? <p>{w.detail}</p> : null}
                   </div>
                   <Photo
                     src={w.image}
@@ -444,12 +484,7 @@ export default async function LandingPage() {
         aria-labelledby="contact-h"
       >
         <div className="pub-wrap">
-          <h2 id="contact-h">ติดต่อแล็บ</h2>
-          {CONTACT.lede ? (
-            <p className="pub-lede">
-              <Thai>{CONTACT.lede}</Thai>
-            </p>
-          ) : null}
+          <h2 id="contact-h">ติดต่อเรา</h2>
           <div className="pub-contact__row">
             {CONTACT.address ? (
               <div>

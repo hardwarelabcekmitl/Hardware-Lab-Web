@@ -32,7 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="th" className={prompt.variable}>
+    <html
+      lang="th"
+      className={prompt.variable}
+      data-scroll-behavior="smooth" // เปลี่ยนหน้าแล้วขึ้นบนสุดทันที เลื่อนนุ่มเฉพาะลิงก์ในหน้าเดียวกัน
+    >
       <body className="app">
         <IconSprite />
         {children}

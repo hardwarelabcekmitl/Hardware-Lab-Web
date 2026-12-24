@@ -60,16 +60,39 @@ export type Stat = { value: string; label: string };
 export type ContactLink = { label: string; href: string; icon: string };
 
 // ข้อความส่วนบนสุด จุดขายที่ Pentor บอก (23 พ.ย. 2569): สมาชิกถนัดฮาร์ดแวร์ ทุกคนมีพื้นฐาน ถามแล้วตอบได้
-// Pentor รับคำชุดนี้เมื่อ 19 ธ.ค. 2569 หลังเทียบกับหน้าแรกของเว็บไทย: บอกสิ่งที่ทำ ใช้ข้อเท็จจริง และจำกัดคำสัญญาไว้ที่ฮาร์ดแวร์
+// lede เขียนใหม่ 25 ธ.ค. 2569 จากจุดประสงค์ของแล็บที่ Ichi บอก แทนคำชุดที่ Pentor รับเมื่อ 19 ธ.ค. 2569 รอ Pentor ดู
 // เว้นวรรคเฉพาะตรงที่ยอมให้ขึ้นบรรทัดใหม่ (components/thai.tsx)
 export const HERO = {
   titleAccent: "Hardware Laboratory",
   title: "วิศวะคอม สจล.",
-  lede: "ที่นี่ลงมือทำฮาร์ดแวร์จริง มีเรื่องฮาร์ดแวร์อยากถาม ทักมาได้",
+  lede: "พื้นที่เรียนรู้และทำโครงงานฮาร์ดแวร์ ของนักศึกษา พร้อมเครื่องมือและอุปกรณ์ให้ใช้",
   // รูปจากโฟลเดอร์ Hardware Training 2026 ที่ Pentor ส่งมา (IMG_2847, IMG_2790)
   // 19 ธ.ค. 2569: ลองเปลี่ยนเป็นรูปรวมสมาชิกหลังประชุมแล็บ และลองวางรูปนั้นใต้หัวข้อสมาชิก Pentor เลือกรูปนี้เป็นรูปหลักต่อ และไม่เพิ่มรูปในหน้าแรกเพราะจะรก
   image: "/landing/hero-training-room.jpg" as string | undefined, // สัดส่วน 16:9
-  sideImage: "/landing/hero-bench.jpg" as string | undefined, // สัดส่วน 3:4 แสดงเฉพาะจอกว้าง
+};
+
+// เกี่ยวกับห้องแล็บ สามข้อตามจุดประสงค์ของห้องปฏิบัติการที่ Ichi บอก (25 ธ.ค. 2569) รอ Pentor ดู
+export const ABOUT = {
+  title: "เกี่ยวกับห้องแล็บ",
+  // ชื่อเต็มและชื่อที่คนใช้ค้น Google อ่านจากข้อความบนหน้า จึงต้องอยู่ในประโยคที่มองเห็น
+  lede: "ห้องปฏิบัติการ และวิจัยฮาร์ดแวร์ หรือ Hardware\u00a0Lab เป็นห้องแล็บของ ภาควิชาวิศวกรรมคอมพิวเตอร์ (CE) สจล.",
+  image: "/landing/hero-bench.jpg",
+  items: [
+    {
+      title: "เรียนรู้และดูแลอุปกรณ์",
+      detail:
+        "สมาชิกได้เรียนรู้และฝึกใช้เครื่องมือ ในห้องปฏิบัติการ และร่วมกันดูแลอุปกรณ์ ให้พร้อมใช้งาน",
+    },
+    {
+      title: "ทำโครงงานฮาร์ดแวร์",
+      detail: "แล็บมีอุปกรณ์ให้นักศึกษา ใช้ทำโครงงานเกี่ยวกับฮาร์ดแวร์",
+    },
+    {
+      title: "ทำงานต่อจากคาบปฏิบัติ",
+      detail:
+        "งานในคาบที่ทำไม่เสร็จทันเวลา นำมาทำต่อที่แล็บได้ เช่น วิชา Circuits and Electronics, Digital Systems และ Microcontroller",
+    },
+  ],
 };
 
 // ตัวเลขใต้ส่วนบนสุด จะแสดงเมื่อมีตัวเลขจริงครบ 3 ช่องขึ้นไป ช่องที่ยังไม่มีให้ใส่ "—"
@@ -237,7 +260,6 @@ export const PEOPLE_LEDE =
 
 // ช่องทางติดต่อแล็บ icon เลือกจากชื่อใน components/icons.tsx
 export const CONTACT = {
-  lede: "มีเรื่องฮาร์ดแวร์อยากถาม หรือสนใจติดต่องาน ทักมาได้",
   // ที่ตั้งของแล็บ Pentor ให้ไว้ 25 พ.ย. 2569
   address:
     "ห้อง ECC-504 ชั้น 5 อาคารปฏิบัติการรวมวิศวกรรมศาสตร์ 2 (ECC) สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง",
@@ -260,6 +282,7 @@ export const CONTACT = {
 const has = (n: number) => n > 0 || SHOW_SAMPLE_FRAMES;
 export const pubNav = (n: { works: number; awards: number; people: number }) =>
   [
+    { href: "/#about", label: "เกี่ยวกับห้องแล็บ" },
     has(PARTNERS.length) ? { href: "/#partners", label: "เคยร่วมงานกับ" } : null,
     has(n.works) ? { href: "/#work", label: "ผลงาน" } : null,
     has(SERVICES.length) ? { href: "/#services", label: "งานที่รับ" } : null,

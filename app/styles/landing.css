@@ -8,6 +8,12 @@
 body:has(.pub)::before {
   content: none;
 }
+/* Menu links glide to their section */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.pub) {
+    scroll-behavior: smooth;
+  }
+}
 .pub {
   --color-focus: var(--color-spark-blue);
   --gutter: clamp(1rem, 4.5vw, 4rem);
@@ -32,7 +38,8 @@ body:has(.pub)::before {
   text-wrap: pretty;
 }
 .pub [id] {
-  scroll-margin-block-start: var(--space-lg);
+  /* logo + bar padding + air: a jump lands below the pinned bar */
+  scroll-margin-block-start: calc(3rem + 2 * var(--space-sm) + var(--space-lg));
 }
 .pub-wrap {
   max-width: 90rem;
@@ -59,12 +66,24 @@ body:has(.pub)::before {
 .pub-top::after {
   content: "";
   position: absolute;
-  inset: auto var(--gutter) 0;
+  inset: auto 0 0;
   height: var(--rule-bold);
   background: var(--color-on-night);
+  box-shadow: 0 0 0 100vmax var(--color-on-night);
+  clip-path: inset(0 -100vmax);
 }
+/* Pinned. The bar is one container wide: the shadows carry its paper and its rule to both screen edges */
 .pub-top {
-  position: relative;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-night);
+  box-shadow: 0 0 0 100vmax var(--color-night);
+  clip-path: inset(0 -100vmax);
+}
+/* Parts that slide in from the side (components/page-motion.tsx) never widen the page */
+.pub main {
+  overflow-x: clip;
 }
 .pub-top .btn {
   margin-inline-start: auto;
@@ -421,6 +440,75 @@ body:has(.pub)::before {
 }
 a.bill__row:active h3 {
   color: var(--color-spark-blue);
+}
+.bill__text p {
+  display: -webkit-box;
+  max-width: 56ch;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-on-night-2);
+}
+
+/* What the lab is for: the bench photo on a red plate, three purposes beside it */
+.about {
+  display: grid;
+  gap: var(--space-xl);
+}
+.about__photo {
+  position: relative;
+  height: clamp(15rem, 60vw, 24rem);
+  margin: 0 var(--space-md) var(--space-md) 0;
+}
+.about__photo::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-md) calc(-1 * var(--space-md)) calc(-1 * var(--space-md)) var(--space-md);
+  background: var(--color-pass-red);
+}
+.about__list {
+  border-block-start: var(--rule-bold) solid var(--color-on-night);
+}
+.about__list li {
+  padding-block: var(--space-md);
+  border-block-end: var(--rule-hair) solid var(--color-glass-rim);
+}
+.about__list h3 {
+  font-size: var(--text-xl);
+  font-weight: 900;
+}
+.about__list p {
+  margin-block-start: var(--space-2xs);
+  color: var(--color-on-night-2);
+}
+.pub .about__lede {
+  max-width: 60ch;
+  margin-block-end: var(--space-xl);
+}
+@media (min-width: 60rem) {
+  /* clears the red plate, which hangs below the hero */
+  #about {
+    margin-block-start: var(--space-3xl);
+  }
+  .about {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .about__list {
+    align-self: center;
+  }
+  .about__photo {
+    height: auto;
+    min-height: 24rem;
+  }
+}
+
+/* The ink that shows before the photo wipes over it */
+.about .shot,
+.bill .shot:not(.shot--empty) {
+  background: var(--color-pass-blue);
+}
+.bill li:nth-child(even) .shot:not(.shot--empty) {
+  background: var(--color-pass-red);
 }
 @media (min-width: 60rem) {
   .pub .bill__row {
