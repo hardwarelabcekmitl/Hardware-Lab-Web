@@ -109,6 +109,8 @@
   --rule-hair: 1px;
   --control-h: 2.5rem; /* buttons, inputs, round icon buttons */
   --rail-w: 3rem; /* rail buttons and the logo tile share this width */
+  --rail-bar: calc(var(--rail-w) + 2 * var(--space-md)); /* the full-height bar around them */
+  --rail-open: 13rem;
   --side-w: 21rem;
 
   /* Motion */

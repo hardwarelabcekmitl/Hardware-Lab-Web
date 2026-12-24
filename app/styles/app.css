@@ -1,7 +1,7 @@
 /* Hallmark · genre: playful (soft end) · macrostructure: Hub of cards on a tinted canvas (studied; landing macrostructures do not apply) · tone: friendly · anchor hue: 257
  * theme: studied-DNA (source: image, ServiceNow HRSD hub screenshot Pentor attached on 23 Nov 2026)
  * paper oklch(97.2% 0.01 257) with one pale bloom of each logo colour · action oklch(48% 0.16 257) = HW LAB logo blue · want-to-learn oklch(49% 0.183 27) = HW LAB logo red
- * display + body: Prompt · nav: logo + centred tab pills + round icon rail (a bottom dock on phones) · footer: none (app)
+ * display + body: Prompt · nav: logo + centred tab pills + full-height white icon rail (a bottom dock on phones) · footer: none (app)
  * studied: yes · DNA-source: image (user reference) · enrichment: none
  * asked for by Pentor and kept against the skill's defaults: gradient canvas, translucent cards, 24px card radius, floating pill tabs
  * pre-emit critique: P4 H4 E4 S4 R3 V4
@@ -5558,43 +5558,29 @@ a.sess__topic:hover {
 }
 
 @media (min-width: 60rem) {
-  .top {
-    padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-md);
+  /* แถบเมนูขาวเต็มความสูงจอ ติดขอบซ้าย โลโก้อยู่บนสุดของแถบ เนื้อหาเริ่มถัดจากแถบ */
+  .top:not(.top--public) {
+    padding: var(--space-md) var(--space-lg) var(--space-md)
+      calc(var(--rail-bar) + var(--space-md));
+  }
+  .top:not(.top--public) .brand {
+    position: fixed;
+    inset-block-start: var(--space-md);
+    inset-inline-start: var(--space-md);
+    z-index: calc(var(--z-sticky) + 1);
+    box-shadow: none;
+  }
+  .sample-bar {
+    margin-inline-start: calc(var(--rail-bar) + var(--space-md));
   }
   .page {
-    display: grid;
-    grid-template-columns: var(--rail-w) minmax(0, 1fr);
-    gap: var(--space-md);
-    align-items: start;
-    padding: 0 var(--space-lg) var(--space-lg) var(--space-md);
+    padding: 0 var(--space-lg) var(--space-lg)
+      calc(var(--rail-bar) + var(--space-md));
   }
   .rail {
-    position: sticky;
-    inset: auto;
-    top: var(--space-md);
+    inset: 0 auto 0 0;
     display: block;
     pointer-events: auto;
-  }
-  .rail__list {
-    flex-direction: column;
-    gap: var(--space-xs);
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-  }
-  .rail__item {
-    flex-direction: row;
-    width: var(--rail-w);
-    min-width: 0;
-    height: var(--rail-w);
-    padding: 0;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-raise);
-  }
-  .rail__item:focus-visible {
-    border-radius: var(--radius-pill);
   }
   .rail__wide {
     display: block;
@@ -5606,21 +5592,35 @@ a.sess__topic:hover {
     margin: var(--space-2xs) var(--space-xs) var(--space-sm);
     background: var(--color-rule-2);
   }
-  /* ชี้เมาส์หรือใช้คีย์บอร์ดที่แถบ แถบกางออกให้เห็นชื่อเมนู ลอยทับเนื้อหา หน้าไม่ขยับ */
+  /* ชี้เมาส์หรือใช้คีย์บอร์ดที่แถบ แถบกางออกให้เห็นชื่อเมนู ลอยทับเนื้อหา หน้าไม่ขยับ จอเตี้ยเลื่อนในแถบได้ */
   .rail__list {
-    width: var(--rail-w);
-    border-radius: calc(var(--rail-w) / 2);
+    flex-direction: column;
+    gap: var(--space-xs);
+    width: var(--rail-bar);
+    height: 100%;
+    padding: calc(var(--rail-w) + 2 * var(--space-md)) var(--space-md)
+      var(--space-md);
+    overflow: hidden auto;
+    scrollbar-width: none;
+    border-inline-end: var(--rule-hair) solid var(--color-rule);
+    border-radius: 0;
+    box-shadow: none;
     transition:
       width var(--dur-short) var(--ease-out),
-      background-color var(--dur-micro) var(--ease-out),
       box-shadow var(--dur-micro) var(--ease-out);
   }
   .rail__item {
+    flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-sm);
-    width: 100%;
+    min-width: 0;
+    height: var(--rail-w);
     padding-inline: calc((var(--rail-w) - 1.125rem) / 2);
     overflow: hidden;
+    border-radius: var(--radius-pill);
+  }
+  .rail__item:focus-visible {
+    border-radius: var(--radius-pill);
   }
   .rail__label {
     font-size: var(--text-sm);
@@ -5628,32 +5628,18 @@ a.sess__topic:hover {
     transition: opacity var(--dur-micro) var(--ease-out);
   }
   .rail__list:has(:focus-visible) {
-    width: 11rem;
-    background: var(--color-surface);
-    box-shadow:
-      0 0 0 var(--space-xs) var(--color-surface),
-      0 0 0 calc(var(--space-xs) + 1px) var(--color-rule),
-      var(--shadow-raise);
-  }
-  .rail__list:has(:focus-visible) .rail__item {
-    box-shadow: none;
+    width: var(--rail-open);
+    box-shadow: var(--shadow-raise);
   }
   .rail__list:has(:focus-visible) .rail__label {
     opacity: 1;
   }
   @media (hover: hover) {
     .rail__list:hover {
-      width: 11rem;
-      background: var(--color-surface);
-      box-shadow:
-        0 0 0 var(--space-xs) var(--color-surface),
-        0 0 0 calc(var(--space-xs) + 1px) var(--color-rule),
-        var(--shadow-raise);
+      width: var(--rail-open);
+      box-shadow: var(--shadow-raise);
       /* รอครู่หนึ่ง เมาส์ที่แค่ผ่านแถบจะไม่ทำให้กาง */
       transition-delay: 100ms;
-    }
-    .rail__list:hover .rail__item {
-      box-shadow: none;
     }
     .rail__list:hover .rail__label {
       opacity: 1;
